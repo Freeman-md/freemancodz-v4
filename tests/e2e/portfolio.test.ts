@@ -142,3 +142,15 @@ test(
     }
   },
 );
+
+test("an invalid study abroad invite has no video player", async () => {
+  await assertDisposableApp(homepageUrl);
+  const response = await fetch(`${homepageUrl}/demo/study-abroad/invalid-invite`);
+
+  assert.equal(response.status, 404);
+  assert.equal(response.headers.get("referrer-policy"), "no-referrer");
+  const html = await response.text();
+
+  assert.match(html, /This demo link is unavailable/);
+  assert.doesNotMatch(html, /<video\b/i);
+});

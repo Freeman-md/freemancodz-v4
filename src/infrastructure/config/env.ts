@@ -29,3 +29,11 @@ export function getResendConfig() {
     fromEmail: requireEnv("RESEND_FROM_EMAIL", { trim: true }),
   };
 }
+
+export function getAirtableDemoReadToken() {
+  return requireEnv("AIRTABLE_DEMO_READ_TOKEN", { trim: true });
+}
+
+export function getBlobReadWriteToken() {
+  return requireEnv("BLOB_READ_WRITE_TOKEN", { trim: true });
+}

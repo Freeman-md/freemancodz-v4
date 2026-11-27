@@ -16,6 +16,8 @@ Framework evidence is the installed Next.js **16.2.12** documentation: `node_mod
 
 On 27 November 2026 Freeman requested retirement of the portfolio assistant. The local implementation removes assistant UI/APIs, retrieval, indexing and assistant-owned Meeting/workflow execution. See the [retirement record](../assistant-retirement.md) for ownership tracing, Contact preservation, migration consequences and verification changes. The ownership table below records the accepted pre-retirement snapshot. Its normative ARC rules and D1/D2 remain authoritative for surviving code.
 
+[ADR-0003](adr/0003-prospect-demo-access.md) covers the study-abroad demo route, Airtable invite validation and private Vercel Blob playback. This capability follows the same module, configuration and composition boundaries.
+
 ## System and ownership
 
 This is one Next.js modular monolith with PostgreSQL/pgvector. Its current product is a published portfolio, portfolio-grounded assistant, and explicitly confirmed meeting booking. The existing persisted runner is justified by approved external effects that outlive requests; no extra queue, worker service, container, generic framework or database is proposed.

@@ -8,6 +8,8 @@
 
 Runtime configuration belongs to `src/infrastructure/config/env.ts`. The database and optional Contact notification variable names are listed in `.env.example`. The portfolio and Contact link work without model or Calendar credentials.
 
+The [study-abroad demo](architecture/adr/0003-prospect-demo-access.md) uses `AIRTABLE_DEMO_READ_TOKEN` with `data.records:read` on Cold Outreach Pipeline v2. `BLOB_READ_WRITE_TOKEN` comes from the connected private portfolio store and stays on the server. Upload each approved cut to `study-abroad/vN/walkthrough.mp4` and `study-abroad/vN/captions.vtt`, then update the campaign's `Published Demo Version` to `vN`.
+
 The Contact module currently has no public submission endpoint. The Contact section opens the visitor's email client. Tests of Contact's persistence and notification service establish those existing module seams.
 
 The [retirement notes](assistant-retirement.md) describe assistant/provider removal and the separate hosted rollout decision. Local tests do not establish live provider delivery or deployed behavior.
