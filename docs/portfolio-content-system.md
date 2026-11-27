@@ -29,6 +29,8 @@ For a new empty database, apply the Prisma migration history, then preview and a
 
 Existing installations need the forward assistant-retirement migration as well as the revised seed. Removing a seed entry alone does not delete a published database record. Follow the [retirement notes](assistant-retirement.md) before planning a hosted rollout, including target verification and a recoverable backup. This local implementation does not apply hosted migrations.
 
+Portfolio builds can read databases awaiting the retirement migration. Public reads hide the retired assistant case study and omit the old featured-project questions from the content they return.
+
 Preview uses the documented development target identifiers. Production migration and seed commands verify their configured target before connecting. The public pages use database access during the build.
 
 If disposable local data can be discarded, confirm the database is local before running Prisma reset and then reapplying the seed. If data must be kept, inspect migration status and preserve a backup before resolving migration failures.

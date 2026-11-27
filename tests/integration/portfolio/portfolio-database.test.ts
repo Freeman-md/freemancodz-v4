@@ -175,9 +175,13 @@ test(
       INSERT INTO rate_limits (scope, key_hash, rule_id, count, reset_at)
       VALUES ('chat', 'removed', 'fixture', 1, NOW()), ('contact', 'retained', 'fixture', 1, NOW());
       INSERT INTO portfolio_profiles (name, headline, intro, philosophy) VALUES ('Owner edit', 'Engineer', 'Intro', 'Philosophy');
+      INSERT INTO portfolio_experiences (key, name, period, role, label, details, display_order)
+      VALUES ('custom-experience', 'Example studio', '2025', 'Engineer', 'Experience', ARRAY['Keep'], 1);
       INSERT INTO portfolio_projects (slug, title, summary, kind, category, cover, links, featured, questions, display_order)
       VALUES ('portfolio-assistant', 'Portfolio Assistant', 'Retired', 'real-project', 'AI', '{}', '[]', NULL, ARRAY['Old prompt'], 4),
-             ('custom-project', 'Custom project', 'Keep owner content', 'real-project', 'Web', '{}', '[]', '{"problem":"Keep","outcome":"Keep","questions":["Old prompt"]}', ARRAY['Old prompt'], 99);
+             ('custom-project', 'Custom project', 'Keep owner content', 'real-project', 'Web',
+              '{"source":"/images/fixture.png","altText":"Example","provenance":"Fixture","reference":"https://example.test/"}',
+              '[]', '{"problem":"Keep","outcome":"Keep","questions":["Old prompt"]}', ARRAY['Old prompt'], 99);
       INSERT INTO portfolio_services (key, title, description, request_draft, examples, questions, display_order)
       VALUES ('custom-service', 'Custom service', 'Keep', 'Old draft', ARRAY['Keep'], ARRAY['Old prompt'], 99);
       INSERT INTO portfolio_project_services (project_slug, service_key, position)
@@ -188,6 +192,21 @@ test(
       VALUES ('retired', 'project', 'portfolio-assistant', 'Retired', 'Retired', array_fill(0::real, ARRAY[1536])::vector);
     `);
       const contactBefore = (await sql.query("SELECT * FROM contact_requests")).rows;
+
+      const site = new PublicPortfolioService(new PrismaPublicPortfolioRepository(prisma));
+
+      const project = await site.findProject("custom-project");
+
+      assert.deepEqual(project?.featured, { problem: "Keep", outcome: "Keep" });
+      assert.deepEqual(
+        (await site.listProjects()).map(({ slug }) => slug),
+        ["custom-project"],
+      );
+      assert.deepEqual(
+        (await site.getHomepage()).featured.map(({ slug }) => slug),
+        ["custom-project"],
+      );
+      assert.equal(await site.findProject("portfolio-assistant"), null);
 
       await applyPrismaMigration(sql, retirement);
       assert.deepEqual((await sql.query("SELECT * FROM contact_requests")).rows, contactBefore);
