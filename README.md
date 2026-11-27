@@ -11,17 +11,16 @@ I’m Freeman Madudili, a software engineer. I build intuitive interfaces and re
 
 ## Selected work
 
-| Project | What it does |
-| --- | --- |
-| [JPScents](https://freemanmadudili.com/work/jpscents) | A fragrance storefront that lets shoppers browse and check stock before arranging payment and delivery on WhatsApp.<br>[Live site](https://jpscents.shop/) · [GitHub](https://github.com/JPScents/JPScents) |
-| [Debby Art & Prints](https://freemanmadudili.com/work/debby-arts) | An artwork and print services website that helps visitors explore the work and put together a custom request.<br>[GitHub](https://github.com/DebbyArts/debbyarts) |
-| [Pay4Me / WithRadius](https://freemanmadudili.com/work/pay4me-withradius) | An international payments experience for students paying to study abroad.<br>[Live site](https://withradius.com/) |
-| [Portfolio Assistant](https://freemanmadudili.com/work/portfolio-assistant) | An assistant that answers questions about my work with sources and helps visitors get in touch or book a meeting. |
-| [Email PA](https://freemanmadudili.com/work/email-pa) | A scheduled workflow that turns Outlook job application emails into Airtable updates and a Telegram summary.<br>[GitHub](https://github.com/Freeman-md/email-pa) |
-| [Across the Horizon](https://freemanmadudili.com/work/across-the-horizon) | A study-abroad website rebuilt in Laravel with book purchases, paid consultations, and a blog.<br>[Live site](https://acrossthehorizon.net/) |
-| [Interface Studies](https://freemanmadudili.com/work/interface-studies) | Three interactive frontend studies on navigating an inbox, booking a meeting, and acting on a search result.<br>[GitHub](https://github.com/Freeman-md/ui-builds) |
-| [Email Sequencer](https://freemanmadudili.com/work/email-sequencer) | A dashboard for preparing, reviewing, and sending outreach through Gmail using an Airtable queue.<br>[GitHub](https://github.com/Freeman-md/email-sequencer) |
-| [Self-Healing Backend Ops](https://freemanmadudili.com/work/self-healing-backend-operations-system) | An MSc research testbed comparing rule-based and AI-assisted backend recovery under the same safety controls.<br>[GitHub](https://github.com/Freeman-md/self-healing-backend-ops) |
+| Project                                                                                             | What it does                                                                                                                                                                                                |
+| --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [JPScents](https://freemanmadudili.com/work/jpscents)                                               | A fragrance storefront that lets shoppers browse and check stock before arranging payment and delivery on WhatsApp.<br>[Live site](https://jpscents.shop/) · [GitHub](https://github.com/JPScents/JPScents) |
+| [Debby Art & Prints](https://freemanmadudili.com/work/debby-arts)                                   | An artwork and print services website that helps visitors explore the work and put together a custom request.<br>[GitHub](https://github.com/DebbyArts/debbyarts)                                           |
+| [Pay4Me / WithRadius](https://freemanmadudili.com/work/pay4me-withradius)                           | An international payments experience for students paying to study abroad.<br>[Live site](https://withradius.com/)                                                                                           |
+| [Email PA](https://freemanmadudili.com/work/email-pa)                                               | A scheduled workflow that turns Outlook job application emails into Airtable updates and a Telegram summary.<br>[GitHub](https://github.com/Freeman-md/email-pa)                                            |
+| [Across the Horizon](https://freemanmadudili.com/work/across-the-horizon)                           | A study-abroad website rebuilt in Laravel with book purchases, paid consultations, and a blog.<br>[Live site](https://acrossthehorizon.net/)                                                                |
+| [Interface Studies](https://freemanmadudili.com/work/interface-studies)                             | Three interactive frontend studies on navigating an inbox, booking a meeting, and acting on a search result.<br>[GitHub](https://github.com/Freeman-md/ui-builds)                                           |
+| [Email Sequencer](https://freemanmadudili.com/work/email-sequencer)                                 | A dashboard for preparing, reviewing, and sending outreach through Gmail using an Airtable queue.<br>[GitHub](https://github.com/Freeman-md/email-sequencer)                                                |
+| [Self-Healing Backend Ops](https://freemanmadudili.com/work/self-healing-backend-operations-system) | An MSc research testbed comparing rule-based and AI-assisted backend recovery under the same safety controls.<br>[GitHub](https://github.com/Freeman-md/self-healing-backend-ops)                           |
 
 ## Services
 
@@ -35,40 +34,35 @@ I’m Freeman Madudili, a software engineer. I build intuitive interfaces and re
 
 ## Core features
 
-Next.js builds the public pages from published PostgreSQL records. The deployment serves those built pages, while the assistant searches PostgreSQL at request time.
+Next.js builds the public pages from published PostgreSQL records. Contact opens the visitor’s email client. The standalone Contact service retains persistence and Resend notifications.
 
-- [Assistant](docs/assistant.md) covers the conversation, tool calls, and live activity.
-- [RAG](docs/rag.md) covers indexing, retrieval, and source links.
-- [Workflows](docs/workflow-foundation.md) covers approval, execution, and recovery.
 - [Integrations](docs/integrations.md) covers provider configuration, deployment, and verification.
 
 <a name="local-development"></a>
 
 ## Run it locally
 
-Use Node.js 22.13 or newer in the 22.x series, npm, Docker, and the Supabase CLI. Create `.env` from [`.env.example`](.env.example) for the local database at `127.0.0.1:54332`. Set `OPENAI_API_KEY` for indexing and chat, and set `RATE_LIMIT_HMAC_SECRET` for chat. The example lists the provider settings for Meeting and the standalone Contact service.
+Use Node.js 22.13 or newer in the 22.x series, npm, Docker, and the Supabase CLI. Create `.env` from [`.env.example`](.env.example) for the local database at `127.0.0.1:54332`. The example lists database and optional standalone Contact notification settings.
 
 ```sh
 npm ci
 supabase start
 npm run prisma:migrate
 npm run portfolio:seed:local -- --apply
-npm run portfolio:index
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). See the [operations guide](docs/portfolio-content-system.md) for seeding, rebuilding, and refreshing the search index. If a failed migration left disposable local data, confirm the database is local before running `npx prisma migrate reset`, then reapply the seed and refresh the index.
+Open [localhost:3000](http://localhost:3000). See the [operations guide](docs/portfolio-content-system.md) for seeding, migrations and rebuilding. If a failed migration left disposable local data, confirm the database is local before running `npx prisma migrate reset`, then reapply the seed.
 
 ### Verification
 
-Set `PORTFOLIO_TEST_DATABASE_URL` to a disposable PostgreSQL server with pgvector and permission to create test databases.
+Follow the disposable database and browser prerequisites in the [verification contract](docs/engineering/VERIFICATION_CONTRACT.md).
 
 ```sh
-npm run prisma:validate
-npm run prisma:generate
-npm run lint
-npm run typecheck
-npm test
-npm run test:portfolio:database
-npm run build
+npm run verify
+npm run verify:acceptance
+npm run verify:evidence -- quality /outside/quality.json
+npm run verify:evidence -- acceptance /outside/acceptance.json
 ```
+
+Use the actual report paths returned by the verification commands. Quality includes migration replay, Contact and portfolio database tests, and an unmodified-source production build. Browser acceptance exercises the portfolio, Contact link, experience dialogs and retired endpoints in Chromium and WebKit. [Retirement notes](docs/assistant-retirement.md) describe the forward migration and the separate hosted rollout decision.

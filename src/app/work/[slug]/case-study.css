@@ -177,27 +177,6 @@
 .case-tech li {
   background: transparent;
 }
-.case-questions {
-  --case-pad: 38px;
-  display: grid;
-  gap: 16px;
-}
-.case-questions .home-questions {
-  padding: 0;
-  border: 0;
-}
-.case-questions .home-chip-scroll {
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.case-questions .home-chip-scroll button {
-  white-space: normal;
-  min-height: 48px;
-  padding-inline: 16px;
-}
-.case-questions .home-questions > svg {
-  display: none;
-}
 .case-study .home-contact {
   padding-top: 84px;
   border-top: 1px solid var(--page-line);
@@ -252,15 +231,6 @@
   }
   .case-comparison .case-pair {
     gap: 20px;
-  }
-  .case-questions {
-    --case-pad: 32px;
-  }
-  .case-questions .home-chip-scroll {
-    display: grid;
-  }
-  .case-questions .home-chip-scroll button {
-    text-align: left;
   }
   .case-study .home-contact {
     padding-block: 64px calc(88px + env(safe-area-inset-bottom));

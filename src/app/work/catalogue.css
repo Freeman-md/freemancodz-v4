@@ -10,6 +10,7 @@
   text-align: center;
 }
 .catalogue-heading span {
+  pointer-events: none;
   position: absolute;
   inset-block-start: -2px;
   color: color-mix(in srgb, var(--page-text) 8%, transparent);

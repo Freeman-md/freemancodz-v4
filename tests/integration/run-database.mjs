@@ -5,7 +5,7 @@ import { withDisposablePostgres, requirePassingTap } from "./disposable-postgres
 export async function runDatabaseSuite(fixture) {
   const files = ["tests/integration/disposable-fixture.test.ts"];
 
-  for (const area of ["assistant", "rate-limit", "workflow", "portfolio"]) {
+  for (const area of ["rate-limit", "contact", "portfolio"]) {
     for (const file of (await readdir(`tests/integration/${area}`))
       .filter((name) => name.endsWith(".test.ts"))
       .sort()) {
@@ -43,7 +43,7 @@ export async function runDatabaseSuite(fixture) {
       "tsx",
       "--test",
       "--test-reporter=tap",
-      "tests/integration/workflow/contact-database.test.ts",
+      "tests/integration/contact/contact-database.test.ts",
     ],
     {
       env: {

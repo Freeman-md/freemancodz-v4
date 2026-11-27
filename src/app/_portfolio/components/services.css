@@ -40,19 +40,6 @@
 .home-service li::marker {
   color: var(--home-accent);
 }
-.home-service-request {
-  justify-self: start;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  color: var(--home-accent);
-  font-size: 14px;
-  font-weight: 500;
-}
-.home-service-request:hover {
-  text-decoration: underline;
-}
 @media (max-width: 700px) {
   .home-services {
     gap: 28px;

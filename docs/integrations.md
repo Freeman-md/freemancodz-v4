@@ -1,13 +1,13 @@
 # Integrations
 
-| Service | Role | Verification |
-| --- | --- | --- |
-| Supabase PostgreSQL and pgvector | Published portfolio records, search index, workflow state, reviews, runs, and step claims | Run database suites on a disposable database. |
-| OpenAI | Conversation, tool selection, and query and index embeddings | Smoke-test a grounded portfolio question on staging and open its sources. |
-| Google Calendar | Availability lookup and event creation from an approved booking | Rehearse scheduling and reconciliation with controlled providers and PostgreSQL. |
-| Resend | Owner notification after the booking record is saved | The local booking saved a provider receipt and Freeman confirmed delivery to the Labs inbox. |
-| Vercel | Builds public pages and hosts the assistant and workflow routes | Match the staging Preview deployment to the pushed commit before smoke testing. |
+| Integration               | Retained responsibility                                                       | Local verification                                                                             |
+| ------------------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| PostgreSQL through Prisma | Published portfolio records, Contact messages and generic rate-limit counters | Disposable database migration, persistence, privacy and concurrency suites                     |
+| Resend                    | Standalone Contact owner notifications                                        | Injected-provider tests cover addressing, idempotency keys, bounded requests and safe failures |
+| Vercel                    | Public portfolio build and hosting, plus analytics                            | Local production build and browser acceptance                                                  |
 
-Use [the environment variable example](../.env.example) for configuration names. Set the intended owner recipient through `ADMIN_EMAIL` and the verified sender through `RESEND_FROM_EMAIL`. The notification step records Resend’s acceptance receipt. Check that receipt in Resend when investigating delivery to the destination mailbox. [Resend delivery status guide](https://resend.com/guides/email/users-never-got-login-code)
+Runtime configuration belongs to `src/infrastructure/config/env.ts`. The database and optional Contact notification variable names are listed in `.env.example`. The portfolio and Contact link work without model or Calendar credentials.
 
-The `staging` branch triggers a Vercel Preview deployment. Use the protected Preview for a portfolio search smoke test and use disposable PostgreSQL for workflow rehearsals. See [Workflows](workflow-foundation.md#release-and-scheduling) for runner setup and [RAG](rag.md#refresh-the-index) for index publishing.
+The Contact module currently has no public submission endpoint. The Contact section opens the visitor's email client. Tests of Contact's persistence and notification service establish those existing module seams.
+
+The [retirement notes](assistant-retirement.md) describe assistant/provider removal and the separate hosted rollout decision. Local tests do not establish live provider delivery or deployed behavior.

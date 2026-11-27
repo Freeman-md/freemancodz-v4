@@ -1,7 +1,5 @@
 import { SectionHeading } from "./SectionHeading";
 import { SectionReveal } from "./SectionReveal";
-import { QuestionChips } from "./QuestionChips";
-import { ServiceRequest } from "./ServiceRequest";
 import "./services.css";
 
 type ServiceCard = {
@@ -9,8 +7,6 @@ type ServiceCard = {
   title: string;
   description: string;
   examples: readonly string[];
-  questions: readonly string[];
-  requestDraft: string;
 };
 
 export function Services({ services }: { services: readonly ServiceCard[] }) {
@@ -31,8 +27,6 @@ export function Services({ services }: { services: readonly ServiceCard[] }) {
                 <li key={example}>{example}</li>
               ))}
             </ul>
-            <QuestionChips subject={service.title} questions={service.questions} />
-            <ServiceRequest draft={{ subject: service.title, text: service.requestDraft }} />
           </article>
         ))}
       </SectionReveal>

@@ -143,7 +143,7 @@ try {
             const imported = await import("../../tests/integration/disposable-postgres.ts");
 
             helpers = imported.default ?? imported;
-            browser = await import("../../tests/e2e/run-workflow.mjs");
+            browser = await import("../../tests/e2e/run-portfolio.mjs");
 
             return { code: 0 };
           });
@@ -206,10 +206,10 @@ try {
 
                 await stage("database", () => runDatabaseSuite(fixture));
                 await stage("production-build", () =>
-                  browser.runStagedWorkflow(fixture, "build-only"),
+                  browser.runStagedPortfolio(fixture, "build-only"),
                 );
               } else if (prepared) {
-                await stage("browser", () => browser.runStagedWorkflow(fixture, "browser-only"));
+                await stage("browser", () => browser.runStagedPortfolio(fixture, "browser-only"));
               }
             });
             report.fixture.cleanup = "PASS";

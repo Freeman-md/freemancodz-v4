@@ -21,13 +21,8 @@
     ],
     "featured": {
       "problem": "Choosing a scent meant a WhatsApp chat.",
-      "outcome": "Customers arrive ready to pay.",
-      "questions": ["Why WhatsApp?", "How is stock handled?"]
+      "outcome": "Customers arrive ready to pay."
     },
-    "questions": [
-      "Why did you keep WhatsApp for payment?",
-      "How does the storefront handle stock by size?"
-    ],
     "displayOrder": 1,
     "serviceKeys": ["product-development"]
   },
@@ -53,13 +48,8 @@
     ],
     "featured": {
       "problem": "Custom enquiries lacked useful detail.",
-      "outcome": "Defined the enquiry scope and plan.",
-      "questions": ["Why a portfolio?", "What makes a useful brief?"]
+      "outcome": "Defined the enquiry scope and plan."
     },
-    "questions": [
-      "How did you decide what to ask in a custom request?",
-      "How does the enquiry flow continue in WhatsApp?"
-    ],
     "displayOrder": 2,
     "serviceKeys": ["product-development"]
   },
@@ -85,35 +75,10 @@
     ],
     "featured": {
       "problem": "Gateway checks delayed large payments.",
-      "outcome": "Team supported US$500k+ in transactions.",
-      "questions": ["Why a bank partner?", "What did you build?"]
+      "outcome": "Team supported US$500k+ in transactions."
     },
-    "questions": [
-      "How did you test the same payment gateway in the browser?",
-      "What changed after the microfinance bank partnership?"
-    ],
     "displayOrder": 3,
     "serviceKeys": ["product-development"]
-  },
-  {
-    "slug": "portfolio-assistant",
-    "title": "Portfolio Assistant",
-    "summary": "An assistant that answers questions about my work with links to the portfolio and helps visitors get in touch or book a meeting.",
-    "kind": "real-project",
-    "category": "Customer guidance · AI product",
-    "cover": {
-      "source": "/images/case-studies/portfolio-assistant.svg",
-      "altText": "Illustration of a portfolio answer with sources and a request confirmation step",
-      "provenance": "Original illustration of the V4 assistant’s cited answers and confirmed actions, using sample content",
-      "reference": "https://github.com/Freeman-md/freemancodz-v4/pull/24"
-    },
-    "links": [],
-    "questions": [
-      "How does the assistant find and cite the right portfolio content?",
-      "How do you prevent the assistant from booking a meeting without confirmation?"
-    ],
-    "displayOrder": 4,
-    "serviceKeys": ["product-development", "automation-ai"]
   },
   {
     "slug": "email-pa",
@@ -128,10 +93,6 @@
       "reference": "https://app.paper.design/file/01M5VJC7VWD8F9QYARYR43X33M/p-2-0"
     },
     "links": [],
-    "questions": [
-      "How does Email PA avoid processing the same message twice?",
-      "How does it decide whether to create or update an Airtable job record?"
-    ],
     "displayOrder": 5,
     "serviceKeys": ["automation-ai"]
   },
@@ -155,10 +116,6 @@
         "url": "https://acrossthehorizon.net/"
       }
     ],
-    "questions": [
-      "How did you and the backend engineer work in the same Laravel codebase?",
-      "What did the rebuild include for book purchases and consultations?"
-    ],
     "displayOrder": 6,
     "serviceKeys": ["product-development"]
   },
@@ -180,10 +137,6 @@
         "label": "View the UI Builds repository",
         "url": "https://github.com/Freeman-md/ui-builds"
       }
-    ],
-    "questions": [
-      "How did you preserve keyboard focus when the interface changed?",
-      "What interaction patterns did you reuse across the three studies?"
     ],
     "displayOrder": 7,
     "serviceKeys": ["product-development"]
@@ -207,10 +160,6 @@
         "url": "https://github.com/Freeman-md/email-sequencer"
       }
     ],
-    "questions": [
-      "How do follow-ups stay in the original Gmail conversation?",
-      "What happens when Gmail’s send result is uncertain?"
-    ],
     "displayOrder": 8,
     "serviceKeys": ["automation-ai"]
   },
@@ -232,10 +181,6 @@
         "label": "View the Self-Healing Backend Ops repository",
         "url": "https://github.com/Freeman-md/self-healing-backend-ops"
       }
-    ],
-    "questions": [
-      "How did you restrict what the AI recovery strategy could do?",
-      "How did you compare recovery against the rule-based baseline?"
     ],
     "displayOrder": 9,
     "serviceKeys": ["automation-ai"]

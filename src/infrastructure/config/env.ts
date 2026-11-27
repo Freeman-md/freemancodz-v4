@@ -19,17 +19,6 @@ export function getDatabaseUrl() {
   return requireEnv("DATABASE_URL");
 }
 
-export function getOpenAIConfig() {
-  return {
-    apiKey: requireEnv("OPENAI_API_KEY"),
-    responseModel: process.env.OPENAI_MODEL || "gpt-4.1-mini",
-  };
-}
-
-export function getRateLimitHmacSecret() {
-  return requireEnv("RATE_LIMIT_HMAC_SECRET");
-}
-
 export function getNotificationOwnerEmail() {
   return (process.env.ADMIN_EMAIL || "freemanmadudili@gmail.com").trim().toLowerCase();
 }
@@ -39,19 +28,4 @@ export function getResendConfig() {
     apiKey: requireEnv("RESEND_API_KEY", { trim: true }),
     fromEmail: requireEnv("RESEND_FROM_EMAIL", { trim: true }),
   };
-}
-
-export function getGoogleCalendarConfig() {
-  return {
-    clientId: requireEnv("GOOGLE_CLIENT_ID", { trim: true }),
-    clientSecret: requireEnv("GOOGLE_CLIENT_SECRET", { trim: true }),
-    refreshToken: requireEnv("GOOGLE_REFRESH_TOKEN", { trim: true }),
-    calendarId: requireEnv("GOOGLE_CALENDAR_ID", { trim: true }),
-  };
-}
-
-export function getWorkflowRunnerSecret() {
-  const secret = process.env.WORKFLOW_RUNNER_SECRET;
-
-  return secret && secret.length >= 32 ? secret : null;
 }

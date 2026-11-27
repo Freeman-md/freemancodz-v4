@@ -87,7 +87,7 @@ test(
         .sort();
 
       for (const directory of migrationDirectories) {
-        await applyPrismaMigration(database, directory, databaseUrl.href);
+        await applyPrismaMigration(database, directory);
       }
 
       const posture = await database.query<{

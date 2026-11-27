@@ -121,3 +121,9 @@ Line numbers aid review but are not the sole future identity. Do not increase a 
 No whole-repository security, accessibility, runtime, naming, complexity, coverage or operational compliance claim is made. Dynamic import/transitive browser/provider graphs, all unsafe assertions, all logging paths, live data/privacy/retention, deployed privileges and real integration/browser behaviour remain bounded by the gaps above. Existing unit/fake evidence is useful but not a replacement for those boundaries.
 
 Task07 validation checks the 38 stable IDs/classifications, exact paths/symbols and rule references, eleven formatting hashes, approved document/source preservation, local links and formatting of only these two deliverables. Exact results and independent review are recorded by the orchestrator. Task08 must wait for that review; this baseline does not authorise code fixes, rule changes, hosted mutations, Git publication, merge or release.
+
+## Assistant retirement resolution
+
+The 27 November 2026 local assistant retirement deletes the source covered by GAP-001–011, GAP-013, GAP-014, GAP-016, GAP-020 and GAP-021. The executable baseline removes only entries whose owning file was deleted. Other source and formatting findings remain, and historical tables above retain the original evidence. Feature removal and revised acceptance coverage are recorded in [the retirement notes](../assistant-retirement.md).
+
+Retirement edits also resolve formatting findings GAP-022–024 in README, integrations and portfolio operations. These exact stale entries were removed after the formatter check confirmed the changed files pass.

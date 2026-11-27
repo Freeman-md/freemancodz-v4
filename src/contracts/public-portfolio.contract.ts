@@ -10,7 +10,6 @@ export const experienceStopSchema = z
     role: z.string().trim().min(1),
     label: z.string().trim().min(1),
     detail: z.union([z.string().trim().min(1), z.array(z.string().trim().min(1)).min(1)]),
-    questions: z.array(z.string().trim().min(1)),
   })
   .strict();
 

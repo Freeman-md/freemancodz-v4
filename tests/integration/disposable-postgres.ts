@@ -223,13 +223,9 @@ export async function withDisposablePostgres<T>(
       NODE_ENV: "development",
       DATABASE_URL: connection,
       PORTFOLIO_TEST_DATABASE_URL: connection,
-      WORKFLOW_TEST_DATABASE_URL: connection,
       FREEMANCODZ_FIXTURE_ID: id,
       FREEMANCODZ_FIXTURE_PORT: port,
       FREEMANCODZ_FIXTURE_PASSWORD: password,
-      RATE_LIMIT_HMAC_SECRET: "synthetic-rate-limit-fixture-value-000000000000",
-      WORKFLOW_RUNNER_SECRET: "disposable-m28-workflow-runner-test",
-      OPENAI_API_KEY: "synthetic-unused-provider-key",
       NEXT_TELEMETRY_DISABLED: "1",
     };
 
@@ -271,7 +267,7 @@ export async function withDisposablePostgres<T>(
 
       try {
         for (const migration of migrations) {
-          await applyPrismaMigration(database, migration, connection);
+          await applyPrismaMigration(database, migration);
         }
       } finally {
         await database.end();

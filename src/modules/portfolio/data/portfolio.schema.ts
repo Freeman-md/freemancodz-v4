@@ -40,7 +40,7 @@ export const linksSchema = z
     }),
   )
   .refine((links) => new Set(links.map(({ url }) => url)).size === links.length, "Duplicate link.");
-export const featuredSchema = z.strictObject({ problem: text, outcome: text, questions: strings });
+export const featuredSchema = z.strictObject({ problem: text, outcome: text });
 export const offerSchema = z.strictObject({ title: text, description: text });
 
 export const profileSchema = z.strictObject({
@@ -60,7 +60,6 @@ export const publicProjectSchema = z.strictObject({
   cover: coverSchema,
   links: linksSchema,
   featured: featuredSchema.optional(),
-  questions: strings.default([]),
   displayOrder: position,
 });
 export const projectSchema = publicProjectSchema.extend({
@@ -102,16 +101,13 @@ export const experienceSchema = z.strictObject({
   role: text,
   label: text,
   details: strings.nonempty(),
-  questions: strings.default([]),
   displayOrder: position,
 });
 export const serviceSchema = z.strictObject({
   key: stableKey,
   title: text,
   description: text,
-  requestDraft: text,
   examples: strings,
-  questions: strings.default([]),
   displayOrder: position,
 });
 

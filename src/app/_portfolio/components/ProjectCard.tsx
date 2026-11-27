@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, BookOpen, Code2 } from "lucide-react";
 import type { ProjectKind } from "@/contracts/public-portfolio.contract";
-import { QuestionChips } from "./QuestionChips";
 
 type CardArtwork = { source: string; altText: string };
 
@@ -13,9 +12,8 @@ export type ProjectCardData = {
   category: string;
   kind: ProjectKind;
   cover: CardArtwork;
-  featured?: { problem: string; outcome: string; questions: readonly string[] };
+  featured?: { problem: string; outcome: string };
   links: readonly { kind: "live-site" | "repository"; label: string; url: string }[];
-  questions: readonly string[];
 };
 
 export function ProjectCard({
@@ -90,10 +88,6 @@ export function ProjectCard({
             </p>
           </div>
         )}
-        <QuestionChips
-          subject={project.title}
-          questions={excerpts?.questions ?? project.questions}
-        />
       </div>
     </article>
   );

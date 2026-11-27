@@ -6,7 +6,6 @@ import { publicPortfolioService } from "@/modules/composition";
 import { technologyLabels } from "@/modules/portfolio/data/technology-labels";
 import { Contact } from "../../_portfolio/components/Contact";
 import { HomeAction } from "../../_portfolio/components/HomeAction";
-import { QuestionChips } from "../../_portfolio/components/QuestionChips";
 import { ProjectMedia } from "./_components/ProjectMedia";
 import "./case-study.css";
 
@@ -160,11 +159,6 @@ export default async function CaseStudyPage({ params }: Props) {
           </div>
         </>
       )}
-
-      <section className="case-section case-questions" aria-labelledby="case-questions">
-        <h2 id="case-questions">Ask about {project.title}</h2>
-        <QuestionChips subject={project.title} questions={project.questions} />
-      </section>
 
       <Contact offer={{ ...offer, action: `Request ${service.title}` }} />
     </article>

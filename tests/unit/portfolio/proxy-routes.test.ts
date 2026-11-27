@@ -9,7 +9,7 @@ test("proxy allows the homepage and working system routes", async () => {
     "/work",
     "/work/jpscents",
     "/work/missing-project",
-    "/api/chat",
+    "/api/unknown",
     "/images/logo.svg",
     "/videos/portfolio-clip.webm",
     "/icon.svg",

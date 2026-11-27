@@ -259,8 +259,8 @@ test("supported delayed TSX loading exposes both existing runners without starti
      const imported = await import('./tests/integration/disposable-postgres.ts');
      const helpers = imported.default ?? imported;
      const db = await import('./tests/integration/run-database.mjs');
-     const browser = await import('./tests/e2e/run-workflow.mjs');
-     if (typeof helpers.withDisposablePostgres !== 'function' || typeof db.runDatabaseSuite !== 'function' || typeof browser.runStagedWorkflow !== 'function') process.exit(1);`,
+     const browser = await import('./tests/e2e/run-portfolio.mjs');
+     if (typeof helpers.withDisposablePostgres !== 'function' || typeof db.runDatabaseSuite !== 'function' || typeof browser.runStagedPortfolio !== 'function') process.exit(1);`,
   ]);
 
   assert.equal(result.code, 0, result.output);

@@ -76,36 +76,6 @@
     "afterUrl": null
   },
   {
-    "projectSlug": "portfolio-assistant",
-    "role": "Software Engineer · Personal Project",
-    "problem": "Visitors with specific questions had to piece together answers across the portfolio and then find a separate way to get in touch or arrange a meeting.",
-    "contribution": "I built the chat interface, streamed answers using the OpenAI Responses API, and indexed my portfolio content for semantic search in PostgreSQL with pgvector. The assistant can cite the portfolio sections it retrieved. I built a guided booking workflow with progress saved on the server, so visitors can resume after a refresh. The assistant collects meeting details and shows a summary for explicit confirmation before booking through Google Calendar.",
-    "outcome": "Visitors can ask a specific question, open the relevant source, and move from an answer to a confirmed meeting in the same conversation.",
-    "capabilities": [
-      "Streamed portfolio answers with source links",
-      "Semantic search over portfolio content",
-      "Guided choices and saved workflow progress",
-      "Meeting booking with explicit confirmation"
-    ],
-    "technologyKeys": [
-      "nextjs",
-      "react",
-      "typescript",
-      "tailwindcss",
-      "motion",
-      "zod",
-      "openai-api",
-      "prisma",
-      "postgresql",
-      "pgvector",
-      "google-calendar-api",
-      "vercel"
-    ],
-    "evidenceUrls": ["https://github.com/Freeman-md/freemancodz-v4/pull/24"],
-    "beforeUrl": null,
-    "afterUrl": null
-  },
-  {
     "projectSlug": "email-pa",
     "role": "Software Engineer · Personal project",
     "problem": "Assessment requests, interview invitations, rejections, and other job application updates were easy to miss in a noisy inbox. Keeping the application tracker current also meant reading and copying updates by hand.",

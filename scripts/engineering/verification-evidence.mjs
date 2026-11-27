@@ -27,7 +27,7 @@ export const stageDefinitions = {
     ],
     [
       "production-build",
-      "runStagedWorkflow(build-only): stage production; prisma generate; next build --webpack",
+      "runStagedPortfolio(build-only): stage production; prisma generate; next build --webpack",
     ],
     ["fixture-cleanup", "withDisposablePostgres: verify owned container and volume removed"],
     ["snapshot", "Verify HEAD and safe worktree inputs unchanged"],
@@ -40,7 +40,7 @@ export const stageDefinitions = {
     ["migrations", "DisposableFixture.prepare: committed migrations and fixture seed"],
     [
       "browser",
-      "runStagedWorkflow(browser-only): stage Meeting; prisma generate; next build --webpack; workflow/status and Chromium/WebKit assistant TAP",
+      "runStagedPortfolio(browser-only): stage portfolio; prisma generate; next build --webpack; Chromium/WebKit portfolio and retired-route TAP",
       true,
     ],
     ["fixture-cleanup", "withDisposablePostgres: verify owned container and volume removed"],

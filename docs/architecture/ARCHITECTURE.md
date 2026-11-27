@@ -12,6 +12,10 @@ The descriptive [intelligence report](../CODEBASE_INTELLIGENCE.md) and [controls
 
 Framework evidence is the installed Next.js **16.2.12** documentation: `node_modules/next/dist/docs/01-app/01-getting-started/05-server-and-client-components.md`, `15-route-handlers.md`, and `../03-api-reference/03-file-conventions/proxy.md` relative to that getting-started directory. Next's server/client and routing requirements are distinct from this project's module layout. Node observed: **v22.17.0**. Framework-specific changes require checking the installed version again.
 
+## Current product scope
+
+On 27 November 2026 Freeman requested retirement of the portfolio assistant. The local implementation removes assistant UI/APIs, retrieval, indexing and assistant-owned Meeting/workflow execution. See the [retirement record](../assistant-retirement.md) for ownership tracing, Contact preservation, migration consequences and verification changes. The ownership table below records the accepted pre-retirement snapshot. Its normative ARC rules and D1/D2 remain authoritative for surviving code.
+
 ## System and ownership
 
 This is one Next.js modular monolith with PostgreSQL/pgvector. Its current product is a published portfolio, portfolio-grounded assistant, and explicitly confirmed meeting booking. The existing persisted runner is justified by approved external effects that outlive requests; no extra queue, worker service, container, generic framework or database is proposed.
