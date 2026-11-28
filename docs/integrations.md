@@ -8,7 +8,17 @@
 
 Runtime configuration belongs to `src/infrastructure/config/env.ts`. The database and optional Contact notification variable names are listed in `.env.example`. The portfolio and Contact link work without model or Calendar credentials.
 
-The [Study Abroad walkthrough](architecture/adr/0004-study-abroad-uuid-access.md) uses `AIRTABLE_DEMO_READ_TOKEN` with `data.records:read` on Cold Outreach Pipeline v2. `BLOB_READ_WRITE_TOKEN` comes from the connected private portfolio store and stays on the server. The current files are `study-abroad/v3/walkthrough.mp4` and `study-abroad/v3/captions.vtt`. To publish a new cut, upload both files under its versioned prefix and update the prefix in the [Study Abroad constants](../src/modules/study-abroad/constants.ts).
+The [Study Abroad walkthrough](architecture/adr/0004-study-abroad-uuid-access.md) reads the private Blob assets with `BLOB_READ_WRITE_TOKEN`. To publish a new cut, upload its MP4 and captions together and update the prefix in the [Study Abroad constants](../src/modules/study-abroad/constants.ts).
+
+[Study Abroad booking](architecture/adr/0005-study-abroad-call-booking.md) uses `AIRTABLE_TOKEN` for record reads and writes in Cold Outreach Pipeline v2. Set this variable before deploying the booking build. Scope the token to that base with `data.records:read` and `data.records:write`, under an Airtable identity that can edit Prospect Calls. The Google configuration uses `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN` and `GOOGLE_CALENDAR_ID`. The OAuth grant must allow FreeBusy and event writes on the configured calendar. Verify that the calendar supports Google Meet before rollout.
+
+Exported Google credentials take priority over `.env.local`. To use the project's local Google settings, stop the dev server and restart with those shell overrides cleared for this command.
+
+```sh
+env -u GOOGLE_CLIENT_ID -u GOOGLE_CLIENT_SECRET -u GOOGLE_REFRESH_TOKEN -u GOOGLE_CALENDAR_ID npm run dev
+```
+
+For a pending booking, retry the same submission so the app can look up its Calendar event and Airtable row. For an operator check, match the call's Calendar Event ID to the organiser's calendar and inspect the guest list. A saved call with an uninvited guest can use the **Retry invitation** action. Investigate an uncertain or unmatched event before creating a replacement.
 
 The Contact module currently has no public submission endpoint. The Contact section opens the visitor's email client. Tests of Contact's persistence and notification service establish those existing module seams.
 

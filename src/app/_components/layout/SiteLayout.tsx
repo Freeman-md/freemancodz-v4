@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Navbar } from "./Navbar";
+import "./site-layout.css";
 
 export function SiteLayout({ children }: { children: ReactNode }) {
   return (

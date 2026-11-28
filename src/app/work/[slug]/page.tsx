@@ -3,7 +3,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { publicPortfolioService } from "@/modules/composition";
-import { technologyLabels } from "@/modules/portfolio/data/technology-labels";
+import { technologyLabels } from "@/modules/portfolio";
 import { Contact } from "../../_portfolio/components/Contact";
 import { HomeAction } from "../../_portfolio/components/HomeAction";
 import { ProjectMedia } from "./_components/ProjectMedia";

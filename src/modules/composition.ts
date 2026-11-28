@@ -2,23 +2,27 @@ import "server-only";
 
 import { AirtableClient } from "@/infrastructure/airtable/client";
 import {
-  getAirtableReadToken,
+  getAirtableToken,
   getBlobReadWriteToken,
+  getGoogleCalendarConfig,
   getNotificationOwnerEmail,
   getResendConfig,
 } from "@/infrastructure/config/env";
 import { createPrismaClient, prisma } from "@/infrastructure/database/prisma";
+import { GoogleCalendarClient } from "@/infrastructure/google-calendar/client";
+import { CalendarAvailabilityService } from "@/infrastructure/google-calendar/service";
 import { logger } from "@/infrastructure/logging/logger";
 import { ResendClient } from "@/infrastructure/resend/client";
 import { VercelBlobClient } from "@/infrastructure/vercel/blob-client";
-import { ContactRequestRepository } from "./contact/repository";
-import { ContactService } from "./contact/service";
-import { NotificationService } from "./notification/service";
-import { PrismaPublicPortfolioRepository } from "./portfolio/repositories/public-portfolio.repository";
-import { PublicPortfolioService } from "./portfolio/services/public-portfolio.service";
-import { PrismaPortfolioSeedRepository } from "./portfolio/repositories/portfolio-seed.repository";
-import { PortfolioSeedService } from "./portfolio/seed.service";
-import { StudyAbroadService } from "./study-abroad/service";
+import { ContactRequestRepository, ContactService } from "./contact";
+import { NotificationService } from "./notification";
+import {
+  PortfolioSeedService,
+  PrismaPortfolioSeedRepository,
+  PrismaPublicPortfolioRepository,
+  PublicPortfolioService,
+} from "./portfolio";
+import { OUTREACH_BASE_ID, StudyAbroadRepository, StudyAbroadService } from "./study-abroad";
 
 const notificationService = new NotificationService(
   new ResendClient(getResendConfig),
@@ -35,9 +39,13 @@ export const publicPortfolioService = new PublicPortfolioService(
   new PrismaPublicPortfolioRepository(prisma),
 );
 
+const googleCalendar = new GoogleCalendarClient(getGoogleCalendarConfig);
+
 export const studyAbroadService = new StudyAbroadService(
-  new AirtableClient("appQz7S65KE7SkkM7", getAirtableReadToken),
+  new StudyAbroadRepository(new AirtableClient(OUTREACH_BASE_ID, getAirtableToken)),
   new VercelBlobClient(getBlobReadWriteToken),
+  new CalendarAvailabilityService(googleCalendar),
+  googleCalendar,
 );
 
 export function createPortfolioSeedSession(connection: string) {

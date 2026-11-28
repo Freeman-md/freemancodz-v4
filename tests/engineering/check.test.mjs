@@ -550,6 +550,40 @@ test("adapter runtime repository/service imports include relative plural and suf
   );
 });
 
+test("route Server Actions preserve the client boundary", () => {
+  const action = "src/app/_demo/actions.ts";
+
+  const files = {
+    "src/app/_demo/Panel.tsx": '"use client"; import { submit } from "./actions";',
+    "src/modules/composition.ts": "export const service = {};",
+  };
+
+  const body =
+    'import { service } from "@/modules/composition"; export async function submit() { return service; }';
+
+  assert.deepEqual(scan({ ...files, [action]: `"use server"; ${body}` }), []);
+  rule({ ...files, [action]: `${body} "use server";` }, "ARC-004");
+});
+
+test("named module barrels preserve the construction boundary", () => {
+  const files = {
+    "src/modules/demo/index.ts":
+      'export { DemoService as Service } from "./service"; export { label } from "./label";',
+    "src/modules/demo/service.ts": "export class DemoService {}",
+    "src/modules/demo/label.ts": 'export const label = "Demo";',
+  };
+
+  assert.deepEqual(
+    scan({ ...files, "src/app/page.tsx": 'import { label } from "@/modules/demo";' }),
+    [],
+  );
+  rule({ ...files, "src/app/page.tsx": 'import { Service } from "@/modules/demo";' }, "ARC-002");
+  assert.deepEqual(
+    scan({ ...files, "src/modules/composition.ts": 'import { Service } from "./demo";' }),
+    [],
+  );
+});
+
 test("suppression detection distinguishes JSX/template raw text from actual comments", () => {
   const file = "src/app/_demo/Panel.tsx";
 

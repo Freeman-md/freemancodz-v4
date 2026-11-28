@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { AirtableClient } from "@/infrastructure/airtable/client";
+import { CalendarAvailabilityService } from "@/infrastructure/google-calendar/service";
+import { StudyAbroadRepository } from "@/modules/study-abroad/repository";
 import { StudyAbroadService } from "@/modules/study-abroad/service";
 
 const INVITE = "00000000-0000-4000-8000-000000000001";
@@ -8,6 +10,20 @@ const INVITE = "00000000-0000-4000-8000-000000000001";
 const PROSPECT = { id: "recFixture" };
 
 const blob = { readUrl: async (path: string) => `https://blob.example.test/${path}` };
+
+function createService(airtable: Pick<AirtableClient, "listRecords">) {
+  const unused = async () => assert.fail("Only the walkthrough dependencies should be called");
+
+  return new StudyAbroadService(
+    new StudyAbroadRepository({
+      listRecords: airtable.listRecords.bind(airtable),
+      upsertRecord: unused,
+    }),
+    blob,
+    new CalendarAvailabilityService({ getBusyPeriods: unused }),
+    { getEvent: unused, createEvent: unused, inviteGuest: unused, deleteEvent: unused },
+  );
+}
 
 test("a unique UUID match returns the prospect ID with one UUID-only request", async () => {
   let requests = 0;
@@ -34,15 +50,14 @@ test("a unique UUID match returns the prospect ID with one UUID-only request", a
     },
   );
 
-  assert.equal(await new StudyAbroadService(client, blob).validateInvite(INVITE), PROSPECT.id);
+  assert.equal(await createService(client).validateInvite(INVITE), PROSPECT.id);
   assert.equal(requests, 1);
 });
 
 test("malformed UUIDs are rejected before Airtable is contacted", async () => {
-  const service = new StudyAbroadService(
-    { listRecords: async () => assert.fail("Airtable must not be called") },
-    blob,
-  );
+  const service = createService({
+    listRecords: async () => assert.fail("Airtable must not be called"),
+  });
 
   assert.equal(await service.validateInvite("invalid-invite"), null);
 });
@@ -53,7 +68,7 @@ test("missing, duplicate and incomplete matches return no prospect", async () =>
     { records: [PROSPECT, { id: "recOtherFixture" }] },
     { records: [PROSPECT], offset: "next" },
   ]) {
-    const service = new StudyAbroadService({ listRecords: async () => page }, blob);
+    const service = createService({ listRecords: async () => page });
 
     assert.equal(await service.validateInvite(INVITE), null);
   }
@@ -68,16 +83,15 @@ test("an Airtable outage stays an error", async () => {
     },
   );
 
-  const service = new StudyAbroadService(client, blob);
+  const service = createService(client);
 
   await assert.rejects(service.validateInvite(INVITE), /Airtable request failed/);
 });
 
 test("video loading reads the private v3 pair without a second Airtable lookup", async () => {
-  const service = new StudyAbroadService(
-    { listRecords: async () => assert.fail("Playback must not query Airtable") },
-    blob,
-  );
+  const service = createService({
+    listRecords: async () => assert.fail("Playback must not query Airtable"),
+  });
 
   assert.deepEqual(await service.loadVideo(), {
     videoUrl: "https://blob.example.test/study-abroad/v3/walkthrough.mp4",

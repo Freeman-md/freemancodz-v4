@@ -30,8 +30,17 @@ export function getResendConfig() {
   };
 }
 
-export function getAirtableReadToken() {
-  return requireEnv("AIRTABLE_DEMO_READ_TOKEN", { trim: true });
+export function getAirtableToken() {
+  return requireEnv("AIRTABLE_TOKEN", { trim: true });
+}
+
+export function getGoogleCalendarConfig() {
+  return {
+    clientId: requireEnv("GOOGLE_CLIENT_ID", { trim: true }),
+    clientSecret: requireEnv("GOOGLE_CLIENT_SECRET", { trim: true }),
+    refreshToken: requireEnv("GOOGLE_REFRESH_TOKEN", { trim: true }),
+    calendarId: requireEnv("GOOGLE_CALENDAR_ID", { trim: true }),
+  };
 }
 
 export function getBlobReadWriteToken() {

@@ -6,6 +6,7 @@ import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { setTimeout as delay } from "node:timers/promises";
 import { requirePassingTap, withDisposablePostgres } from "../integration/disposable-postgres.ts";
+import { startStudyAbroadProviders, TEST_INVITE } from "./study-abroad-providers.mjs";
 
 async function freePort() {
   const socket = createServer();
@@ -43,6 +44,8 @@ export async function runStagedPortfolio(fixture, mode = "all") {
 
   const counts = { tests: 0, pass: 0, fail: 0, skipped: 0, cancelled: 0 };
 
+  let bookingProviders;
+
   try {
     const environment = {
       ...fixture.environment,
@@ -79,6 +82,9 @@ export async function runStagedPortfolio(fixture, mode = "all") {
     if (mode !== "build-only") {
       for (const file of [
         "tests/e2e/portfolio.test.ts",
+        "tests/e2e/study-abroad.test.ts",
+        "tests/e2e/study-abroad-providers.mjs",
+        "tests/e2e/fixtures/portfolio-clip.webm",
         "tests/e2e/homepage.mjs",
         "tests/e2e/work.mjs",
         "tests/e2e/browser.config.ts",
@@ -108,15 +114,21 @@ export async function runStagedPortfolio(fixture, mode = "all") {
 
     const origin = `http://127.0.0.1:${port}`;
 
+    bookingProviders = await startStudyAbroadProviders();
+
     const browserEnvironment = {
       ...environment,
       FREEMANCODZ_FIXTURE_APP_ORIGIN: origin,
       HOMEPAGE_URL: origin,
+      STUDY_ABROAD_FIXTURE_ORIGIN: bookingProviders.origin,
+      STUDY_ABROAD_FIXTURE_INVITE: TEST_INVITE,
     };
 
     const server = spawn(
       process.execPath,
       [
+        "--import",
+        "./tests/e2e/study-abroad-providers.mjs",
         "node_modules/next/dist/bin/next",
         "start",
         "--hostname",
@@ -124,7 +136,20 @@ export async function runStagedPortfolio(fixture, mode = "all") {
         "--port",
         String(port),
       ],
-      { cwd: app, env: browserEnvironment, stdio: ["ignore", "pipe", "pipe"] },
+      {
+        cwd: app,
+        env: {
+          ...browserEnvironment,
+          AIRTABLE_TOKEN: "fixture",
+          BLOB_READ_WRITE_TOKEN: "vercel_blob_rw_bookingfixture_fixture",
+          VERCEL_BLOB_API_URL: `${bookingProviders.origin}/blob`,
+          GOOGLE_CLIENT_ID: "fixture",
+          GOOGLE_CLIENT_SECRET: "fixture",
+          GOOGLE_REFRESH_TOKEN: "fixture",
+          GOOGLE_CALENDAR_ID: "primary",
+        },
+        stdio: ["ignore", "pipe", "pipe"],
+      },
     );
 
     let serverOutput = "";
@@ -164,7 +189,7 @@ export async function runStagedPortfolio(fixture, mode = "all") {
         throw new Error("Fixture Next HTTP server did not become ready.");
       }
 
-      for (const files of [["tests/e2e/portfolio.test.ts"]]) {
+      for (const files of [["tests/e2e/portfolio.test.ts", "tests/e2e/study-abroad.test.ts"]]) {
         const output = await command(
           `Browser ${files.join(",")}`,
           process.execPath,
@@ -202,6 +227,7 @@ export async function runStagedPortfolio(fixture, mode = "all") {
 
     return { code: 0, counts };
   } finally {
+    await bookingProviders?.close();
     await rm(temporary, { recursive: true, force: true });
     console.log("Only the task-created browser staging directory was removed.");
   }

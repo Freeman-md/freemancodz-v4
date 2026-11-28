@@ -23,12 +23,20 @@ export default async function StudyAbroadWorkflowPage({
 
   let video;
 
+  let stage = "invite";
+
   try {
     const prospectId = await studyAbroadService.validateInvite(uuid);
 
-    video = prospectId ? await studyAbroadService.loadVideo() : null;
-  } catch {
-    logger.error("study_abroad.walkthrough_unavailable");
+    if (prospectId) {
+      stage = "playback";
+      video = await studyAbroadService.loadVideo();
+    }
+  } catch (error) {
+    const configurationMissing =
+      error instanceof Error && error.message.startsWith("Missing required environment variable: ");
+
+    logger.error("study_abroad.walkthrough_unavailable", { stage, configurationMissing });
 
     return <WalkthroughUnavailable />;
   }

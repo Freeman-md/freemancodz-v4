@@ -18,6 +18,10 @@ On 27 November 2026 Freeman requested retirement of the portfolio assistant. The
 
 [ADR-0004](adr/0004-study-abroad-uuid-access.md) covers the Study Abroad walkthrough route, UUID-only Airtable invite validation and private Vercel Blob playback. The capability follows the same module, configuration and composition boundaries.
 
+[ADR-0005](adr/0005-study-abroad-call-booking.md) adds UUID-authorised booking actions to that route. Study Abroad owns booking policy and Airtable record mapping. The Google Calendar infrastructure client owns OAuth and provider requests, and its service calculates availability from the schedule Study Abroad supplies. Calendar owns availability and invitations. Airtable stores the prospect-linked booking.
+
+Study Abroad, Contact, Notification and Portfolio expose named server-only `index.ts` entrypoints. Composition imports their constructors and wires the configured services. App routes and maintenance entrypoints use composition for configured services. A barrel re-export preserves the same import restrictions as the source file.
+
 ## System and ownership
 
 This is one Next.js modular monolith with PostgreSQL/pgvector. Its current product is a published portfolio, portfolio-grounded assistant, and explicitly confirmed meeting booking. The existing persisted runner is justified by approved external effects that outlive requests; no extra queue, worker service, container, generic framework or database is proposed.

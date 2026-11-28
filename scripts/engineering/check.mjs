@@ -625,8 +625,26 @@ export function scanSource(files) {
   const capability = (file) =>
     file.startsWith("src/modules/") && file !== composition ? file.split("/")[2] : null;
 
+  const barrelImplementations = new Map();
+
+  for (const edge of edges) {
+    if (
+      /^src\/modules\/[^/]+\/index\.ts$/.test(edge.file) &&
+      edge.syntax === "export" &&
+      !edge.typeOnly &&
+      moduleImplementation(edge.target)
+    ) {
+      const bindings = barrelImplementations.get(edge.file) ?? new Set();
+
+      bindings.add(edge.local);
+      barrelImplementations.set(edge.file, bindings);
+    }
+  }
+
   for (const edge of edges) {
     const { file, target, typeOnly } = edge;
+
+    const barrelBindings = barrelImplementations.get(target);
 
     let rule;
 
@@ -658,7 +676,9 @@ export function scanSource(files) {
       (vendor.test(target) ||
         target.startsWith("src/generated/") ||
         /^src\/infrastructure\/(?:database\/prisma|[^/]+\/clients?)(?:\.|\/)/.test(target) ||
-        moduleImplementation(target))
+        moduleImplementation(target) ||
+        (barrelBindings &&
+          (edge.imported === "*" || barrelBindings.has("*") || barrelBindings.has(edge.imported))))
     ) {
       rule = "ARC-002";
     }
@@ -741,6 +761,22 @@ export function scanSource(files) {
     )
     .map(([file]) => file);
 
+  const serverActions = new Set();
+
+  for (const [file, sf] of parsed) {
+    const first = sf.statements[0];
+
+    if (
+      /^src\/app\/(?:.*\/)?actions\.ts$/.test(file) &&
+      first &&
+      ts.isExpressionStatement(first) &&
+      ts.isStringLiteral(first.expression) &&
+      first.expression.text === "use server"
+    ) {
+      serverActions.add(file);
+    }
+  }
+
   for (const client of clients) {
     const visited = new Set();
 
@@ -772,7 +808,8 @@ export function scanSource(files) {
             },
             "Keep server dependencies out of the client graph, including transitive local helpers.",
           );
-        } else if (!edge.typeOnly && parsed.has(edge.target)) {
+        } else if (!edge.typeOnly && parsed.has(edge.target) && !serverActions.has(edge.target)) {
+          // Next replaces links to route action modules with server references in the browser graph.
           traverse(edge.target);
         }
       }
