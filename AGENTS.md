@@ -40,6 +40,7 @@ Apply platform/security constraints and explicit owner instructions first, then 
 ## Clean code
 
 - Give each module one coherent responsibility. Prefer explicit names, small functions, early returns, and straightforward control flow. Keep a private helper near its caller when that makes the flow easier to read.
+- Keep route files focused on handling input and choosing the response. Extract substantial views into route-local `_components` and group related feature constants in a feature-local `constants.ts` when the split makes the flow easier to read.
 - Apply KISS, YAGNI, DRY, and SOLID as design principles. Reuse logic that shares a responsibility. Introduce abstraction or indirection when it solves an actual problem. Use the architecture skill's dependency injection conventions.
 - Remove dead code, obsolete imports, stale documentation, and temporary diagnostics with the change that replaces them. Comments explain decisions and constraints. Record deferred work in an issue, contract, or documented limitation.
 - Handle expected failures explicitly. Use safe, actionable errors. Keep raw provider responses, database errors, stack traces, and sensitive values out of client responses and logs. Fix lint and type errors at the source.
