@@ -16,7 +16,7 @@ Framework evidence is the installed Next.js **16.2.12** documentation: `node_mod
 
 On 27 November 2026 Freeman requested retirement of the portfolio assistant. The local implementation removes assistant UI/APIs, retrieval, indexing and assistant-owned Meeting/workflow execution. See the [retirement record](../assistant-retirement.md) for ownership tracing, Contact preservation, migration consequences and verification changes. The ownership table below records the accepted pre-retirement snapshot. Its normative ARC rules and D1/D2 remain authoritative for surviving code.
 
-[ADR-0003](adr/0003-prospect-demo-access.md) covers the study-abroad demo route, Airtable invite validation and private Vercel Blob playback. This capability follows the same module, configuration and composition boundaries.
+[ADR-0004](adr/0004-study-abroad-uuid-access.md) covers the Study Abroad walkthrough route, UUID-only Airtable invite validation and private Vercel Blob playback. The capability follows the same module, configuration and composition boundaries.
 
 ## System and ownership
 

@@ -1,6 +1,6 @@
 # ADR-0003 — Prospect demo access
 
-**ACCEPTED** · v1 · recorded and approved 2026-11-27
+**SUPERSEDED** by [ADR-0004](0004-study-abroad-uuid-access.md) for the replacement route · v1 originally accepted 2026-11-27
 
 Architecture impact is `NEW/REVISED ADR REQUIRED` for ARC-003/005/006/009/011/015/016 and STD-011/015/018/024. The demo introduces a server-side trust boundary from a public URL to Airtable and a private media delivery boundary through Vercel Blob. D1 and D2 remain authoritative.
 
