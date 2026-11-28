@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import type { CalendarEvent } from "@/infrastructure/google-calendar/client";
 import { CalendarAvailabilityService } from "@/infrastructure/google-calendar/service";
+import type { CalendarEvent } from "@/infrastructure/google-calendar/types";
 import type { ProspectCall } from "@/modules/study-abroad/repository";
 import { StudyAbroadService } from "@/modules/study-abroad/service";
 
@@ -15,6 +15,8 @@ export const BOOKING_INPUT = {
 
 export function bookingFixture() {
   const writes: string[] = [];
+
+  const waits: number[] = [];
 
   const faults = {
     inviteInvalid: false,
@@ -118,7 +120,10 @@ export function bookingFixture() {
         event = null;
       },
     },
+    async (milliseconds) => {
+      waits.push(milliseconds);
+    },
   );
 
-  return { service, faults, writes, getEvent, getCall: () => saved };
+  return { service, faults, writes, waits, getEvent, getCall: () => saved };
 }

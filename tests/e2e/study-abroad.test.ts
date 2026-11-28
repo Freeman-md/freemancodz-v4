@@ -256,7 +256,8 @@ for (const engine of ["chromium", "webkit"] as const) {
                 end: new Date(Date.parse(firstSlot) + 30 * 60_000).toISOString(),
               },
             ],
-            meetReady: !phone,
+            meetReady: false,
+            meetReadsRemaining: phone ? 0 : 3,
           });
           await confirm.click();
           await booking
@@ -282,6 +283,7 @@ for (const engine of ["chromium", "webkit"] as const) {
           }
 
           await booking.getByRole("heading", { name: "Call confirmed" }).waitFor();
+          assert.equal(await booking.getByRole("button", { name: "Retry invitation" }).count(), 0);
           assert.equal(
             await stepFrame.evaluate((element: HTMLElement) => element.offsetHeight),
             frameHeight,

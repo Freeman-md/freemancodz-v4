@@ -82,11 +82,12 @@ test("keeps the Calendar event when Airtable cannot confirm the write", async ()
 });
 
 test("resumes a saved call when Meet becomes ready, keeping the saved guest", async () => {
-  const { service, writes, faults, getEvent } = bookingFixture();
+  const { service, writes, waits, faults, getEvent } = bookingFixture();
 
   faults.meetPending = true;
   assert.equal((await service.bookCall(BOOKING_INPUT)).status, "invitation_pending");
   assert.deepEqual(writes, ["create event", "save call"]);
+  assert.deepEqual(waits, [0, 500, 1_500, 3_000]);
   faults.meetPending = false;
   assert.equal(
     (await service.bookCall({ ...BOOKING_INPUT, email: "different@example.test" })).status,

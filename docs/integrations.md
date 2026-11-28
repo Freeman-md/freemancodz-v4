@@ -18,7 +18,7 @@ Exported Google credentials take priority over `.env.local`. To use the project'
 env -u GOOGLE_CLIENT_ID -u GOOGLE_CLIENT_SECRET -u GOOGLE_REFRESH_TOKEN -u GOOGLE_CALENDAR_ID npm run dev
 ```
 
-For a pending booking, retry the same submission so the app can look up its Calendar event and Airtable row. For an operator check, match the call's Calendar Event ID to the organiser's calendar and inspect the guest list. A saved call with an uninvited guest can use the **Retry invitation** action. Investigate an uncertain or unmatched event before creating a replacement.
+After saving the call, the app rechecks Calendar for the Meet link and sends the invitation as soon as the link is ready. If the invitation is still pending, **Retry invitation** checks the same event. For a pending booking, retry the same submission so the app can look up its Calendar event and Airtable row. For an operator check, match the call's Calendar Event ID to the organiser's calendar and inspect the guest list. Investigate an uncertain or unmatched event before creating a replacement.
 
 The Contact module currently has no public submission endpoint. The Contact section opens the visitor's email client. Tests of Contact's persistence and notification service establish those existing module seams.
 

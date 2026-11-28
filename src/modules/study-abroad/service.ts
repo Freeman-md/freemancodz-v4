@@ -1,16 +1,23 @@
 import "server-only";
 
 import { createHash } from "node:crypto";
+import { setTimeout as delay } from "node:timers/promises";
 import {
   inviteSchema,
   type BookCallInput,
   type BookCallResult,
   type BookingAvailability,
 } from "@/contracts/study-abroad-booking.contract";
-import type { CalendarEvent, GoogleCalendarClient } from "@/infrastructure/google-calendar/client";
+import type { GoogleCalendarClient } from "@/infrastructure/google-calendar/client";
 import type { CalendarAvailabilityService } from "@/infrastructure/google-calendar/service";
+import type { CalendarEvent } from "@/infrastructure/google-calendar/types";
 import type { VercelBlobClient } from "@/infrastructure/vercel/blob-client";
-import { BOOKING_SCHEDULE, WALKTHROUGH_PREFIX } from "./constants";
+import {
+  BOOKING_EVENT_TITLE,
+  BOOKING_SCHEDULE,
+  MEET_RECHECK_DELAYS_MS,
+  WALKTHROUGH_PREFIX,
+} from "./constants";
 import type { ProspectCall, StudyAbroadRepository } from "./repository";
 
 function matchesEvent(event: CalendarEvent, call: ProspectCall) {
@@ -42,6 +49,7 @@ export class StudyAbroadService {
       GoogleCalendarClient,
       "getEvent" | "createEvent" | "inviteGuest" | "deleteEvent"
     >,
+    private readonly wait: (milliseconds: number) => Promise<void> = delay,
   ) {}
 
   async validateInvite(uuid: string): Promise<string | null> {
@@ -136,7 +144,12 @@ export class StudyAbroadService {
 
   private async createEvent(id: string, slot: { start: Date; end: Date }) {
     try {
-      return await this.calendar.createEvent({ id, ...slot, timeZone: BOOKING_SCHEDULE.timeZone });
+      return await this.calendar.createEvent({
+        id,
+        title: BOOKING_EVENT_TITLE,
+        ...slot,
+        timeZone: BOOKING_SCHEDULE.timeZone,
+      });
     } catch {
       // The create may have succeeded before its response was lost.
       return this.calendar.getEvent(id);
@@ -185,10 +198,22 @@ export class StudyAbroadService {
     const confirmed = { status: "confirmed", startsAt: call.startsAt } as const;
 
     try {
-      const current = event.meetReady ? event : await this.calendar.getEvent(event.id);
+      let current = event;
 
-      if (!current || !matchesEvent(current, call)) {
-        return { status: "booking_pending" };
+      // Calendar generates the Meet link asynchronously.
+      for (const waitMs of MEET_RECHECK_DELAYS_MS) {
+        if (current.meetReady) {
+          break;
+        }
+
+        await this.wait(waitMs);
+        const refreshed = await this.calendar.getEvent(event.id);
+
+        if (!refreshed || !matchesEvent(refreshed, call)) {
+          return { status: "booking_pending" };
+        }
+
+        current = refreshed;
       }
 
       if (guestInvited(current, call.email)) {

@@ -58,6 +58,8 @@ export async function startStudyAbroadProviders() {
 
   let meetReady = true;
 
+  let meetReadsRemaining = 0;
+
   async function handle(request, response) {
     const url = new URL(request.url, "http://localhost");
 
@@ -72,10 +74,12 @@ export async function startStudyAbroadProviders() {
         writes.length = 0;
         busy = [];
         meetReady = true;
+        meetReadsRemaining = 0;
       }
 
       busy = input.busy ?? busy;
       meetReady = input.meetReady ?? meetReady;
+      meetReadsRemaining = input.meetReadsRemaining ?? meetReadsRemaining;
 
       return respond(response, { ok: true });
     }
@@ -144,6 +148,7 @@ export async function startStudyAbroadProviders() {
       if (request.method === "POST") {
         const event = await requestJson(request);
 
+        assert.equal(event.summary, "Study Abroad walkthrough call");
         assert.equal(event.transparency, "opaque");
         assert.equal(event.conferenceData.createRequest.conferenceSolutionKey.type, "hangoutsMeet");
         assert.equal(url.searchParams.get("sendUpdates"), "none");
@@ -166,10 +171,18 @@ export async function startStudyAbroadProviders() {
         return respond(response, { error: "missing" }, 404);
       }
 
+      if (request.method === "GET" && meetReadsRemaining > 0) {
+        meetReadsRemaining -= 1;
+        if (meetReadsRemaining === 0) {
+          meetReady = true;
+        }
+      }
+
       if (request.method === "PATCH") {
         const { attendees } = await requestJson(request);
 
         assert.equal(url.searchParams.get("sendUpdates"), "all");
+        assert.equal(meetReady, true);
         assert.equal(request.headers["if-match"], event.etag);
         assert.ok(calls.has(event.id));
         assert.deepEqual(attendees, [{ email: calls.get(event.id).Email }]);
