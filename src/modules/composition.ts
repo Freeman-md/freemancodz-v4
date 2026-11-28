@@ -1,15 +1,16 @@
 import "server-only";
 
-import { AirtableStudyAbroadDemoClient } from "@/infrastructure/airtable/study-abroad-demo.client";
+import { AirtableClient } from "@/infrastructure/airtable/client";
 import {
-  getAirtableDemoReadToken,
+  getAirtableReadToken,
+  getBlobReadWriteToken,
   getNotificationOwnerEmail,
   getResendConfig,
 } from "@/infrastructure/config/env";
 import { createPrismaClient, prisma } from "@/infrastructure/database/prisma";
 import { logger } from "@/infrastructure/logging/logger";
 import { ResendClient } from "@/infrastructure/resend/client";
-import { createPrivateBlobReadUrl } from "@/infrastructure/vercel-blob/read-url";
+import { VercelBlobClient } from "@/infrastructure/vercel/blob-client";
 import { ContactRequestRepository } from "./contact/repository";
 import { ContactService } from "./contact/service";
 import { NotificationService } from "./notification/service";
@@ -17,7 +18,7 @@ import { PrismaPublicPortfolioRepository } from "./portfolio/repositories/public
 import { PublicPortfolioService } from "./portfolio/services/public-portfolio.service";
 import { PrismaPortfolioSeedRepository } from "./portfolio/repositories/portfolio-seed.repository";
 import { PortfolioSeedService } from "./portfolio/seed.service";
-import { StudyAbroadDemoService } from "./study-abroad-demo/service";
+import { StudyAbroadService } from "./study-abroad/service";
 
 const notificationService = new NotificationService(
   new ResendClient(getResendConfig),
@@ -34,11 +35,9 @@ export const publicPortfolioService = new PublicPortfolioService(
   new PrismaPublicPortfolioRepository(prisma),
 );
 
-export const studyAbroadDemoService = new StudyAbroadDemoService(
-  new AirtableStudyAbroadDemoClient(getAirtableDemoReadToken),
-  createPrivateBlobReadUrl,
-  "rechWoaj0SLr16Hv5",
-  logger,
+export const studyAbroadService = new StudyAbroadService(
+  new AirtableClient("appQz7S65KE7SkkM7", getAirtableReadToken),
+  new VercelBlobClient(getBlobReadWriteToken),
 );
 
 export function createPortfolioSeedSession(connection: string) {

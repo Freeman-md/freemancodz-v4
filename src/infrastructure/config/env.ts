@@ -30,7 +30,7 @@ export function getResendConfig() {
   };
 }
 
-export function getAirtableDemoReadToken() {
+export function getAirtableReadToken() {
   return requireEnv("AIRTABLE_DEMO_READ_TOKEN", { trim: true });
 }
 

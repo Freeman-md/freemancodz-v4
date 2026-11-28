@@ -31,6 +31,7 @@ test("proxy redirects every other public page to the homepage", async () => {
     "/home-old",
     "/work-old",
     "/about-old",
+    "/demo/study-abroad/old-invite",
     "/unknown/nested-page",
     "/old-page.html",
     "/images-old",
@@ -43,11 +44,13 @@ test("proxy redirects every other public page to the homepage", async () => {
   }
 });
 
-test("proxy passes study abroad invites with a private referrer policy", async () => {
-  const response = await proxy(new NextRequest("https://freeman.dev/demo/study-abroad/bad-invite"));
+test("proxy passes the Study Abroad walkthrough with a private referrer policy", async () => {
+  for (const path of ["/workflows/study-abroad", "/workflows/study-abroad?uuid=bad-invite"]) {
+    const response = await proxy(new NextRequest(`https://freeman.dev${path}`));
 
-  assert.equal(response.headers.get("x-middleware-next"), "1");
-  assert.equal(response.headers.get("referrer-policy"), "no-referrer");
+    assert.equal(response.headers.get("x-middleware-next"), "1", path);
+    assert.equal(response.headers.get("referrer-policy"), "no-referrer", path);
+  }
 });
 
 test("public redirects retain query parameters and citation fragments", async () => {
