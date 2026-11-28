@@ -23,7 +23,6 @@ test("the five editable inputs carry the approved baseline and stable service or
       "JPScents",
       "Debby Art & Prints",
       "Pay4Me / WithRadius",
-      "Portfolio Assistant",
       "Email PA",
       "Across the Horizon",
       "Interface Studies",
@@ -35,7 +34,7 @@ test("the five editable inputs carry the approved baseline and stable service or
     seed.projects.filter(({ featured }) => featured).map(({ slug }) => slug),
     ["jpscents", "debby-arts", "pay4me-withradius"],
   );
-  assert.equal(seed.projects.filter(({ kind }) => kind === "real-project").length, 6);
+  assert.equal(seed.projects.filter(({ kind }) => kind === "real-project").length, 5);
   assert.deepEqual(
     seed.caseStudies.map(({ projectSlug }) => projectSlug),
     seed.projects.map(({ slug }) => slug),
@@ -51,7 +50,7 @@ test("the five editable inputs carry the approved baseline and stable service or
     seed.services.map(({ title }) => title),
     ["Product development", "Automation + AI"],
   );
-  assert.deepEqual(seed.projects[3].serviceKeys, ["product-development", "automation-ai"]);
+  assert.deepEqual(seed.projects[3].serviceKeys, ["automation-ai"]);
   assert.equal(seed.profile.headline, "Software Engineer");
 });
 

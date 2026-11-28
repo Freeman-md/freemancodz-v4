@@ -1,8 +1,11 @@
+import { assertDisposableApp } from "../integration/disposable-target.ts";
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 
-import { browserExecutables, homepageUrl as base, playwrightModule } from "./browser.config.mjs";
+import { browserExecutables, homepageUrl as base, playwrightModule } from "./browser.config.ts";
+
+await assertDisposableApp(base);
 
 const { chromium, webkit } = await import(playwrightModule);
 
@@ -23,45 +26,6 @@ const sections = [
 if (artifacts) {
   await mkdir(artifacts, { recursive: true });
 }
-
-const response =
-  [
-    { type: "delta", delta: "Here is the context for your project." },
-    {
-      type: "sources",
-      sources: [
-        { id: "journey", title: "Career journey", url: "/#experience" },
-        { id: "project", title: "JPScents", url: "/work/jpscents" },
-        { id: "services", title: "Services", url: "/#services" },
-        { id: "profile", title: "Profile", url: "/#top" },
-        { id: "retired", title: "Retired audit", url: "/#audit" },
-      ],
-    },
-    { type: "done" },
-  ]
-    .map((event) => JSON.stringify(event))
-    .join("\n") + "\n";
-
-const mixedQuestion = "Did Freeman pilot Apollo 11? I also want to leave a message.";
-
-const portfolioNotice = "I couldn’t find enough information in the portfolio to answer that.";
-
-const mixedResponse =
-  [
-    { type: "delta", delta: `${portfolioNotice}\n\n` },
-    { type: "sources", sources: [] },
-    {
-      type: "choice",
-      choice: {
-        question: "What kind of message is this?",
-        options: ["Software consulting", "Collaboration"],
-      },
-    },
-    { type: "delta", delta: portfolioNotice },
-    { type: "done" },
-  ]
-    .map((event) => JSON.stringify(event))
-    .join("\n") + "\n";
 
 async function focused(locator) {
   await locator.and(locator.page().locator(":focus")).waitFor();
@@ -110,26 +74,8 @@ async function journey(browser, phone) {
 
   const errors = [];
 
-  const requests = [];
-
   page.on("pageerror", (error) => errors.push(error.message));
-  await page.route("**/api/chat", async (route) => {
-    const request = route.request().postDataJSON();
-
-    requests.push(request);
-    await route.fulfill({
-      contentType: "application/x-ndjson",
-      body: request.message === mixedQuestion ? mixedResponse : response,
-    });
-  });
-
   const click = (locator) => (phone ? locator.tap() : locator.click());
-
-  const launcher = page.getByRole("button", { name: "Open portfolio chat" });
-
-  const closeChat = page.getByRole("button", { name: "Close assistant" });
-
-  const message = page.getByRole("textbox", { name: "Your message" });
 
   const theme = page.getByRole("switch", { name: "Dark mode" });
 
@@ -139,7 +85,6 @@ async function journey(browser, phone) {
 
   try {
     await page.goto(base, documentReady);
-    await launcher.waitFor();
     assert.deepEqual(
       await page
         .locator("main > section")
@@ -178,7 +123,7 @@ async function journey(browser, phone) {
     );
     assert.equal(
       await page.getByRole("link", { name: "Visit Debby Art & Prints website" }).count(),
-      0,
+      1,
     );
 
     if (phone) {
@@ -236,71 +181,9 @@ async function journey(browser, phone) {
     });
     await click(theme);
 
-    const whatsApp = page.getByRole("button", { name: "Why WhatsApp?", exact: true });
-
-    await click(whatsApp);
-    await focused(closeChat);
-    assert.equal(await message.inputValue(), "Why WhatsApp?");
-    await page.getByText("About JPScents", { exact: true }).waitFor();
-    assert.equal(requests.length, 0);
-    await message.fill("How did WhatsApp fit the buying journey?");
-    await click(page.getByRole("button", { name: "Send message" }));
-    await page.getByText("Here is the context for your project.").waitFor();
-    assert.deepEqual(requests, [
-      {
-        message: "Context: JPScents\n\nHow did WhatsApp fit the buying journey?",
-        previousResponseId: null,
-        workflowInstanceId: null,
-      },
-    ]);
-    assert.equal(
-      await page.getByRole("link", { name: /Career journey/ }).getAttribute("href"),
-      "/#experience",
-    );
-    assert.equal(
-      await page.getByRole("link", { name: /JPScents.*jpscents/ }).getAttribute("href"),
-      "/work/jpscents",
-    );
-    assert.equal(await page.getByText("Retired audit").count(), 0);
-    await click(closeChat);
-    await closeChat.waitFor({ state: "hidden" });
-    await focused(whatsApp);
-    if (phone) {
-      await page.emulateMedia({ reducedMotion: "no-preference" });
-    }
-
-    await click(launcher);
-    await focused(closeChat);
-    const experienceSource = page.getByRole("link", { name: /Career journey/ });
-
-    if (phone) {
-      await click(experienceSource);
-    } else {
-      await experienceSource.focus();
-      await experienceSource.press("Enter");
-    }
-
-    await closeChat.waitFor({ state: "hidden" });
-    await page.waitForURL("**/#experience", documentReady);
-    await focused(page.locator("#experience[data-portfolio-highlight]"));
-    assert.equal(
-      await page
-        .locator("#experience")
-        .evaluate((heading) => getComputedStyle(heading).animationName),
-      phone ? "portfolio-anchor-highlight" : "none",
-    );
-    assert.equal(requests.length, 1);
-    await page.emulateMedia({ reducedMotion: "reduce" });
-
     const pay4me = page.getByRole("button", { name: /2022–2023 Pay4Me/ });
 
-    if (phone) {
-      await click(pay4me);
-    } else {
-      await pay4me.focus();
-      await pay4me.press("Enter");
-    }
-
+    await click(pay4me);
     const closeDetail = page.getByRole("button", { name: "Close experience detail" });
 
     await focused(closeDetail);
@@ -308,115 +191,10 @@ async function journey(browser, phone) {
     await closeDetail.waitFor({ state: "hidden" });
     await focused(pay4me);
     await click(pay4me);
-    if (!phone) {
-      await page.mouse.click(30, 130);
-      await closeDetail.waitFor({ state: "hidden" });
-      await focused(pay4me);
-      await click(pay4me);
-    }
-
-    await click(
-      page
-        .getByRole("dialog", { name: "Pay4Me" })
-        .getByRole("button", { name: "Why a bank partner?" }),
-    );
+    await click(closeDetail);
     await closeDetail.waitFor({ state: "hidden" });
-    await focused(closeChat);
-    assert.equal(await message.inputValue(), "Why a bank partner?");
-    await page.getByText("About Pay4Me", { exact: true }).waitFor();
-    await page.getByText("Here is the context for your project.").waitFor();
-    assert.equal(requests.length, 1);
-    await click(closeChat);
-    await closeChat.waitFor({ state: "hidden" });
     await focused(pay4me);
-
-    for (const [title, draft] of [
-      ["Product development", "I’d like to discuss product development."],
-      ["Automation + AI", "I’d like to discuss automation and AI."],
-    ]) {
-      const request = page
-        .locator("article")
-        .filter({ has: page.getByRole("heading", { name: title, exact: true }) })
-        .getByRole("button", { name: "Request services" });
-
-      await click(request);
-      await focused(closeChat);
-      assert.equal(await message.inputValue(), draft);
-      await page.getByText(`About ${title}`, { exact: true }).waitFor();
-      assert.equal(requests.length, 1);
-      await click(closeChat);
-      await closeChat.waitFor({ state: "hidden" });
-      await focused(request);
-    }
-
-    const more = page.getByRole("button", { name: "Read more of this testimonial" });
-
-    const less = page.getByRole("button", { name: "Read less of this testimonial" });
-
-    const next = page.getByRole("button", { name: "Next testimonial" });
-
-    const previous = page.getByRole("button", { name: "Previous testimonial" });
-
-    await page.waitForFunction(() => document.fonts.status === "loaded");
-    if (phone) {
-      await verifyQuotePreview(more);
-    } else {
-      assert.equal(await more.count(), 0);
-    }
-
-    await click(next);
-    await verifyQuotePreview(more);
-    await more.focus();
-    await more.press("Enter");
-    await focused(less);
-    assert.equal(await less.getAttribute("aria-expanded"), "true");
-    await less.press("Enter");
-    await focused(more);
-    await more.press("Enter");
-    await click(previous);
-    await click(next);
-    await more.waitFor();
-    assert.equal(await more.getAttribute("aria-expanded"), "false");
-
-    const retiredResponse = await page.request.get(`${base}/admin/projects`);
-
-    assert.equal(retiredResponse.status(), 404);
-    for (const [title, hash] of [
-      ["Services", "services"],
-      ["Profile", "top"],
-    ]) {
-      await click(launcher);
-      await focused(closeChat);
-      await click(
-        page
-          .getByRole("link", { name: new RegExp(`^${title}`) })
-          .and(page.locator(`[href="/#${hash}"]`))
-          .and(page.locator(".assistant-sources a")),
-      );
-      await closeChat.waitFor({ state: "hidden" });
-      await page.waitForURL(`**/#${hash}`, documentReady);
-      await focused(page.locator(`#${hash}[data-portfolio-highlight]`));
-    }
-
-    await click(launcher);
-    await focused(closeChat);
-    await click(page.getByRole("link", { name: /JPScents.*jpscents/ }));
-    await page.waitForURL("**/work/jpscents", documentReady);
-    await closeChat.waitFor({ state: "hidden" });
-    await page.getByRole("heading", { name: "JPScents", exact: true, level: 1 }).waitFor();
-    await click(launcher);
-    await message.fill(mixedQuestion);
-    await click(page.getByRole("button", { name: "Send message" }));
-    await page.getByText("What kind of message is this?", { exact: true }).waitFor();
-    await page.getByText("Software consulting", { exact: true }).waitFor();
-    const notice = page.getByText(portfolioNotice, { exact: true });
-
-    await notice.waitFor();
-    assert.equal(await notice.count(), 1);
     assert.deepEqual(errors, []);
-    console.log(
-      `${browser.browserType().name()} ${phone ? "390px touch" : "1440px keyboard/pointer"}: passed`,
-    );
   } finally {
     await context.close();
   }

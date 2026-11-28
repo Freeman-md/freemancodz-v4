@@ -9,7 +9,7 @@ test("proxy allows the homepage and working system routes", async () => {
     "/work",
     "/work/jpscents",
     "/work/missing-project",
-    "/api/chat",
+    "/api/unknown",
     "/images/logo.svg",
     "/videos/portfolio-clip.webm",
     "/icon.svg",
@@ -31,6 +31,7 @@ test("proxy redirects every other public page to the homepage", async () => {
     "/home-old",
     "/work-old",
     "/about-old",
+    "/demo/study-abroad/old-invite",
     "/unknown/nested-page",
     "/old-page.html",
     "/images-old",
@@ -40,6 +41,15 @@ test("proxy redirects every other public page to the homepage", async () => {
 
     assert.equal(response.status, 307, path);
     assert.equal(response.headers.get("location"), "https://freeman.dev/", path);
+  }
+});
+
+test("proxy passes the Study Abroad walkthrough with a private referrer policy", async () => {
+  for (const path of ["/workflows/study-abroad", "/workflows/study-abroad?uuid=bad-invite"]) {
+    const response = await proxy(new NextRequest(`https://freeman.dev${path}`));
+
+    assert.equal(response.headers.get("x-middleware-next"), "1", path);
+    assert.equal(response.headers.get("referrer-policy"), "no-referrer", path);
   }
 });
 

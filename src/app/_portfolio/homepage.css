@@ -1,26 +1,14 @@
 :root {
-  --home-gutter: clamp(24px, 5.556vw, 80px);
   --home-accent: #087d69;
   --home-card: #fff;
-  --home-chip: #eef5f4;
   --home-panel: #fff;
   --home-strong: #10243a;
-  --home-section-space: 144px;
-}
-.homepage {
-  overflow: clip;
 }
 :root[data-theme="dark"] {
   --home-accent: #64ffda;
   --home-card: #0c1a2b;
-  --home-chip: #102235;
   --home-panel: #0b1a2c;
   --home-strong: #e6f1ff;
-}
-.home-section {
-  width: min(100%, calc(1280px + var(--home-gutter) * 2));
-  margin-inline: auto;
-  padding: var(--home-section-space) var(--home-gutter);
 }
 .home-section-heading {
   display: flex;
@@ -86,9 +74,6 @@
   }
 }
 @media (max-width: 700px) {
-  .homepage {
-    --home-section-space: 96px;
-  }
   .home-section-heading {
     display: grid;
     align-items: start;

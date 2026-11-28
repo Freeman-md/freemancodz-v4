@@ -3,9 +3,7 @@
 import { Dialog } from "@base-ui/react/dialog";
 import { X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { dispatchOpenPortfolioChat, type AssistantDraft } from "../../_assistant/assistant.events";
 import type { ExperienceStop } from "@/contracts/public-portfolio.contract";
-import { QuestionChips } from "./QuestionChips";
 
 export function ExperienceTimeline({
   experienceStops,
@@ -21,8 +19,6 @@ export function ExperienceTimeline({
   const origin = useRef<HTMLButtonElement | null>(null);
 
   const close = useRef<HTMLButtonElement>(null);
-
-  const pendingDraft = useRef<AssistantDraft | null>(null);
 
   useEffect(() => {
     const list = timeline.current;
@@ -83,18 +79,7 @@ export function ExperienceTimeline({
   const stop = selected === null ? null : experienceStops[selected];
 
   return (
-    <Dialog.Root
-      open={open}
-      onOpenChange={setOpen}
-      onOpenChangeComplete={(isOpen) => {
-        if (!isOpen && pendingDraft.current && origin.current) {
-          const draft = pendingDraft.current;
-
-          pendingDraft.current = null;
-          dispatchOpenPortfolioChat({ draft, returnFocus: origin.current });
-        }
-      }}
-    >
+    <Dialog.Root open={open} onOpenChange={setOpen}>
       <ol className="home-timeline" ref={timeline}>
         {experienceStops.map((item, index) => (
           <li key={item.key}>
@@ -126,7 +111,7 @@ export function ExperienceTimeline({
           <Dialog.Popup
             className="home-experience-detail"
             initialFocus={close}
-            finalFocus={() => (pendingDraft.current ? false : origin.current)}
+            finalFocus={() => origin.current}
           >
             <header>
               <div>
@@ -149,14 +134,6 @@ export function ExperienceTimeline({
                 </ul>
               </div>
             )}
-            <QuestionChips
-              subject={stop.name}
-              questions={stop.questions}
-              onQuestion={(text) => {
-                pendingDraft.current = { subject: stop.name, text };
-                setOpen(false);
-              }}
-            />
           </Dialog.Popup>
         </Dialog.Portal>
       )}

@@ -16,7 +16,7 @@ export default async function WorkPage() {
   const projects = await publicPortfolioService.listProjects();
 
   return (
-    <section className="home-section work-catalogue" aria-labelledby="catalogue-heading">
+    <section className="home-section site-page-section" aria-labelledby="catalogue-heading">
       <header className="catalogue-heading">
         <span aria-hidden="true">PORTFOLIO</span>
         <h1 id="catalogue-heading">/ SELECTED WORK</h1>

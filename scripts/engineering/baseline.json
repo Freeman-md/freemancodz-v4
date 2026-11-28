@@ -1,0 +1,36 @@
+{
+  "source": [
+    {
+      "id": "GAP-012",
+      "rule": "ARC-009",
+      "file": "src/app/_config/site-metadata.ts",
+      "kind": "env",
+      "owner": "getSiteUrl",
+      "name": "NEXT_PUBLIC_SITE_URL",
+      "count": 1
+    }
+  ],
+  "format": [
+    {
+      "id": "GAP-015",
+      "rule": "STD-004",
+      "file": "src/app/_portfolio/components/SectionReveal.tsx",
+      "sha256": "1d20abdcc733008f0c2f6c5311225772e0e29e82df7d04df29427833ac1c9948",
+      "count": 1
+    },
+    {
+      "id": "GAP-017",
+      "rule": "STD-004",
+      "file": "src/modules/rate-limit/repository.ts",
+      "sha256": "3ff27a27d998c64ab539fe31a32d7edd6b20e75b36785c49705ec30bb3b5cfae",
+      "count": 1
+    },
+    {
+      "id": "GAP-018",
+      "rule": "STD-004",
+      "file": "src/modules/rate-limit/service.ts",
+      "sha256": "33ef28406528a757ae79daa03622ea1a3a37e183c09b12defa5e387888b8a61e",
+      "count": 1
+    }
+  ]
+}

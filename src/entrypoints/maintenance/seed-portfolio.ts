@@ -4,7 +4,7 @@ import {
   PortfolioTargetError,
 } from "@/infrastructure/config/portfolio-database";
 import { createPortfolioSeedSession } from "@/modules/composition";
-import { PortfolioSeedError } from "@/modules/portfolio/seed.error";
+import { PortfolioSeedError } from "@/modules/portfolio";
 
 async function run(args: string[]) {
   if (

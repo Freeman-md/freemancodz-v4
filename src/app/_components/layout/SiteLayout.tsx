@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { FloatingPortfolioChat } from "../../_assistant/components/FloatingPortfolioChat";
 import { Navbar } from "./Navbar";
+import "./site-layout.css";
 
 export function SiteLayout({ children }: { children: ReactNode }) {
   return (
@@ -9,7 +9,6 @@ export function SiteLayout({ children }: { children: ReactNode }) {
       <main id="main-content" className="homepage" tabIndex={-1}>
         {children}
       </main>
-      <FloatingPortfolioChat />
     </div>
   );
 }

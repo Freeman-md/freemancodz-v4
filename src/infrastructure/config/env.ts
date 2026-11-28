@@ -19,17 +19,6 @@ export function getDatabaseUrl() {
   return requireEnv("DATABASE_URL");
 }
 
-export function getOpenAIConfig() {
-  return {
-    apiKey: requireEnv("OPENAI_API_KEY"),
-    responseModel: process.env.OPENAI_MODEL || "gpt-4.1-mini",
-  };
-}
-
-export function getRateLimitHmacSecret() {
-  return requireEnv("RATE_LIMIT_HMAC_SECRET");
-}
-
 export function getNotificationOwnerEmail() {
   return (process.env.ADMIN_EMAIL || "freemanmadudili@gmail.com").trim().toLowerCase();
 }
@@ -41,6 +30,10 @@ export function getResendConfig() {
   };
 }
 
+export function getAirtableToken() {
+  return requireEnv("AIRTABLE_TOKEN", { trim: true });
+}
+
 export function getGoogleCalendarConfig() {
   return {
     clientId: requireEnv("GOOGLE_CLIENT_ID", { trim: true }),
@@ -50,8 +43,6 @@ export function getGoogleCalendarConfig() {
   };
 }
 
-export function getWorkflowRunnerSecret() {
-  const secret = process.env.WORKFLOW_RUNNER_SECRET;
-
-  return secret && secret.length >= 32 ? secret : null;
+export function getBlobReadWriteToken() {
+  return requireEnv("BLOB_READ_WRITE_TOKEN", { trim: true });
 }

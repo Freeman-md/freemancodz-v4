@@ -1,250 +1,128 @@
 import "server-only";
-import { google } from "googleapis";
-import { z } from "zod";
-import {
-  CalendarAvailabilityError,
-  CalendarEventError,
-  type CalendarBusyPeriod,
-  type CalendarClient,
-  type CreatedCalendarEvent,
-  type GoogleCalendarConfig,
-} from "./types";
 
-const eventPayloadSchema = z.record(z.string(), z.json());
+import { GOOGLE_CALENDAR_URL, REQUEST_TIMEOUT_MS } from "./constants";
+import { createCalendarOAuth } from "./helpers/oauth";
+import { parseBusyPeriods, parseEvent, parseEventLookup } from "./schema";
+import type { CalendarEvent, GoogleCalendarConfig } from "./types";
 
-const availabilityFailureSchema = z.object({
-  response: z
-    .object({
-      status: z.number(),
-      data: z.object({ error: z.unknown() }).optional(),
-    })
-    .optional(),
-});
+export class GoogleCalendarClient {
+  private readonly oauth: ReturnType<typeof createCalendarOAuth>;
 
-const requestOptions = { timeout: 10_000, retry: false } as const;
-
-export class GoogleCalendarClient implements CalendarClient {
-  private calendar: ReturnType<typeof google.calendar> | null = null;
-
-  private calendarId: string | null = null;
-
-  constructor(private readonly getConfig: () => GoogleCalendarConfig) {}
-
-  async getBusyPeriods(
-    input: { start: Date; end: Date },
-    signal?: AbortSignal,
-  ): Promise<CalendarBusyPeriod[]> {
-    let connection: ReturnType<GoogleCalendarClient["getCalendar"]>;
-
-    try {
-      connection = this.getCalendar();
-    } catch (error) {
-      throw new CalendarAvailabilityError(error, "configuration");
-    }
-
-    const { calendar, calendarId } = connection;
-
-    try {
-      const response = await withSignal(signal, () =>
-        calendar.freebusy.query(
-          {
-            requestBody: {
-              timeMin: input.start.toISOString(),
-              timeMax: input.end.toISOString(),
-              items: [{ id: calendarId }],
-            },
-          },
-          signal ? { ...requestOptions, signal } : requestOptions,
-        ),
-      );
-
-      const result = response.data.calendars?.[calendarId];
-
-      // A failed or missing Calendar result is not evidence that the time is free.
-      if (result?.errors?.length) {
-        throw new CalendarAvailabilityError(undefined, "provider");
-      }
-
-      if (!Array.isArray(result?.busy)) {
-        throw new CalendarAvailabilityError(undefined, "invalid_response");
-      }
-
-      const periods = result.busy;
-
-      return periods.map((period) => {
-        const start = new Date(period.start ?? "");
-
-        const end = new Date(period.end ?? "");
-
-        if (!Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime()) || end <= start) {
-          throw new CalendarAvailabilityError(undefined, "invalid_response");
-        }
-
-        return { start, end };
-      });
-    } catch (error) {
-      if (error instanceof CalendarAvailabilityError) {
-        throw error;
-      }
-
-      const response = availabilityFailureSchema.safeParse(error).data?.response;
-
-      if (
-        response?.status === 401 ||
-        response?.status === 403 ||
-        response?.data?.error === "invalid_grant" ||
-        response?.data?.error === "invalid_client"
-      ) {
-        throw new CalendarAvailabilityError(error, "authorization");
-      }
-
-      throw new CalendarAvailabilityError(error, response ? "provider" : "network");
-    }
-  }
-
-  async findEvent(eventId: string, signal?: AbortSignal): Promise<CreatedCalendarEvent | null> {
-    try {
-      const { calendar, calendarId } = this.getCalendar();
-
-      const response = await withSignal(signal, () =>
-        calendar.events.get(
-          { calendarId, eventId },
-          signal ? { ...requestOptions, signal } : requestOptions,
-        ),
-      );
-
-      return toCalendarEvent(response.data);
-    } catch (error) {
-      if (
-        typeof error === "object" &&
-        error !== null &&
-        "response" in error &&
-        typeof error.response === "object" &&
-        error.response !== null &&
-        "status" in error.response &&
-        error.response.status === 404
-      ) {
-        return null;
-      }
-
-      throw new CalendarEventError(error);
-    }
-  }
-
-  async createEvent(
-    input: {
-      eventId: string;
-      bookingOperationId: string;
-      summary: string;
-      description: string;
-      attendeeEmail: string;
-      start: Date;
-      end: Date;
-      timezone: string;
-    },
-    signal?: AbortSignal,
-  ): Promise<CreatedCalendarEvent> {
-    try {
-      const { calendar, calendarId } = this.getCalendar();
-
-      const response = await withSignal(signal, () =>
-        calendar.events.insert(
-          {
-            calendarId,
-            sendUpdates: "all",
-            requestBody: {
-              id: input.eventId,
-              extendedProperties: { private: { bookingOperationId: input.bookingOperationId } },
-              summary: input.summary,
-              description: input.description,
-              attendees: [{ email: input.attendeeEmail }],
-              start: { dateTime: input.start.toISOString(), timeZone: input.timezone },
-              end: { dateTime: input.end.toISOString(), timeZone: input.timezone },
-            },
-          },
-          signal ? { ...requestOptions, signal } : requestOptions,
-        ),
-      );
-
-      return toCalendarEvent(response.data);
-    } catch (error) {
-      throw new CalendarEventError(error, insertFailure(error));
-    }
-  }
-
-  private getCalendar() {
-    if (this.calendar && this.calendarId) {
-      return { calendar: this.calendar, calendarId: this.calendarId };
-    }
-
-    const config = this.getConfig();
-
-    const auth = new google.auth.OAuth2(config.clientId, config.clientSecret);
-
-    auth.setCredentials({ refresh_token: config.refreshToken });
-    this.calendar = google.calendar({ version: "v3", auth });
-    this.calendarId = config.calendarId;
-
-    return { calendar: this.calendar, calendarId: this.calendarId };
-  }
-}
-
-function toCalendarEvent(data: unknown): CreatedCalendarEvent {
-  const payload = eventPayloadSchema.parse(data);
-
-  const id = z.string().min(1).parse(payload.id);
-
-  const htmlLink = z.string().url().nullish().parse(payload.htmlLink) ?? null;
-
-  return { id, htmlLink, payload };
-}
-
-function insertFailure(error: unknown) {
-  const response = z
-    .object({
-      response: z.object({
-        status: z.number(),
-        data: z
-          .object({ error: z.object({ errors: z.array(z.object({ reason: z.string() })) }) })
-          .optional(),
-      }),
-    })
-    .safeParse(error);
-
-  if (!response.success) {
-    return "uncertain";
-  }
-
-  const { status, data } = response.data.response;
-
-  if (
-    status === 429 ||
-    (status === 403 &&
-      data?.error.errors.some(
-        ({ reason }) => reason === "rateLimitExceeded" || reason === "userRateLimitExceeded",
-      ))
+  constructor(
+    private readonly getConfig: () => GoogleCalendarConfig,
+    private readonly request: typeof fetch = fetch,
   ) {
-    return "retry";
+    this.oauth = createCalendarOAuth(getConfig, request);
   }
 
-  return [400, 401, 403, 404].includes(status) ? "terminal" : "uncertain";
-}
+  async getBusyPeriods(start: Date, end: Date) {
+    const { calendarId } = this.getConfig();
 
-async function withSignal<Result>(signal: AbortSignal | undefined, request: () => Promise<Result>) {
-  if (!signal) {
-    return request();
+    const response = await this.call("/freeBusy", {
+      method: "POST",
+      body: JSON.stringify({
+        timeMin: start.toISOString(),
+        timeMax: end.toISOString(),
+        items: [{ id: calendarId }],
+      }),
+    });
+
+    return parseBusyPeriods(await response.json(), calendarId);
   }
 
-  signal.throwIfAborted();
-  const aborted = Promise.withResolvers<never>();
+  async getEvent(id: string): Promise<CalendarEvent | null> {
+    const response = await this.call(this.eventPath(id), {}, [404, 410]);
 
-  const abort = () => aborted.reject(signal.reason);
+    if (response.status === 404 || response.status === 410) {
+      return null;
+    }
 
-  signal.addEventListener("abort", abort, { once: true });
-  try {
-    // OAuth token refresh can precede the signal-aware Calendar request.
-    return await Promise.race([request(), aborted.promise]);
-  } finally {
-    signal.removeEventListener("abort", abort);
+    return parseEventLookup(await response.json());
+  }
+
+  async createEvent(input: {
+    id: string;
+    title: string;
+    start: Date;
+    end: Date;
+    timeZone: string;
+  }) {
+    const response = await this.call(
+      `${this.eventPath()}?conferenceDataVersion=1&sendUpdates=none`,
+      {
+        method: "POST",
+        body: JSON.stringify({
+          id: input.id,
+          summary: input.title,
+          transparency: "opaque",
+          start: { dateTime: input.start.toISOString(), timeZone: input.timeZone },
+          end: { dateTime: input.end.toISOString(), timeZone: input.timeZone },
+          extendedProperties: { private: { bookingKey: input.id } },
+          conferenceData: {
+            createRequest: {
+              requestId: input.id,
+              conferenceSolutionKey: { type: "hangoutsMeet" },
+            },
+          },
+        }),
+      },
+    );
+
+    return parseEvent(await response.json());
+  }
+
+  async inviteGuest(event: CalendarEvent, email: string) {
+    const response = await this.call(
+      `${this.eventPath(event.id)}?conferenceDataVersion=1&sendUpdates=all`,
+      {
+        method: "PATCH",
+        headers: { "If-Match": event.etag },
+        body: JSON.stringify({ attendees: [{ email }] }),
+      },
+    );
+
+    return parseEvent(await response.json());
+  }
+
+  async deleteEvent(event: CalendarEvent) {
+    await this.call(
+      `${this.eventPath(event.id)}?sendUpdates=none`,
+      { method: "DELETE", headers: { "If-Match": event.etag } },
+      [404, 410],
+    );
+  }
+
+  private eventPath(id?: string) {
+    const path = `/calendars/${encodeURIComponent(this.getConfig().calendarId)}/events`;
+
+    return id ? `${path}/${encodeURIComponent(id)}` : path;
+  }
+
+  private async call(path: string, options: RequestInit, allowedStatuses: number[] = []) {
+    const headers = new Headers(options.headers);
+
+    headers.set("Authorization", `Bearer ${await this.oauth.getAccessToken()}`);
+
+    if (options.body) {
+      headers.set("Content-Type", "application/json");
+    }
+
+    const response = await this.request(`${GOOGLE_CALENDAR_URL}${path}`, {
+      ...options,
+      headers,
+      cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    });
+
+    if (response.status === 401) {
+      this.oauth.invalidateAccessToken();
+    }
+
+    if (!response.ok && !allowedStatuses.includes(response.status)) {
+      throw new Error("Google Calendar request failed.");
+    }
+
+    return response;
   }
 }

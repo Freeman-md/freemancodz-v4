@@ -16,8 +16,6 @@ export const technologyLabels = {
   mysql: "MySQL",
   zod: "Zod",
   "openai-api": "OpenAI API",
-  pgvector: "pgvector",
-  "google-calendar-api": "Google Calendar API",
   nodejs: "Node.js",
   "microsoft-graph": "Microsoft Graph",
   "msal-node": "Microsoft Authentication Library (MSAL Node)",

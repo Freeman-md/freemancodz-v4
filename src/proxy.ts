@@ -26,6 +26,14 @@ export async function proxy(req: NextRequest) {
     return new NextResponse("Not found", { status: 404 });
   }
 
+  if (normalizedPath === "/workflows/study-abroad") {
+    const response = NextResponse.next();
+
+    response.headers.set("Referrer-Policy", "no-referrer");
+
+    return response;
+  }
+
   const isAllowedRoute =
     normalizedPath === "/" ||
     normalizedPath === "/work" ||

@@ -38,14 +38,13 @@ export class PublicPortfolioService {
     }
 
     const stops: ExperienceStop[] = displayOrder(experience, ({ key }) => key).map(
-      ({ key, name, period, role, label, details, questions }) => ({
+      ({ key, name, period, role, label, details }) => ({
         key,
         name,
         period,
         role,
         label,
         detail: details.length === 1 ? details[0] : details,
-        questions,
       }),
     );
 

@@ -1,13 +1,25 @@
 # Integrations
 
-| Service | Role | Verification |
-| --- | --- | --- |
-| Supabase PostgreSQL and pgvector | Published portfolio records, search index, workflow state, reviews, runs, and step claims | Run database suites on a disposable database. |
-| OpenAI | Conversation, tool selection, and query and index embeddings | Smoke-test a grounded portfolio question on staging and open its sources. |
-| Google Calendar | Availability lookup and event creation from an approved booking | Rehearse scheduling and reconciliation with controlled providers and PostgreSQL. |
-| Resend | Owner notification after the booking record is saved | The local booking saved a provider receipt and Freeman confirmed delivery to the Labs inbox. |
-| Vercel | Builds public pages and hosts the assistant and workflow routes | Match the staging Preview deployment to the pushed commit before smoke testing. |
+| Integration               | Retained responsibility                                                       | Local verification                                                                             |
+| ------------------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| PostgreSQL through Prisma | Published portfolio records, Contact messages and generic rate-limit counters | Disposable database migration, persistence, privacy and concurrency suites                     |
+| Resend                    | Standalone Contact owner notifications                                        | Injected-provider tests cover addressing, idempotency keys, bounded requests and safe failures |
+| Vercel                    | Public portfolio build and hosting, plus analytics                            | Local production build and browser acceptance                                                  |
 
-Use [the environment variable example](../.env.example) for configuration names. Set the intended owner recipient through `ADMIN_EMAIL` and the verified sender through `RESEND_FROM_EMAIL`. The notification step records Resend’s acceptance receipt. Check that receipt in Resend when investigating delivery to the destination mailbox. [Resend delivery status guide](https://resend.com/guides/email/users-never-got-login-code)
+Runtime configuration belongs to `src/infrastructure/config/env.ts`. The database and optional Contact notification variable names are listed in `.env.example`. The portfolio and Contact link work without model or Calendar credentials.
 
-The `staging` branch triggers a Vercel Preview deployment. Use the protected Preview for a portfolio search smoke test and use disposable PostgreSQL for workflow rehearsals. See [Workflows](workflow-foundation.md#release-and-scheduling) for runner setup and [RAG](rag.md#refresh-the-index) for index publishing.
+The [Study Abroad walkthrough](architecture/adr/0004-study-abroad-uuid-access.md) reads the private Blob assets with `BLOB_READ_WRITE_TOKEN`. To publish a new cut, upload its MP4 and captions together and update the prefix in the [Study Abroad constants](../src/modules/study-abroad/constants.ts).
+
+[Study Abroad booking](architecture/adr/0005-study-abroad-call-booking.md) uses `AIRTABLE_TOKEN` for record reads and writes in Cold Outreach Pipeline v2. Set this variable before deploying the booking build. Scope the token to that base with `data.records:read` and `data.records:write`, under an Airtable identity that can edit Prospect Calls. The Google configuration uses `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN` and `GOOGLE_CALENDAR_ID`. The OAuth grant must allow FreeBusy and event writes on the configured calendar. Verify that the calendar supports Google Meet before rollout.
+
+Exported Google credentials take priority over `.env.local`. To use the project's local Google settings, stop the dev server and restart with those shell overrides cleared for this command.
+
+```sh
+env -u GOOGLE_CLIENT_ID -u GOOGLE_CLIENT_SECRET -u GOOGLE_REFRESH_TOKEN -u GOOGLE_CALENDAR_ID npm run dev
+```
+
+After saving the call, the app rechecks Calendar for the Meet link and sends the invitation as soon as the link is ready. If the invitation is still pending, **Retry invitation** checks the same event. For a pending booking, retry the same submission so the app can look up its Calendar event and Airtable row. For an operator check, match the call's Calendar Event ID to the organiser's calendar and inspect the guest list. Investigate an uncertain or unmatched event before creating a replacement.
+
+The Contact module currently has no public submission endpoint. The Contact section opens the visitor's email client. Tests of Contact's persistence and notification service establish those existing module seams.
+
+The [retirement notes](assistant-retirement.md) describe assistant/provider removal and the separate hosted rollout decision. Local tests do not establish live provider delivery or deployed behavior.

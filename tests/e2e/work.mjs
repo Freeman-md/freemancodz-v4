@@ -1,8 +1,11 @@
+import { assertDisposableApp } from "../integration/disposable-target.ts";
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 
-import { browserExecutables, homepageUrl as base, playwrightModule } from "./browser.config.mjs";
+import { browserExecutables, homepageUrl as base, playwrightModule } from "./browser.config.ts";
+
+await assertDisposableApp(base);
 
 const { chromium, webkit } = await import(playwrightModule);
 
@@ -16,7 +19,6 @@ const orderedTitles = [
   "JPScents",
   "Debby Art & Prints",
   "Pay4Me / WithRadius",
-  "Portfolio Assistant",
   "Email PA",
   "Across the Horizon",
   "Interface Studies",
@@ -45,18 +47,7 @@ async function journey(browser, phone) {
 
   const errors = [];
 
-  let requests = 0;
-
   page.on("pageerror", (error) => errors.push(error.message));
-  await page.route("**/api/chat", (route) => {
-    requests += 1;
-
-    return route.fulfill({
-      status: 200,
-      contentType: "application/x-ndjson",
-      body: '{"type":"done"}\n',
-    });
-  });
 
   try {
     await page.goto(base, documentReady);
@@ -84,8 +75,8 @@ async function journey(browser, phone) {
 
     for (const [name, expected] of [
       ["All", orderedTitles],
-      ["Explorations", orderedTitles.slice(6)],
-      ["Real projects", orderedTitles.slice(0, 6)],
+      ["Explorations", orderedTitles.slice(5)],
+      ["Real projects", orderedTitles.slice(0, 5)],
       ["All", orderedTitles],
     ]) {
       const filter = page.getByRole("button", { name, exact: true });
@@ -125,11 +116,6 @@ async function journey(browser, phone) {
         .count(),
       0,
     );
-    const assistantCard = page
-      .locator("#catalogue-results article")
-      .filter({ has: page.getByRole("heading", { name: "Portfolio Assistant", exact: true }) });
-
-    assert.equal(await assistantCard.getByRole("link").count(), 1);
     await click(page.getByRole("link", { name: "Read JPScents case study" }));
     await page.waitForURL("**/work/jpscents", documentReady);
     await page.getByRole("heading", { name: "JPScents", level: 1 }).waitFor();
@@ -150,21 +136,6 @@ async function journey(browser, phone) {
       await page.getByRole("button", { name: /Request Product development/ }).isDisabled(),
       true,
     );
-    const question = page.getByRole("button", { name: "Why did you keep WhatsApp for payment?" });
-
-    await click(question);
-    const close = page.getByRole("button", { name: "Close assistant" });
-
-    await assertFocused(close);
-    assert.equal(
-      await page.getByRole("textbox", { name: "Your message" }).inputValue(),
-      "Why did you keep WhatsApp for payment?",
-    );
-    assert.equal(requests, 0);
-    await click(close);
-    await close.waitFor({ state: "hidden" });
-    await assertFocused(question);
-
     await page.goto(`${base}/work/interface-studies`, documentReady);
     await page.getByRole("heading", { name: "What I explored" }).waitFor();
     await page.getByRole("heading", { name: "What I learned" }).waitFor();
@@ -178,12 +149,6 @@ async function journey(browser, phone) {
     assert.equal(
       await page.getByRole("button", { name: /Request Automation \+ AI/ }).isDisabled(),
       true,
-    );
-    await page.goto(`${base}/work/portfolio-assistant`, documentReady);
-    assert.equal(await page.locator(".case-banner a").count(), 0);
-    assert.deepEqual(
-      await page.locator(".case-facts > div").last().locator("dd").allTextContents(),
-      ["Product development", "Automation + AI"],
     );
     const missing = await page.goto(`${base}/work/missing-project`, documentReady);
 
@@ -238,14 +203,8 @@ async function journey(browser, phone) {
     await click(page.getByRole("button", { name: /2022–2023 Pay4Me/ }));
     const experience = page.getByRole("dialog", { name: "Pay4Me" });
 
-    await click(experience.getByRole("button", { name: "Why a bank partner?" }));
+    await click(experience.getByRole("button", { name: "Close experience detail" }));
     await experience.waitFor({ state: "hidden" });
-    await assertFocused(close);
-    assert.equal(
-      await page.getByRole("textbox", { name: "Your message" }).inputValue(),
-      "Why a bank partner?",
-    );
-    assert.equal(requests, 0);
     assert.deepEqual(errors, []);
 
     console.log(
