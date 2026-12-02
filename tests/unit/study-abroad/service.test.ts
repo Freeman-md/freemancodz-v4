@@ -88,13 +88,13 @@ test("an Airtable outage stays an error", async () => {
   await assert.rejects(service.validateInvite(INVITE), /Airtable request failed/);
 });
 
-test("video loading reads the private v3 pair without a second Airtable lookup", async () => {
+test("video loading reads the private v4 pair without a second Airtable lookup", async () => {
   const service = createService({
     listRecords: async () => assert.fail("Playback must not query Airtable"),
   });
 
   assert.deepEqual(await service.loadVideo(), {
-    videoUrl: "https://blob.example.test/study-abroad/v3/walkthrough.mp4",
-    captionsUrl: "https://blob.example.test/study-abroad/v3/captions.vtt",
+    videoUrl: "https://blob.example.test/study-abroad/v4/walkthrough.mp4",
+    captionsUrl: "https://blob.example.test/study-abroad/v4/captions.vtt",
   });
 });
