@@ -13,11 +13,11 @@ export function WalkthroughPlayer({
         id="walkthrough-heading"
         className="max-w-[680px] text-4xl font-semibold tracking-tight md:text-6xl"
       >
-        From WhatsApp to the right student case
+        From student intake to a linked Google Drive folder
       </h1>
       <p className="mt-4 max-w-[570px] text-[var(--page-muted)] md:text-lg">
-        See how a student uploads a transcript and how their adviser opens it from the matching
-        case.
+        See how marking an intake ready in ClickUp creates a private Google Drive folder and links
+        it back to the student’s case.
       </p>
       <WalkthroughBooking videoUrl={videoUrl} captionsUrl={captionsUrl} />
     </section>
