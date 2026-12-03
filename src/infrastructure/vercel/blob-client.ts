@@ -28,6 +28,7 @@ export class VercelBlobClient {
       pathname,
       operation: "get",
       access: "private",
+      useCache: false,
       validUntil,
     });
 
