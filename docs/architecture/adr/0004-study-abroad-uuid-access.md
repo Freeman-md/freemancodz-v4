@@ -6,6 +6,8 @@ Architecture impact is **NEW/REVISED ADR REQUIRED** for the public access and me
 
 ## Decision
 
+[ADR-0006](0006-study-abroad-media-publishing.md) supersedes this record's versioned-prefix media selection rule. Apply the access and failure-handling rules below.
+
 `/workflows/study-abroad?uuid=<uuid>` grants playback when exactly one Airtable prospect has that UUID v4 in `Prospects.UUID`. Missing, invalid, unmatched and ambiguous UUIDs return the not-found page. The UUID is the sole lookup criterion and a forwarded link grants the same access. Clearing the UUID revokes future page access. Prospect IDs and invite values stay on the server, apart from the invite already present in the visitor's URL. The page is excluded from indexing, analytics, referrers and development request logging.
 
 The page calls `validateInvite` once, then `loadVideo` after a match. The service receives the Airtable and Vercel Blob clients through `composition.ts`. The walkthrough uses a private MP4 and WebVTT under a versioned prefix, starting with the approved `study-abroad/v3/` pair. The clients keep credentials server-side and issue short-lived read URLs. Provider failures render the unavailable state.
