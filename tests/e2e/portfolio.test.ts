@@ -154,3 +154,155 @@ test("an invalid study abroad invite has no video player", async () => {
   assert.match(html, /This walkthrough link wasn’t found/);
   assert.doesNotMatch(html, /<video\b/i);
 });
+
+for (const engine of ["chromium", "webkit"] as const) {
+  test(`${engine}: shopping assistant offer, poster and enquiry`, { timeout: 90_000 }, async () => {
+    await assertDisposableApp(homepageUrl);
+    const browsers = await import(playwrightModule);
+
+    const browser = await browsers[engine].launch({ executablePath: browserExecutables[engine] });
+
+    try {
+      for (const width of [1440, 390, 320]) {
+        const context = await browser.newContext({
+          viewport: { width, height: 900 },
+          isMobile: width < 700,
+          hasTouch: width < 700,
+          reducedMotion: "reduce",
+        });
+
+        try {
+          const page = await context.newPage();
+
+          const path = "/services/shopping-assistant";
+
+          const title = "A shopping assistant for your online store.";
+
+          if (width === 1440) {
+            await page.goto(homepageUrl);
+            const automation = page.getByRole("article").filter({
+              has: page.getByRole("heading", { name: "Automation + AI", exact: true }),
+            });
+
+            await automation
+              .getByRole("link", { name: "See the shopping assistant pilot" })
+              .click();
+            await page.waitForURL(`**${path}`);
+            const sitemap = await context.request.get(`${homepageUrl}/sitemap.xml`);
+
+            assert.equal(sitemap.status(), 200);
+            assert.match(
+              await sitemap.text(),
+              /<loc>https?:\/\/[^<]+\/services\/shopping-assistant<\/loc>/,
+            );
+          } else {
+            assert.equal((await page.goto(`${homepageUrl}${path}`))?.status(), 200);
+          }
+
+          const heading = page.getByRole("heading", { name: title, level: 1 });
+
+          const intro = page.getByRole("link", {
+            name: "Request a pilot walkthrough",
+            exact: true,
+          });
+
+          const demo = page.getByRole("region", {
+            name: "From product question to confirmed basket",
+          });
+
+          const enquiry = page.getByRole("region", { name: "See how it could work in your shop" });
+
+          await heading.waitFor();
+          assert.equal(await page.locator(`link[rel="canonical"][href$="${path}"]`).count(), 1);
+          assert.equal(
+            await page.locator('meta[property="og:title"]').getAttribute("content"),
+            title,
+          );
+          assert.equal(
+            await page.locator(`meta[property="og:url"][content$="${path}"]`).count(),
+            1,
+          );
+          assert.equal(await page.locator('meta[property="og:image"]').count(), 1);
+          assert.equal(
+            await page.getByRole("heading", { name: "Start with one store" }).isVisible(),
+            true,
+          );
+          assert.equal(await demo.getByText("Sample catalogue").isVisible(), true);
+          const poster = demo.getByText("Video coming soon");
+
+          assert.equal(await poster.isVisible(), true);
+          assert.equal(
+            await demo.getByRole("heading", { name: "Demo transcript" }).isVisible(),
+            true,
+          );
+          assert.equal(
+            await demo.getByText(/approves the change and sees their updated basket/).isVisible(),
+            true,
+          );
+
+          const [introBox, demoBox] = await Promise.all([
+            heading.boundingBox(),
+            demo.boundingBox(),
+          ]);
+
+          assert.ok(introBox && demoBox);
+          if (width === 1440) {
+            assert.ok(demoBox.x >= introBox.x + introBox.width);
+          } else {
+            assert.ok(demoBox.y > introBox.y + introBox.height);
+          }
+
+          assert.equal(await intro.count(), 2);
+          for (const link of await intro.all()) {
+            const href = await link.getAttribute("href");
+
+            assert.ok(href);
+            const draft = new URL(href);
+
+            assert.equal(draft.protocol, "mailto:");
+            assert.equal(draft.pathname, "freemanmadudili@gmail.com");
+            assert.equal(draft.searchParams.get("subject"), "Shopping assistant pilot walkthrough");
+            assert.equal(
+              draft.searchParams.get("body"),
+              "Store URL:\r\n\r\nCheckout platform, if known:\r\n\r\nWhat do shoppers ask your team most?",
+            );
+          }
+
+          for (const text of [
+            "freemanmadudili@gmail.com",
+            "Store URL",
+            "Checkout platform, if known",
+            "What do shoppers ask your team most?",
+          ]) {
+            assert.equal(await enquiry.getByText(text, { exact: true }).isVisible(), true);
+          }
+
+          await page.keyboard.press("Tab");
+          await intro.first().focus();
+          assert.equal(
+            await intro.first().evaluate((element: Element) => {
+              return (
+                element.matches(":focus-visible") &&
+                getComputedStyle(element).outlineStyle === "solid"
+              );
+            }),
+            true,
+          );
+          assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+          const theme = page.getByRole("switch", { name: "Dark mode" });
+
+          const initialTheme = await page.locator("html").getAttribute("data-theme");
+
+          await theme.click();
+          assert.notEqual(await page.locator("html").getAttribute("data-theme"), initialTheme);
+          assert.equal(await poster.isVisible(), true);
+          assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+        } finally {
+          await context.close();
+        }
+      }
+    } finally {
+      await browser.close();
+    }
+  });
+}
