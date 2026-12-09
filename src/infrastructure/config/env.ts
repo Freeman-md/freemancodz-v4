@@ -46,3 +46,11 @@ export function getGoogleCalendarConfig() {
 export function getBlobReadWriteToken() {
   return requireEnv("BLOB_READ_WRITE_TOKEN", { trim: true });
 }
+
+export function getRateLimitHmacSecret() {
+  return requireEnv("RATE_LIMIT_HMAC_SECRET");
+}
+
+export function isVercelRuntime() {
+  return process.env.VERCEL === "1";
+}

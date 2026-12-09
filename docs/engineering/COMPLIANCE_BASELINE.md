@@ -70,6 +70,8 @@ Each row is **CONFIRMED VIOLATION**, **Low**, rule **STD-004**, supported by S3 
 | GAP-023 | `docs/integrations.md`                                  | `8afc3230db4747d7b8da81567e249d5a0a627fc79735a35231b9bf96c73732fd` |
 | GAP-024 | `docs/portfolio-content-system.md`                      | `0f1f5d9de4377eea8adb3ca98269993f6cad668d68dd1cd62eeca61f605e2113` |
 
+M2 v2 resolved GAP-017 and GAP-018 while updating the rate-limit repository and service. The formatter passes both files and their entries were removed from the executable baseline. The table above retains the original observations.
+
 ## Remaining findings register
 
 Each row has one primary classification. “None” severity denotes a documented legitimate pattern, not an exemption.

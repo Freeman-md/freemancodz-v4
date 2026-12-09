@@ -15,7 +15,8 @@ export type BookingConfirmation = { status: "confirmed" | "invitation_pending"; 
 
 export type BookingResult =
   | BookingConfirmation
-  | { status: "slot_taken" | "booking_pending" }
+  | { status: "slot_taken" }
+  | { status: "booking_pending"; message?: string }
   | { status: "failed" | "blocked"; message: string };
 
 export type BookingActions = {

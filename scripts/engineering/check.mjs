@@ -683,6 +683,20 @@ export function scanSource(files) {
       rule = "ARC-002";
     }
 
+    const serviceRoute = /^src\/app\/(?:services|workflows\/study-abroad)\//.test(file);
+
+    const frameOwner =
+      file === "src/app/services/layout.tsx" ||
+      file === "src/app/workflows/study-abroad/layout.tsx";
+
+    if (
+      serviceRoute &&
+      (target.startsWith("src/app/_portfolio/") ||
+        (!frameOwner && /^src\/app\/_components\/layout\/(?:SiteLayout|Navbar)\.tsx$/.test(target)))
+    ) {
+      rule = "ADR-0007";
+    }
+
     if (rule) {
       add(
         rule,

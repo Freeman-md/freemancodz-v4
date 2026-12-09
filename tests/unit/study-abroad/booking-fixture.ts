@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { CalendarAvailabilityService } from "@/infrastructure/google-calendar/service";
 import type { CalendarEvent } from "@/infrastructure/google-calendar/types";
 import type { ProspectCall } from "@/modules/study-abroad/repository";
+import { WalkthroughBookingService } from "@/modules/walkthrough-booking";
 import { StudyAbroadService } from "@/modules/study-abroad/service";
 
 export const BOOKING_INPUT = {
@@ -66,62 +67,66 @@ export function bookingFixture() {
       },
     },
     { readUrl: async () => assert.fail("Booking must not load video") },
-    new CalendarAvailabilityService(
+    new WalkthroughBookingService(
+      new CalendarAvailabilityService(
+        {
+          async getBusyPeriods() {
+            return faults.slotTaken || event
+              ? [
+                  {
+                    start: new Date(BOOKING_INPUT.startsAt),
+                    end: new Date("2026-11-30T12:30:00.000Z"),
+                  },
+                ]
+              : [];
+          },
+        },
+        () => new Date("2026-11-30T09:00:00.000Z"),
+      ),
       {
-        async getBusyPeriods() {
-          return faults.slotTaken || event
-            ? [
-                {
-                  start: new Date(BOOKING_INPUT.startsAt),
-                  end: new Date("2026-11-30T12:30:00.000Z"),
-                },
-              ]
-            : [];
+        async getEvent(id) {
+          return event?.id === id ? getEvent() : null;
+        },
+        async createEvent(input) {
+          assert.notEqual(faults.slotTaken, true);
+          writes.push("create event");
+          event = {
+            id: input.id,
+            etag: "fixture-event-version",
+            bookingKey: input.id,
+            startsAt: input.start.toISOString(),
+            guests: [],
+            meetReady: !faults.meetPending,
+          };
+
+          if (faults.lostCalendarCreate) {
+            throw new Error("Lost Calendar acknowledgement");
+          }
+
+          return event;
+        },
+        async inviteGuest(current, email) {
+          assert.equal(saved?.eventId, current.id);
+          assert.equal(saved?.email, email);
+          writes.push("invite guest");
+          event = { ...current, guests: [email] };
+
+          if (faults.lostInvitation) {
+            throw new Error("Lost Calendar invitation acknowledgement");
+          }
+
+          return event;
         },
       },
-      () => new Date("2026-11-30T09:00:00.000Z"),
+      async (milliseconds) => {
+        waits.push(milliseconds);
+      },
     ),
     {
-      async getEvent(id) {
-        return event?.id === id ? getEvent() : null;
-      },
-      async createEvent(input) {
-        assert.notEqual(faults.slotTaken, true);
-        writes.push("create event");
-        event = {
-          id: input.id,
-          etag: "fixture-event-version",
-          bookingKey: input.id,
-          startsAt: input.start.toISOString(),
-          guests: [],
-          meetReady: !faults.meetPending,
-        };
-
-        if (faults.lostCalendarCreate) {
-          throw new Error("Lost Calendar acknowledgement");
-        }
-
-        return event;
-      },
-      async inviteGuest(current, email) {
-        assert.equal(saved?.eventId, current.id);
-        assert.equal(saved?.email, email);
-        writes.push("invite guest");
-        event = { ...current, guests: [email] };
-
-        if (faults.lostInvitation) {
-          throw new Error("Lost Calendar invitation acknowledgement");
-        }
-
-        return event;
-      },
       async deleteEvent() {
         writes.push("delete event");
         event = null;
       },
-    },
-    async (milliseconds) => {
-      waits.push(milliseconds);
     },
   );
 

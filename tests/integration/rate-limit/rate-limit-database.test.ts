@@ -250,6 +250,29 @@ test(
         },
       ]);
 
+      const recipient = {
+        scope: "chat",
+        keyHash: "shopping-recipient-hash",
+        rules: RATE_LIMIT_RULES,
+        now,
+      };
+
+      const global = {
+        scope: "chat",
+        keyHash: "shopping-global-hash",
+        rules: [{ id: "hour", limit: 1, windowMs: 3_600_000 }],
+        now,
+      };
+
+      const paired = await Promise.all([
+        rateLimits.consumeTogether([recipient, global]),
+        concurrentRateLimits.consumeTogether([global, recipient]),
+      ]);
+
+      assert.equal(paired.filter((result) => result.allowed).length, 1);
+      assert.ok((await readRecords(database, recipient.keyHash)).every(({ count }) => count === 1));
+      assert.equal((await readRecords(database, global.keyHash))[0].count, 1);
+
       const concurrentRules = [
         { id: "short", limit: 5, windowMs: 60_000 },
         { id: "daily", limit: 5, windowMs: 24 * 60 * 60 * 1000 },

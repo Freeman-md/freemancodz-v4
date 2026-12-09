@@ -2,5 +2,5 @@ import type { ReactNode } from "react";
 import { SiteLayout } from "@/app/_components/layout/SiteLayout";
 
 export default function StudyAbroadLayout({ children }: { children: ReactNode }) {
-  return <SiteLayout>{children}</SiteLayout>;
+  return <SiteLayout variant="service">{children}</SiteLayout>;
 }

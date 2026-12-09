@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { logger } from "@/infrastructure/logging/logger";
 import { studyAbroadService } from "@/modules/composition";
-import { WalkthroughPlayer } from "./_components/WalkthroughPlayer";
+import { ServiceIntro } from "@/app/_components/service/ServiceIntro";
+import { WalkthroughBooking } from "./_components/WalkthroughBooking";
 import { WalkthroughUnavailable } from "./_components/WalkthroughUnavailable";
 
 export const metadata: Metadata = {
@@ -45,5 +46,18 @@ export default async function StudyAbroadWorkflowPage({
     notFound();
   }
 
-  return <WalkthroughPlayer videoUrl={video.videoUrl} captionsUrl={video.captionsUrl} />;
+  return (
+    <>
+      <ServiceIntro
+        id="walkthrough-heading"
+        title="From student intake to a linked Google Drive folder"
+      >
+        <p>
+          See how marking an intake ready in ClickUp creates a private Google Drive folder and links
+          it back to the student’s case.
+        </p>
+      </ServiceIntro>
+      <WalkthroughBooking videoUrl={video.videoUrl} captionsUrl={video.captionsUrl} />
+    </>
+  );
 }

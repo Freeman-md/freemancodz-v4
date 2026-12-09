@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { access, copyFile, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { access, copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -80,6 +80,22 @@ export async function runStagedPortfolio(fixture, mode = "all") {
       "generate",
     ]);
     if (mode !== "build-only") {
+      // The quality gate builds unchanged source. Browser acceptance points only the staged media configuration at an intercepted fixture URL.
+      const mediaFile = join(app, "src/app/services/shopping-assistant/media.ts");
+
+      const mediaSource = await readFile(mediaFile, "utf8");
+
+      const mediaOrigin = /^const publicMediaOrigin: string \| null = .+;$/m;
+
+      if (!mediaOrigin.test(mediaSource)) {
+        throw new Error("Shopping Assistant fixture could not configure its staged media origin.");
+      }
+
+      await writeFile(
+        mediaFile,
+        mediaSource.replace(mediaOrigin, 'const publicMediaOrigin: string | null = "/videos";'),
+      );
+
       for (const file of [
         "tests/e2e/portfolio.test.ts",
         "tests/e2e/study-abroad.test.ts",
@@ -147,6 +163,8 @@ export async function runStagedPortfolio(fixture, mode = "all") {
           GOOGLE_CLIENT_SECRET: "fixture",
           GOOGLE_REFRESH_TOKEN: "fixture",
           GOOGLE_CALENDAR_ID: "primary",
+          VERCEL: "1",
+          RATE_LIMIT_HMAC_SECRET: "disposable-shopping-assistant-fixture",
         },
         stdio: ["ignore", "pipe", "pipe"],
       },

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { assertDisposableApp } from "../integration/disposable-target";
 import { browserExecutables, homepageUrl, playwrightModule } from "./browser.config";
@@ -155,154 +156,294 @@ test("an invalid study abroad invite has no video player", async () => {
   assert.doesNotMatch(html, /<video\b/i);
 });
 
+const shoppingPath = "/services/shopping-assistant";
+
+const shoppingTitle = "A shopping assistant for your online store.";
+
+type FixtureRoute = {
+  request(): { method(): string; headers(): Record<string, string> };
+  continue(options?: { headers: Record<string, string> }): Promise<void>;
+  fetch(options: { headers: Record<string, string>; maxRedirects: number }): Promise<unknown>;
+  fulfill(
+    options: { body: Buffer | string; contentType: string } | { response: unknown },
+  ): Promise<void>;
+  abort(): Promise<void>;
+};
+
+function bookingFixtureControl() {
+  const target = new URL("/control", process.env.STUDY_ABROAD_FIXTURE_ORIGIN);
+
+  assert.equal(target.hostname, "127.0.0.1");
+
+  return target;
+}
+
+async function setShoppingFixture(body: object) {
+  const response = await fetch(bookingFixtureControl(), {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+
+  assert.equal(response.status, 200);
+}
+
 for (const engine of ["chromium", "webkit"] as const) {
-  test(`${engine}: shopping assistant offer, poster and enquiry`, { timeout: 90_000 }, async () => {
-    await assertDisposableApp(homepageUrl);
-    const browsers = await import(playwrightModule);
+  test(
+    `${engine}: service layout and Shopping Assistant booking`,
+    { timeout: 90_000 },
+    async () => {
+      await assertDisposableApp(homepageUrl);
+      await setShoppingFixture({ reset: true });
+      const browsers = await import(playwrightModule);
 
-    const browser = await browsers[engine].launch({ executablePath: browserExecutables[engine] });
+      const browser = await browsers[engine].launch({ executablePath: browserExecutables[engine] });
 
-    try {
-      for (const width of [1440, 390, 320]) {
-        const context = await browser.newContext({
-          viewport: { width, height: 900 },
-          isMobile: width < 700,
-          hasTouch: width < 700,
-          reducedMotion: "reduce",
-        });
+      try {
+        for (const [width, height] of [
+          [1440, 900],
+          [390, 844],
+          [320, 720],
+          [844, 390],
+        ]) {
+          const page = await browser.newPage({
+            viewport: { width, height },
+            isMobile: width < 700,
+            hasTouch: width < 700,
+            reducedMotion: "reduce",
+          });
 
-        try {
-          const page = await context.newPage();
-
-          const path = "/services/shopping-assistant";
-
-          const title = "A shopping assistant for your online store.";
-
-          if (width === 1440) {
+          try {
             await page.goto(homepageUrl);
+            const home = await page.locator(".home-work .home-project-grid").boundingBox();
+
             const automation = page.getByRole("article").filter({
               has: page.getByRole("heading", { name: "Automation + AI", exact: true }),
             });
 
-            await automation
-              .getByRole("link", { name: "See the shopping assistant pilot" })
-              .click();
-            await page.waitForURL(`**${path}`);
-            const sitemap = await context.request.get(`${homepageUrl}/sitemap.xml`);
+            await page.goto(`${homepageUrl}/work`);
+            const work = await page.locator("#catalogue-results").boundingBox();
 
-            assert.equal(sitemap.status(), 200);
-            assert.match(
-              await sitemap.text(),
-              /<loc>https?:\/\/[^<]+\/services\/shopping-assistant<\/loc>/,
+            await page.goto(
+              `${homepageUrl}/workflows/study-abroad?uuid=${process.env.STUDY_ABROAD_FIXTURE_INVITE}`,
             );
-          } else {
-            assert.equal((await page.goto(`${homepageUrl}${path}`))?.status(), 200);
-          }
+            const study = await page.getByRole("heading", { level: 1 }).boundingBox();
 
-          const heading = page.getByRole("heading", { name: title, level: 1 });
+            const studyNav = await page.locator(".site-nav").boundingBox();
 
-          const intro = page.getByRole("link", {
-            name: "Request a pilot walkthrough",
-            exact: true,
-          });
-
-          const demo = page.getByRole("region", {
-            name: "From product question to confirmed basket",
-          });
-
-          const enquiry = page.getByRole("region", { name: "See how it could work in your shop" });
-
-          await heading.waitFor();
-          assert.equal(await page.locator(`link[rel="canonical"][href$="${path}"]`).count(), 1);
-          assert.equal(
-            await page.locator('meta[property="og:title"]').getAttribute("content"),
-            title,
-          );
-          assert.equal(
-            await page.locator(`meta[property="og:url"][content$="${path}"]`).count(),
-            1,
-          );
-          assert.equal(await page.locator('meta[property="og:image"]').count(), 1);
-          assert.equal(
-            await page.getByRole("heading", { name: "Start with one store" }).isVisible(),
-            true,
-          );
-          assert.equal(await demo.getByText("Sample catalogue").isVisible(), true);
-          const poster = demo.getByText("Video coming soon");
-
-          assert.equal(await poster.isVisible(), true);
-          assert.equal(
-            await demo.getByRole("heading", { name: "Demo transcript" }).isVisible(),
-            true,
-          );
-          assert.equal(
-            await demo.getByText(/approves the change and sees their updated basket/).isVisible(),
-            true,
-          );
-
-          const [introBox, demoBox] = await Promise.all([
-            heading.boundingBox(),
-            demo.boundingBox(),
-          ]);
-
-          assert.ok(introBox && demoBox);
-          if (width === 1440) {
-            assert.ok(demoBox.x >= introBox.x + introBox.width);
-          } else {
-            assert.ok(demoBox.y > introBox.y + introBox.height);
-          }
-
-          assert.equal(await intro.count(), 2);
-          for (const link of await intro.all()) {
-            const href = await link.getAttribute("href");
-
-            assert.ok(href);
-            const draft = new URL(href);
-
-            assert.equal(draft.protocol, "mailto:");
-            assert.equal(draft.pathname, "freemanmadudili@gmail.com");
-            assert.equal(draft.searchParams.get("subject"), "Shopping assistant pilot walkthrough");
-            assert.equal(
-              draft.searchParams.get("body"),
-              "Store URL:\r\n\r\nCheckout platform, if known:\r\n\r\nWhat do shoppers ask your team most?",
-            );
-          }
-
-          for (const text of [
-            "freemanmadudili@gmail.com",
-            "Store URL",
-            "Checkout platform, if known",
-            "What do shoppers ask your team most?",
-          ]) {
-            assert.equal(await enquiry.getByText(text, { exact: true }).isVisible(), true);
-          }
-
-          await page.keyboard.press("Tab");
-          await intro.first().focus();
-          assert.equal(
-            await intro.first().evaluate((element: Element) => {
-              return (
-                element.matches(":focus-visible") &&
-                getComputedStyle(element).outlineStyle === "solid"
+            assert.ok(home && work && study && studyNav);
+            assert.ok(study.y - studyNav.y - studyNav.height >= (width === 1440 ? 47 : 31));
+            assert.ok(Math.abs(home.x - work.x) <= 1 && Math.abs(study.x - work.x) <= 1);
+            if (width === 1440) {
+              await page.goto(homepageUrl);
+              await automation
+                .getByRole("link", { name: "See the shopping assistant pilot" })
+                .click();
+              await page.waitForURL(`**${shoppingPath}`);
+              assert.match(
+                await (await page.request.get(`${homepageUrl}/sitemap.xml`)).text(),
+                /<loc>https?:\/\/[^<]+\/services\/shopping-assistant<\/loc>/,
               );
-            }),
-            true,
-          );
-          assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
-          const theme = page.getByRole("switch", { name: "Dark mode" });
+            } else {
+              assert.equal((await page.goto(`${homepageUrl}${shoppingPath}`))?.status(), 200);
+            }
 
-          const initialTheme = await page.locator("html").getAttribute("data-theme");
+            const intro = page.getByRole("heading", { name: shoppingTitle, level: 1 });
 
-          await theme.click();
-          assert.notEqual(await page.locator("html").getAttribute("data-theme"), initialTheme);
-          assert.equal(await poster.isVisible(), true);
-          assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
-        } finally {
-          await context.close();
+            const clip = page.getByLabel("Shopping assistant demo");
+
+            await intro.waitFor();
+            assert.equal(
+              await page.locator(`link[rel="canonical"][href$="${shoppingPath}"]`).count(),
+              1,
+            );
+            assert.equal(
+              await page.locator('meta[property="og:title"]').getAttribute("content"),
+              shoppingTitle,
+            );
+            assert.equal(await page.getByText("Demo transcript").isVisible(), true);
+
+            const [heading, frame, header] = await Promise.all([
+              intro.boundingBox(),
+              clip.boundingBox(),
+              page.locator(".site-nav").boundingBox(),
+            ]);
+
+            assert.ok(heading && frame && header && home);
+            assert.ok(heading.y - header.y - header.height >= (width === 1440 ? 47 : 31));
+            assert.ok(frame.y > heading.y + heading.height);
+            assert.ok(Math.abs(home.x - frame.x) <= 1);
+            assert.ok(Math.abs(home.width - frame.width) <= 1);
+
+            await page.keyboard.press("Tab");
+            await page.getByRole("link", { name: "Watch the demo" }).focus();
+            assert.equal(
+              await page
+                .getByRole("link", { name: "Watch the demo" })
+                .evaluate((link: Element) => link.matches(":focus-visible")),
+              true,
+            );
+            assert.ok(
+              await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+            );
+            const theme = await page.locator("html").getAttribute("data-theme");
+
+            await page.getByRole("switch", { name: "Dark mode" }).click();
+            assert.notEqual(await page.locator("html").getAttribute("data-theme"), theme);
+
+            if (width !== 1440 && width !== 390) {
+              continue;
+            }
+
+            if ((engine === "chromium") !== (width === 1440)) {
+              continue;
+            }
+
+            await setShoppingFixture({ reset: true });
+            await page.getByRole("button", { name: "Continue to booking" }).click();
+            await page
+              .getByText("Booking is unavailable. Please try again later or email Freeman.")
+              .waitFor();
+            assert.deepEqual((await (await fetch(bookingFixtureControl())).json()).writes, []);
+            await page.reload();
+
+            let allowFixtureIp = true;
+
+            await page.route(`${homepageUrl}${shoppingPath}`, async (route: FixtureRoute) => {
+              if (route.request().method() !== "POST") {
+                return route.continue();
+              }
+
+              const response = await route.fetch({
+                maxRedirects: 0,
+                headers: {
+                  ...route.request().headers(),
+                  origin: `https://${new URL(homepageUrl).host}`,
+                  "x-vercel-forwarded-for": allowFixtureIp
+                    ? engine === "chromium"
+                      ? "192.0.2.12"
+                      : "192.0.2.13"
+                    : "",
+                },
+              });
+
+              return route.fulfill({ response });
+            });
+
+            const media = await readFile(
+              new URL("./fixtures/portfolio-clip.webm", import.meta.url),
+            );
+
+            await page.route(
+              "**/shopping-assistant/current/walkthrough.mp4",
+              (route: FixtureRoute) =>
+                engine === "chromium"
+                  ? route.fulfill({ body: media, contentType: "video/webm" })
+                  : route.abort(),
+            );
+            await page.route("**/shopping-assistant/current/captions.vtt", (route: FixtureRoute) =>
+              route.fulfill({
+                body: "WEBVTT\n\n00:00:00.000 --> 00:00:01.000\nFixture shopper question.\n",
+                contentType: "text/vtt",
+              }),
+            );
+            const booking = page.getByRole("region", { name: "Book a pilot walkthrough" });
+
+            assert.equal(await booking.count(), 0);
+            if (engine === "chromium") {
+              await clip.evaluate((video: HTMLVideoElement) => {
+                video.textTracks[0].mode = "showing";
+
+                return video.play();
+              });
+              await page.waitForFunction(
+                () => document.querySelector("video")?.textTracks[0].cues?.length === 1,
+              );
+              await page.waitForFunction(() => document.querySelector("video")?.ended);
+            } else {
+              await clip.evaluate((video: HTMLVideoElement) => void video.play().catch(() => {}));
+              await page.getByText("The video is unavailable.").waitFor();
+              await page.getByRole("button", { name: "Continue to booking" }).click();
+            }
+
+            const slots = booking.locator("[data-booking-slot]");
+
+            await slots
+              .first()
+              .waitFor({ timeout: 8_000 })
+              .catch(async () => {
+                assert.fail((await booking.innerText()).slice(0, 400));
+              });
+            const chosen = await slots.first().getAttribute("data-booking-slot");
+
+            assert.ok(chosen);
+            await slots.first().click();
+            await booking.getByRole("button", { name: "Book it" }).click();
+            const confirm = booking.getByRole("button", { name: "Confirm booking" });
+
+            await confirm.click();
+            await booking.getByText("Enter your name.").waitFor();
+            await booking.getByText("Enter your email address.").waitFor();
+            assert.equal(await booking.getByLabel("Note").count(), 0);
+            await booking.getByLabel("Name").fill("Test <Shopper> & Team");
+            await booking.getByLabel("Email").fill(`${engine}@example.test`);
+            if (engine === "chromium") {
+              await setShoppingFixture({
+                busy: [
+                  { start: chosen, end: new Date(Date.parse(chosen) + 30 * 60_000).toISOString() },
+                ],
+              });
+              await confirm.click();
+              await booking
+                .getByText("That time is no longer available. Choose another slot.")
+                .waitFor();
+              await slots.first().click();
+              await booking.getByRole("button", { name: "Book it" }).click();
+              assert.equal(await booking.getByLabel("Name").inputValue(), "Test <Shopper> & Team");
+              assert.equal(await booking.getByLabel("Email").inputValue(), "chromium@example.test");
+            }
+
+            if (engine === "webkit") {
+              await setShoppingFixture({ loseCalendarAcknowledgement: true });
+            }
+
+            await confirm.click();
+            if (engine === "webkit") {
+              const retry = booking.getByRole("button", { name: "Retry booking" });
+
+              await retry.waitFor();
+              allowFixtureIp = false;
+              await retry.click();
+              await booking
+                .getByText("Booking is unavailable. Please try again later or email Freeman.")
+                .waitFor();
+              assert.ok(await retry.isEnabled());
+              assert.ok(
+                await booking
+                  .getByRole("button", { name: "Back", exact: true })
+                  .last()
+                  .isDisabled(),
+              );
+              allowFixtureIp = true;
+              await retry.click();
+            }
+
+            await booking.getByRole("heading", { name: "Call confirmed" }).waitFor();
+            const recorded = await (await fetch(bookingFixtureControl())).json();
+
+            assert.deepEqual(recorded.writes, ["create", "invite"]);
+            assert.equal(recorded.events.length, 1);
+            assert.equal(recorded.events[0].visibility, "private");
+            assert.match(recorded.events[0].description, /Test &lt;Shopper&gt; &amp; Team/);
+            assert.deepEqual(recorded.events[0].attendees, [{ email: `${engine}@example.test` }]);
+            assert.equal(recorded.airtableRequests, 0);
+            assert.deepEqual(recorded.calls, []);
+          } finally {
+            await page.close();
+          }
         }
+      } finally {
+        await browser.close();
       }
-    } finally {
-      await browser.close();
-    }
-  });
+    },
+  );
 }

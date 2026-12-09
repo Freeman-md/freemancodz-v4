@@ -16,9 +16,16 @@ import "./booking.css";
 type BookingPanelProps = BookingActions & {
   title: string;
   meetingTitle: string;
+  includeNote?: boolean;
 };
 
-export function BookingPanel({ title, meetingTitle, loadSlots, submitBooking }: BookingPanelProps) {
+export function BookingPanel({
+  title,
+  meetingTitle,
+  includeNote = false,
+  loadSlots,
+  submitBooking,
+}: BookingPanelProps) {
   const flow = useBookingFlow({ loadSlots, submitBooking });
 
   const id = useId();
@@ -96,6 +103,7 @@ export function BookingPanel({ title, meetingTitle, loadSlots, submitBooking }: 
             {flow.step === "details" && schedule && (
               <BookingDetails
                 formId={formId}
+                includeNote={includeNote}
                 values={flow.details}
                 errors={flow.errors}
                 onChange={flow.updateDetails}

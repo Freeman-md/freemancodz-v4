@@ -1,21 +1,21 @@
 "use client";
 
-import { useState } from "react";
 import { BookingPanel } from "@/app/_components/booking/BookingPanel";
+import { Walkthrough } from "@/app/_components/service/Walkthrough";
 import { useStudyAbroadBooking } from "../_hooks/use-study-abroad-booking";
 
-function StudyAbroadBooking({ uuid }: { uuid: string }) {
-  const { loadSlots, submitBooking } = useStudyAbroadBooking(uuid);
+function StudyAbroadBooking() {
+  const uuid = new URLSearchParams(window.location.search).get("uuid") ?? "";
+
+  const actions = useStudyAbroadBooking(uuid);
 
   return (
-    <div className="mt-8">
-      <BookingPanel
-        title="Book a call about your admissions workflow"
-        meetingTitle="Study abroad workflow discussion"
-        loadSlots={loadSlots}
-        submitBooking={submitBooking}
-      />
-    </div>
+    <BookingPanel
+      title="Book a call about your admissions workflow"
+      meetingTitle="Study abroad workflow discussion"
+      includeNote
+      {...actions}
+    />
   );
 }
 
@@ -26,23 +26,13 @@ export function WalkthroughBooking({
   videoUrl: string;
   captionsUrl: string;
 }) {
-  const [invite, setInvite] = useState<string | null>(null);
-
   return (
-    <>
-      <video
-        aria-label="Study abroad workflow walkthrough"
-        className="mt-8 aspect-video w-full rounded-2xl bg-black"
-        controls
-        crossOrigin="anonymous"
-        playsInline
-        preload="metadata"
-        src={videoUrl}
-        onEnded={() => setInvite(new URLSearchParams(window.location.search).get("uuid"))}
-      >
-        <track kind="captions" src={captionsUrl} srcLang="en" label="English" default />
-      </video>
-      {invite && <StudyAbroadBooking key={invite} uuid={invite} />}
-    </>
+    <Walkthrough
+      label="Study abroad workflow walkthrough"
+      media={{ video: videoUrl, captions: captionsUrl }}
+      defaultCaptions
+    >
+      <StudyAbroadBooking />
+    </Walkthrough>
   );
 }

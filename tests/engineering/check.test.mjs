@@ -608,3 +608,31 @@ test("suppression detection distinguishes JSX/template raw text from actual comm
     rule({ [file]: code }, "STD-024");
   }
 });
+
+test("service routes cannot import homepage-private styles or mount their own site shell", () => {
+  const page = "src/app/services/shopping-assistant/page.tsx";
+
+  const layout = "src/app/services/layout.tsx";
+
+  const shell = "src/app/_components/layout/SiteLayout.tsx";
+
+  const shared = "src/app/_components/service/ServiceIntro.tsx";
+
+  rule({ [page]: 'import "../../_portfolio/homepage.css";' }, "ADR-0007");
+  rule(
+    {
+      [page]: 'import { SiteLayout } from "@/app/_components/layout/SiteLayout";',
+      [shell]: "export function SiteLayout() {}",
+    },
+    "ADR-0007",
+  );
+  assert.deepEqual(
+    scan({
+      [page]: 'import { ServiceIntro } from "@/app/_components/service/ServiceIntro";',
+      [layout]: 'import { SiteLayout } from "@/app/_components/layout/SiteLayout";',
+      [shell]: "export function SiteLayout() {}",
+      [shared]: "export function ServiceIntro() {}",
+    }),
+    [],
+  );
+});
