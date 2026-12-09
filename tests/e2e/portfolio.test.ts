@@ -404,6 +404,12 @@ for (const engine of ["chromium", "webkit"] as const) {
 
             if (engine === "webkit") {
               await setShoppingFixture({ loseCalendarAcknowledgement: true });
+            } else {
+              await setShoppingFixture({
+                meetReady: false,
+                meetReadsRemaining: 2,
+                guestVersionConflict: true,
+              });
             }
 
             await confirm.click();
@@ -431,6 +437,11 @@ for (const engine of ["chromium", "webkit"] as const) {
             const recorded = await (await fetch(bookingFixtureControl())).json();
 
             assert.deepEqual(recorded.writes, ["create", "invite"]);
+            assert.equal(recorded.invitePreconditions, engine === "chromium" ? 1 : 0);
+            assert.equal(
+              await booking.getByRole("button", { name: "Retry invitation" }).count(),
+              0,
+            );
             assert.equal(recorded.events.length, 1);
             assert.equal(recorded.events[0].visibility, "private");
             assert.match(recorded.events[0].description, /Test &lt;Shopper&gt; &amp; Team/);

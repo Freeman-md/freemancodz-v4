@@ -68,6 +68,10 @@ export async function startStudyAbroadProviders() {
 
   let hideReadback = false;
 
+  let guestVersionConflict = false;
+
+  let invitePreconditions = 0;
+
   async function handle(request, response) {
     const url = new URL(request.url, "http://localhost");
 
@@ -87,6 +91,8 @@ export async function startStudyAbroadProviders() {
         loseAirtableAcknowledgement = false;
         loseCalendarAcknowledgement = false;
         hideReadback = false;
+        guestVersionConflict = false;
+        invitePreconditions = 0;
       }
 
       busy = input.busy ?? busy;
@@ -98,6 +104,8 @@ export async function startStudyAbroadProviders() {
       loseCalendarAcknowledgement =
         input.loseCalendarAcknowledgement ?? loseCalendarAcknowledgement;
 
+      guestVersionConflict = input.guestVersionConflict ?? guestVersionConflict;
+
       return respond(response, { ok: true });
     }
 
@@ -105,6 +113,7 @@ export async function startStudyAbroadProviders() {
       return respond(response, {
         writes,
         airtableRequests,
+        invitePreconditions,
         events: [...events.values()],
         calls: [...calls.values()],
       });
@@ -223,7 +232,14 @@ export async function startStudyAbroadProviders() {
 
         assert.equal(url.searchParams.get("sendUpdates"), "all");
         assert.equal(meetReady, true);
+        if (guestVersionConflict) {
+          guestVersionConflict = false;
+          event.etag = '"calendar-conference-version"';
+        }
+
         if (request.headers["if-match"] !== event.etag) {
+          invitePreconditions++;
+
           return respond(response, { error: "stale event version" }, 412);
         }
 

@@ -4,6 +4,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import type { GoogleCalendarClient } from "@/infrastructure/google-calendar/client";
 import type { CalendarAvailabilityService } from "@/infrastructure/google-calendar/service";
 import type { CalendarEvent } from "@/infrastructure/google-calendar/types";
+import type { Logger } from "@/infrastructure/logging/logger";
 
 export const BOOKING_SCHEDULE = {
   timeZone: "Europe/London",
@@ -38,6 +39,7 @@ export class WalkthroughBookingService {
       GoogleCalendarClient,
       "getEvent" | "createEvent" | "inviteGuest"
     >,
+    private readonly logger: Pick<Logger, "info">,
     private readonly wait: (milliseconds: number) => Promise<void> = delay,
   ) {}
 
@@ -114,47 +116,105 @@ export class WalkthroughBookingService {
 
     const confirmed = { status: "confirmed", startsAt: reservation.startsAt } as const;
 
-    try {
-      let current = event;
+    const unknown = { status: "booking_pending" } as const;
 
-      for (const waitMs of meetRecheckDelays) {
-        if (current.meetReady) {
-          break;
-        }
+    let current = event;
 
-        await this.wait(waitMs);
-        const refreshed = await this.lookup(event.id);
-
-        if (!refreshed || !this.matches(refreshed, reservation)) {
-          return { status: "booking_pending" } as const;
-        }
-
-        current = refreshed;
+    for (const waitMs of meetRecheckDelays) {
+      if (current.meetReady) {
+        break;
       }
 
+      await this.wait(waitMs);
+      const refreshed = await this.readForInvitation(event.id);
+
+      if (refreshed === undefined) {
+        continue;
+      }
+
+      if (!refreshed || !this.matches(refreshed, reservation)) {
+        return unknown;
+      }
+
+      current = refreshed;
+    }
+
+    for (let attempt = 0; attempt < 2; attempt++) {
       if (guestInvited(current, email)) {
         return confirmed;
       }
 
       if (!current.meetReady || current.guests.length) {
+        this.logger.info("walkthrough.invitation_deferred", {
+          reason: current.meetReady ? "guest_list_changed" : "meet_unavailable",
+        });
+
         return pending;
       }
 
-      const invited = await this.calendar.inviteGuest(current, email);
+      const outcome = await this.calendar
+        .inviteGuest(current, email)
+        .catch(() => ({ status: "update_unconfirmed" }) as const);
 
-      if (!this.matches(invited, reservation)) {
-        return { status: "booking_pending" } as const;
+      if (outcome.status === "updated") {
+        if (!this.matches(outcome.event, reservation)) {
+          return unknown;
+        }
+
+        if (guestInvited(outcome.event, email)) {
+          return confirmed;
+        }
+      } else {
+        this.logger.info("walkthrough.invitation_update", {
+          reason: outcome.status,
+          ...("httpStatus" in outcome && { httpStatus: outcome.httpStatus }),
+        });
+
+        if (outcome.status === "rejected") {
+          return outcome.httpStatus === 404 || outcome.httpStatus === 410 ? unknown : pending;
+        }
       }
 
-      return guestInvited(invited, email) ? confirmed : pending;
+      // Reconcile before any second conditional write, including after a lost response.
+      let refreshed = await this.readForInvitation(event.id);
+
+      if (refreshed === undefined) {
+        await this.wait(500);
+        refreshed = await this.readForInvitation(event.id);
+      }
+
+      if (refreshed === undefined) {
+        return pending;
+      }
+
+      if (!refreshed || !this.matches(refreshed, reservation)) {
+        return unknown;
+      }
+
+      if (guestInvited(refreshed, email)) {
+        return confirmed;
+      }
+
+      if (
+        outcome.status === "updated" ||
+        (outcome.status === "version_conflict" && refreshed.etag === current.etag)
+      ) {
+        return pending;
+      }
+
+      current = refreshed;
+    }
+
+    return pending;
+  }
+
+  private async readForInvitation(eventId: string) {
+    try {
+      return await this.lookup(eventId);
     } catch {
-      const current = await this.lookup(event.id).catch(() => undefined);
+      this.logger.info("walkthrough.invitation_read", { reason: "read_unavailable" });
 
-      if (current === null || (current && !this.matches(current, reservation))) {
-        return { status: "booking_pending" } as const;
-      }
-
-      return current && guestInvited(current, email) ? confirmed : pending;
+      return undefined;
     }
   }
 }

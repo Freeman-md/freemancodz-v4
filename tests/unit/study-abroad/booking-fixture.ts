@@ -115,9 +115,10 @@ export function bookingFixture() {
             throw new Error("Lost Calendar invitation acknowledgement");
           }
 
-          return event;
+          return { status: "updated", event };
         },
       },
+      { info: () => {} },
       async (milliseconds) => {
         waits.push(milliseconds);
       },

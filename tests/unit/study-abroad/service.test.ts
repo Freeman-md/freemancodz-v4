@@ -21,11 +21,15 @@ function createService(airtable: Pick<AirtableClient, "listRecords">) {
       upsertRecord: unused,
     }),
     blob,
-    new WalkthroughBookingService(new CalendarAvailabilityService({ getBusyPeriods: unused }), {
-      getEvent: unused,
-      createEvent: unused,
-      inviteGuest: unused,
-    }),
+    new WalkthroughBookingService(
+      new CalendarAvailabilityService({ getBusyPeriods: unused }),
+      {
+        getEvent: unused,
+        createEvent: unused,
+        inviteGuest: unused,
+      },
+      { info: () => {} },
+    ),
     { deleteEvent: unused },
   );
 }

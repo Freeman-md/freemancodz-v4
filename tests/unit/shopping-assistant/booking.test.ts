@@ -21,6 +21,10 @@ function fixture() {
 
   const writes: string[] = [];
 
+  const attempts: string[] = [];
+
+  const diagnostics: unknown[] = [];
+
   const counts = new Map<string, number>();
 
   const faults = {
@@ -29,6 +33,11 @@ function fixture() {
     lostInvite: false,
     delayedMeet: false,
     staleSlot: false,
+    versionConflict: false,
+    addOtherGuest: false,
+    transientUpdate: false,
+    transientRead: false,
+    alwaysTransient: false,
   };
 
   const calendar = new WalkthroughBookingService(
@@ -45,6 +54,11 @@ function fixture() {
     {
       async getEvent(id) {
         const event = events.get(id);
+
+        if (event && faults.transientRead) {
+          faults.transientRead = false;
+          throw new Error("Temporary Calendar read failure");
+        }
 
         return event ? { ...event, meetReady: !faults.delayedMeet } : null;
       },
@@ -73,8 +87,25 @@ function fixture() {
         return event;
       },
       async inviteGuest(event, email) {
+        attempts.push(event.etag);
+        if (faults.versionConflict) {
+          faults.versionConflict = false;
+          events.set(event.id, {
+            ...event,
+            etag: "conference-version",
+            guests: faults.addOtherGuest ? ["other@example.test"] : [],
+          });
+        }
+
         if (events.get(event.id)?.etag !== event.etag) {
-          throw new Error("Stale version");
+          return { status: "version_conflict", httpStatus: 412 };
+        }
+
+        if (faults.transientUpdate || faults.alwaysTransient) {
+          faults.transientUpdate = false;
+          faults.transientRead = true;
+
+          return { status: "transient_failure", httpStatus: 503 };
         }
 
         const invited = { ...event, guests: [email], etag: "v2" };
@@ -85,9 +116,10 @@ function fixture() {
           throw new Error("Lost response");
         }
 
-        return invited;
+        return { status: "updated", event: invited };
       },
     },
+    { info: (event, context) => diagnostics.push({ event, context }) },
     async () => {},
   );
 
@@ -121,7 +153,7 @@ function fixture() {
     () => "test-only-proof-key",
   );
 
-  return { service, faults, writes, events, counts };
+  return { service, faults, writes, events, counts, attempts, diagnostics };
 }
 
 test("public action requires an exact HTTPS origin and a single trusted Vercel IP", () => {
@@ -226,4 +258,47 @@ test("concurrent matching attempts create one event and invite the guest once", 
   assert.ok(results.every((result) => result.status === "confirmed"));
   assert.deepEqual(writes, ["reserve", "invite"]);
   assert.equal(events.size, 1);
+});
+
+test("a stale Calendar version is reconciled and the same event is invited once", async () => {
+  const { service, faults, attempts, writes, diagnostics } = fixture();
+
+  faults.versionConflict = true;
+  assert.equal((await service.book(input, ip)).status, "confirmed");
+  assert.deepEqual(attempts, ["v1", "conference-version"]);
+  assert.deepEqual(writes, ["reserve", "invite"]);
+  assert.deepEqual(diagnostics, [
+    {
+      event: "walkthrough.invitation_update",
+      context: { reason: "version_conflict", httpStatus: 412 },
+    },
+  ]);
+});
+
+test("a fresh version with a different guest is never overwritten", async () => {
+  const { service, faults, attempts, writes } = fixture();
+
+  faults.versionConflict = true;
+  faults.addOtherGuest = true;
+  assert.equal((await service.book(input, ip)).status, "invitation_pending");
+  assert.deepEqual(attempts, ["v1"]);
+  assert.deepEqual(writes, ["reserve"]);
+});
+
+test("a transient patch and read failure recover within the same booking request", async () => {
+  const { service, faults, attempts, writes } = fixture();
+
+  faults.transientUpdate = true;
+  assert.equal((await service.book(input, ip)).status, "confirmed");
+  assert.equal(attempts.length, 2);
+  assert.deepEqual(writes, ["reserve", "invite"]);
+});
+
+test("persistent invitation failures stop after two conditional attempts", async () => {
+  const { service, faults, attempts, writes } = fixture();
+
+  faults.alwaysTransient = true;
+  assert.equal((await service.book(input, ip)).status, "invitation_pending");
+  assert.equal(attempts.length, 2);
+  assert.deepEqual(writes, ["reserve"]);
 });

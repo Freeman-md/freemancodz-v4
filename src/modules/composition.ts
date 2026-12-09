@@ -49,6 +49,7 @@ const googleCalendar = new GoogleCalendarClient(getGoogleCalendarConfig);
 const walkthroughBooking = new WalkthroughBookingService(
   new CalendarAvailabilityService(googleCalendar),
   googleCalendar,
+  logger,
 );
 
 export const shoppingAssistantBooking = new ShoppingAssistantBookingService(

@@ -90,9 +90,23 @@ export class GoogleCalendarClient {
         headers: { "If-Match": event.etag },
         body: JSON.stringify({ attendees: [{ email }] }),
       },
+      [400, 401, 403, 404, 410, 412, 429, 500, 502, 503, 504],
     );
 
-    return parseEvent(await response.json());
+    if (response.ok) {
+      return { status: "updated", event: parseEvent(await response.json()) } as const;
+    }
+
+    const httpStatus = response.status;
+
+    if (httpStatus === 412) {
+      return { status: "version_conflict", httpStatus } as const;
+    }
+
+    return {
+      status: httpStatus === 429 || httpStatus >= 500 ? "transient_failure" : "rejected",
+      httpStatus,
+    } as const;
   }
 
   async deleteEvent(event: CalendarEvent) {
