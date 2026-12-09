@@ -2,7 +2,8 @@
 
 **ACCEPTED** · v1 · recorded and approved 2026-12-09
 
-Origin: M2 v2, [PR #39](https://github.com/Freeman-md/freemancodz-v4/pull/39).  
+Origin: M2 v2, [PR #39](https://github.com/Freeman-md/freemancodz-v4/pull/39).
+
 Impact: **NEW/REVISED ADR REQUIRED** for service framing and the shared Calendar and public booking boundaries. ARC-002/003/004/005/006/007/008/009/011/012/014/015/016 and STD-013/014/021/023/024 apply.
 
 ## Problem and evidence
@@ -27,5 +28,6 @@ Owner decision: **APPROVE v1**, evidenced by [M2 v2 decision](thread://01a22132-
 
 Propagate through the ADR registry, affected architecture and coding standards, AGENTS, integration guide, frozen M2 v2 and the source and browser checks. Verify layout, both booking flows, public boundary failures and the exact hosted candidate under AC1–AC5. Request a separate authorised guest before the live provider test. The owner decides merge and release.
 
-Execution acknowledgement and current implementation, verification and enforcement evidence belong to [PR #39](https://github.com/Freeman-md/freemancodz-v4/pull/39).  
+Execution acknowledgement and current implementation, verification and enforcement evidence belong to [PR #39](https://github.com/Freeman-md/freemancodz-v4/pull/39).
+
 Related decisions: [ADR-0005](0005-study-abroad-call-booking.md) remains authoritative for invite and Airtable behaviour and supplies the Calendar consistency trade-off. [ADR-0006](0006-study-abroad-media-publishing.md) remains authoritative for private Study Abroad media.
