@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ServiceIntro } from "@/app/_components/service/ServiceIntro";
 import { siteConfig } from "../../_config/site-metadata";
 import { ShoppingAssistantDemo } from "./_components/ShoppingAssistantDemo";
-import { getShoppingAssistantMedia } from "./media";
+import { shoppingAssistantMedia } from "./media";
 import "./shopping-assistant.css";
 
 const title = "A shopping assistant for your online store.";
@@ -38,7 +38,7 @@ export default function ShoppingAssistantPage() {
         <h2 id="shopping-demo-title">From product question to confirmed basket</h2>
         <p>Sample catalogue</p>
         <ShoppingAssistantDemo
-          media={getShoppingAssistantMedia()}
+          media={shoppingAssistantMedia}
           transcript={
             <div className="shopping-assistant-transcript">
               <h3>Demo transcript</h3>

@@ -160,12 +160,22 @@ const shoppingPath = "/services/shopping-assistant";
 
 const shoppingTitle = "A shopping assistant for your online store.";
 
+const shoppingMediaPath =
+  "https://qemzlk2cly0enwgj.public.blob.vercel-storage.com/shopping-assistant/current";
+
 type FixtureRoute = {
-  request(): { method(): string; headers(): Record<string, string> };
+  request(): { method(): string; headers(): Record<string, string>; url(): string };
   continue(options?: { headers: Record<string, string> }): Promise<void>;
   fetch(options: { headers: Record<string, string>; maxRedirects: number }): Promise<unknown>;
   fulfill(
-    options: { body: Buffer | string; contentType: string } | { response: unknown },
+    options:
+      | {
+          body?: Buffer | string;
+          status?: number;
+          contentType?: string;
+          headers?: Record<string, string>;
+        }
+      | { response: unknown },
   ): Promise<void>;
   abort(): Promise<void>;
 };
@@ -196,6 +206,8 @@ for (const engine of ["chromium", "webkit"] as const) {
       await setShoppingFixture({ reset: true });
       const browsers = await import(playwrightModule);
 
+      const clipBytes = await readFile(new URL("./fixtures/portfolio-clip.webm", import.meta.url));
+
       const browser = await browsers[engine].launch({ executablePath: browserExecutables[engine] });
 
       try {
@@ -210,6 +222,57 @@ for (const engine of ["chromium", "webkit"] as const) {
             isMobile: width < 700,
             hasTouch: width < 700,
             reducedMotion: "reduce",
+          });
+
+          let mediaPublished = false;
+
+          let breakPlayback = false;
+
+          let videoReads = 0;
+
+          await page.route(`${shoppingMediaPath}/**`, (route: FixtureRoute) => {
+            const request = route.request();
+
+            const headers = { "access-control-allow-origin": "*" };
+
+            const name = new URL(request.url()).pathname.split("/").at(-1);
+
+            if (!mediaPublished) {
+              return route.fulfill({ status: 404, headers });
+            }
+
+            if (name === "walkthrough.mp4") {
+              if (request.method() === "HEAD") {
+                return route.fulfill({ contentType: "video/webm", headers });
+              }
+
+              videoReads++;
+
+              return breakPlayback
+                ? route.abort()
+                : route.fulfill({
+                    body: clipBytes,
+                    contentType: "video/webm",
+                    headers,
+                  });
+            }
+
+            if (name === "captions.vtt") {
+              return route.fulfill({
+                body: "WEBVTT\n\n00:00:00.000 --> 00:00:01.000\nFixture shopper question.\n",
+                contentType: "text/vtt",
+                headers,
+              });
+            }
+
+            return route.fulfill({
+              body: Buffer.from(
+                "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aXioAAAAASUVORK5CYII=",
+                "base64",
+              ),
+              contentType: "image/png",
+              headers,
+            });
           });
 
           try {
@@ -261,10 +324,12 @@ for (const engine of ["chromium", "webkit"] as const) {
               shoppingTitle,
             );
             assert.equal(await page.getByText("Demo transcript").isVisible(), true);
+            assert.equal(await page.getByText("Video coming soon").isVisible(), true);
+            assert.equal(await clip.count(), 0);
 
             const [heading, frame, header] = await Promise.all([
               intro.boundingBox(),
-              clip.boundingBox(),
+              page.locator(".service-video").boundingBox(),
               page.locator(".site-nav").boundingBox(),
             ]);
 
@@ -304,6 +369,7 @@ for (const engine of ["chromium", "webkit"] as const) {
               .getByText("Booking is unavailable. Please try again later or email Freeman.")
               .waitFor();
             assert.deepEqual((await (await fetch(bookingFixtureControl())).json()).writes, []);
+            mediaPublished = engine === "chromium";
             await page.reload();
 
             let allowFixtureIp = true;
@@ -329,27 +395,13 @@ for (const engine of ["chromium", "webkit"] as const) {
               return route.fulfill({ response });
             });
 
-            const media = await readFile(
-              new URL("./fixtures/portfolio-clip.webm", import.meta.url),
-            );
-
-            await page.route(
-              "**/shopping-assistant/current/walkthrough.mp4",
-              (route: FixtureRoute) =>
-                engine === "chromium"
-                  ? route.fulfill({ body: media, contentType: "video/webm" })
-                  : route.abort(),
-            );
-            await page.route("**/shopping-assistant/current/captions.vtt", (route: FixtureRoute) =>
-              route.fulfill({
-                body: "WEBVTT\n\n00:00:00.000 --> 00:00:01.000\nFixture shopper question.\n",
-                contentType: "text/vtt",
-              }),
-            );
             const booking = page.getByRole("region", { name: "Book a pilot walkthrough" });
 
             assert.equal(await booking.count(), 0);
             if (engine === "chromium") {
+              await clip.waitFor();
+              assert.equal(await clip.getAttribute("poster"), `${shoppingMediaPath}/poster.png`);
+              assert.equal(videoReads, 0);
               await clip.evaluate((video: HTMLVideoElement) => {
                 video.textTracks[0].mode = "showing";
 
@@ -360,8 +412,7 @@ for (const engine of ["chromium", "webkit"] as const) {
               );
               await page.waitForFunction(() => document.querySelector("video")?.ended);
             } else {
-              await clip.evaluate((video: HTMLVideoElement) => void video.play().catch(() => {}));
-              await page.getByText("The video is unavailable.").waitFor();
+              await page.getByText("Video coming soon").waitFor();
               await page.getByRole("button", { name: "Continue to booking" }).click();
             }
 
@@ -448,6 +499,18 @@ for (const engine of ["chromium", "webkit"] as const) {
             assert.deepEqual(recorded.events[0].attendees, [{ email: `${engine}@example.test` }]);
             assert.equal(recorded.airtableRequests, 0);
             assert.deepEqual(recorded.calls, []);
+
+            if (engine === "chromium") {
+              breakPlayback = true;
+              await page.reload();
+              await clip.waitFor();
+              await clip.evaluate((video: HTMLVideoElement) => void video.play().catch(() => {}));
+              await page.getByText("The video is unavailable.").waitFor();
+              assert.equal(
+                await page.getByRole("button", { name: "Continue to booking" }).isVisible(),
+                true,
+              );
+            }
           } finally {
             await page.close();
           }

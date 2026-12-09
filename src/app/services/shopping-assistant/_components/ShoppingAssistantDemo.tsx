@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { BookingPanel } from "@/app/_components/booking/BookingPanel";
 import type { BookingActions } from "@/app/_components/booking/types";
 import { Walkthrough, type WalkthroughMedia } from "@/app/_components/service/Walkthrough";
@@ -36,11 +36,44 @@ export function ShoppingAssistantDemo({
   media,
   transcript,
 }: {
-  media: WalkthroughMedia | null;
+  media: WalkthroughMedia;
   transcript: ReactNode;
 }) {
+  const [available, setAvailable] = useState(false);
+
+  useEffect(() => {
+    const probe = new AbortController();
+
+    const timeout = window.setTimeout(() => probe.abort(), 4_000);
+
+    // The MP4 is published last. No video bytes are needed to check whether the set is ready.
+    void fetch(media.video, { method: "HEAD", credentials: "omit", signal: probe.signal })
+      .then((response) => {
+        if (
+          !probe.signal.aborted &&
+          response.ok &&
+          response.headers.get("content-type")?.startsWith("video/")
+        ) {
+          setAvailable(true);
+        }
+      })
+      .catch(() => {
+        // The placeholder and transcript remain usable when the public host is unavailable.
+      })
+      .finally(() => window.clearTimeout(timeout));
+
+    return () => {
+      window.clearTimeout(timeout);
+      probe.abort();
+    };
+  }, [media.video]);
+
   return (
-    <Walkthrough media={media} label="Shopping assistant demo" transcript={transcript}>
+    <Walkthrough
+      media={available ? media : null}
+      label="Shopping assistant demo"
+      transcript={transcript}
+    >
       <BookingPanel
         title="Book a pilot walkthrough"
         meetingTitle="Shopping Assistant walkthrough"
