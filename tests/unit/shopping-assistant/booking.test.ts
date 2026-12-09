@@ -31,6 +31,7 @@ function fixture() {
     guardUnavailable: false,
     lostInsert: false,
     lostInvite: false,
+    removeGuestAfterInvite: false,
     delayedMeet: false,
     staleSlot: false,
     versionConflict: false,
@@ -113,6 +114,10 @@ function fixture() {
         events.set(event.id, invited);
         writes.push("invite");
         if (faults.lostInvite) {
+          if (faults.removeGuestAfterInvite) {
+            events.set(event.id, { ...invited, guests: [], etag: "organiser-version" });
+          }
+
           throw new Error("Lost response");
         }
 
@@ -283,6 +288,21 @@ test("a fresh version with a different guest is never overwritten", async () => 
   assert.equal((await service.book(input, ip)).status, "invitation_pending");
   assert.deepEqual(attempts, ["v1"]);
   assert.deepEqual(writes, ["reserve"]);
+});
+
+test("a lost invite response does not overwrite a newer organiser edit", async () => {
+  const { service, faults, attempts, writes, events } = fixture();
+
+  faults.lostInvite = true;
+  faults.removeGuestAfterInvite = true;
+
+  assert.equal((await service.book(input, ip)).status, "invitation_pending");
+  assert.deepEqual(attempts, ["v1"]);
+  assert.deepEqual(writes, ["reserve", "invite"]);
+  assert.deepEqual(
+    [...events.values()].map(({ etag, guests }) => ({ etag, guests })),
+    [{ etag: "organiser-version", guests: [] }],
+  );
 });
 
 test("a transient patch and read failure recover within the same booking request", async () => {

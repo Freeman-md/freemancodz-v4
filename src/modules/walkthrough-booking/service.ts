@@ -195,10 +195,17 @@ export class WalkthroughBookingService {
         return confirmed;
       }
 
-      if (
-        outcome.status === "updated" ||
-        (outcome.status === "version_conflict" && refreshed.etag === current.etag)
-      ) {
+      if (outcome.status === "updated") {
+        return pending;
+      }
+
+      // A 412 proves this write had no effect. An ambiguous result may have sent an
+      // invitation that the organiser removed, so retry it only on the original version.
+      const versionChanged = refreshed.etag !== current.etag;
+
+      const canRetry = outcome.status === "version_conflict" ? versionChanged : !versionChanged;
+
+      if (!canRetry) {
         return pending;
       }
 
