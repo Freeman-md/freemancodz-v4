@@ -1,7 +1,6 @@
 import "server-only";
 
 import { createHash } from "node:crypto";
-import { setTimeout as delay } from "node:timers/promises";
 import {
   inviteSchema,
   type BookCallInput,
@@ -9,30 +8,11 @@ import {
   type BookingAvailability,
 } from "@/contracts/study-abroad-booking.contract";
 import type { GoogleCalendarClient } from "@/infrastructure/google-calendar/client";
-import type { CalendarAvailabilityService } from "@/infrastructure/google-calendar/service";
 import type { CalendarEvent } from "@/infrastructure/google-calendar/types";
 import type { VercelBlobClient } from "@/infrastructure/vercel/blob-client";
-import {
-  BOOKING_EVENT_TITLE,
-  BOOKING_SCHEDULE,
-  MEET_RECHECK_DELAYS_MS,
-  WALKTHROUGH_PREFIX,
-} from "./constants";
+import type { WalkthroughBookingService } from "@/modules/walkthrough-booking";
+import { BOOKING_EVENT_TITLE, WALKTHROUGH_PREFIX } from "./constants";
 import type { ProspectCall, StudyAbroadRepository } from "./repository";
-
-function matchesEvent(event: CalendarEvent, call: ProspectCall) {
-  return (
-    event.id === call.eventId &&
-    event.bookingKey === call.eventId &&
-    event.startsAt === call.startsAt
-  );
-}
-
-function guestInvited(event: CalendarEvent, email: string) {
-  return (
-    event.meetReady && event.guests.some((guest) => guest.toLowerCase() === email.toLowerCase())
-  );
-}
 
 export class StudyAbroadService {
   constructor(
@@ -41,15 +21,11 @@ export class StudyAbroadService {
       "findProspectByUuid" | "findCall" | "saveCall"
     >,
     private readonly blob: Pick<VercelBlobClient, "readUrl">,
-    private readonly availability: Pick<
-      CalendarAvailabilityService,
-      "getSlots" | "getAvailableSlot"
+    private readonly booking: Pick<
+      WalkthroughBookingService,
+      "getSlots" | "lookup" | "reserve" | "matches" | "sendInvitation"
     >,
-    private readonly calendar: Pick<
-      GoogleCalendarClient,
-      "getEvent" | "createEvent" | "inviteGuest" | "deleteEvent"
-    >,
-    private readonly wait: (milliseconds: number) => Promise<void> = delay,
+    private readonly calendar: Pick<GoogleCalendarClient, "deleteEvent">,
   ) {}
 
   async validateInvite(uuid: string): Promise<string | null> {
@@ -72,12 +48,7 @@ export class StudyAbroadService {
       return { status: "invalid_invite" };
     }
 
-    return {
-      status: "available",
-      days: await this.availability.getSlots(BOOKING_SCHEDULE),
-      timeZone: BOOKING_SCHEDULE.timeZone,
-      durationMinutes: BOOKING_SCHEDULE.durationMinutes,
-    };
+    return this.booking.getSlots();
   }
 
   async bookCall(input: BookCallInput): Promise<BookCallResult> {
@@ -99,7 +70,7 @@ export class StudyAbroadService {
     };
 
     let [event, saved] = await Promise.all([
-      this.calendar.getEvent(call.eventId),
+      this.booking.lookup(call.eventId),
       this.repository.findCall(call.eventId),
     ]);
 
@@ -108,16 +79,16 @@ export class StudyAbroadService {
         return { status: "booking_pending" };
       }
 
-      const slot = await this.availability.getAvailableSlot(start, BOOKING_SCHEDULE);
+      const result = await this.booking.reserve(call, { title: BOOKING_EVENT_TITLE });
 
-      if (!slot) {
-        return { status: "slot_taken" };
+      if (result.status !== "reserved") {
+        return { status: result.status === "slot_taken" ? "slot_taken" : "booking_pending" };
       }
 
-      event = await this.createEvent(call.eventId, slot);
+      event = result.event;
     }
 
-    if (!event || !matchesEvent(event, call)) {
+    if (!event || !this.booking.matches(event, call)) {
       return { status: "booking_pending" };
     }
 
@@ -135,25 +106,11 @@ export class StudyAbroadService {
       saved = result.call;
     }
 
-    if (saved.prospectId !== prospectId || !matchesEvent(event, saved)) {
+    if (saved.prospectId !== prospectId || !this.booking.matches(event, saved)) {
       return { status: "booking_pending" };
     }
 
-    return this.sendInvitation(event, saved);
-  }
-
-  private async createEvent(id: string, slot: { start: Date; end: Date }) {
-    try {
-      return await this.calendar.createEvent({
-        id,
-        title: BOOKING_EVENT_TITLE,
-        ...slot,
-        timeZone: BOOKING_SCHEDULE.timeZone,
-      });
-    } catch {
-      // The create may have succeeded before its response was lost.
-      return this.calendar.getEvent(id);
-    }
+    return this.booking.sendInvitation(event, saved, saved.email);
   }
 
   private async saveCall(call: ProspectCall, event: CalendarEvent) {
@@ -189,52 +146,6 @@ export class StudyAbroadService {
       // A conditional deletion can fail or succeed without an acknowledgement.
     }
 
-    return (await this.calendar.getEvent(event.id)) === null;
-  }
-
-  private async sendInvitation(event: CalendarEvent, call: ProspectCall): Promise<BookCallResult> {
-    const pending = { status: "invitation_pending", startsAt: call.startsAt } as const;
-
-    const confirmed = { status: "confirmed", startsAt: call.startsAt } as const;
-
-    try {
-      let current = event;
-
-      // Calendar generates the Meet link asynchronously.
-      for (const waitMs of MEET_RECHECK_DELAYS_MS) {
-        if (current.meetReady) {
-          break;
-        }
-
-        await this.wait(waitMs);
-        const refreshed = await this.calendar.getEvent(event.id);
-
-        if (!refreshed || !matchesEvent(refreshed, call)) {
-          return { status: "booking_pending" };
-        }
-
-        current = refreshed;
-      }
-
-      if (guestInvited(current, call.email)) {
-        return confirmed;
-      }
-
-      if (!current.meetReady || current.guests.length) {
-        return pending;
-      }
-
-      const invited = await this.calendar.inviteGuest(current, call.email);
-
-      return matchesEvent(invited, call) && guestInvited(invited, call.email) ? confirmed : pending;
-    } catch {
-      const current = await this.calendar.getEvent(event.id).catch(() => undefined);
-
-      if (current === null || (current && !matchesEvent(current, call))) {
-        return { status: "booking_pending" };
-      }
-
-      return current && guestInvited(current, call.email) ? confirmed : pending;
-    }
+    return (await this.booking.lookup(event.id)) === null;
   }
 }

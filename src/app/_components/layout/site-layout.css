@@ -31,3 +31,109 @@
     padding-block: 100px 80px;
   }
 }
+
+.home-action {
+  display: inline-flex;
+  min-height: 52px;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  padding: 0 21px;
+  border: 1px solid transparent;
+  border-radius: 100vw;
+  background: var(--brand-primary);
+  color: var(--brand-secondary);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18px;
+}
+.home-action:hover {
+  background: var(--brand-primary-hover);
+}
+
+.public-site {
+  --site-header-top: max(16px, env(safe-area-inset-top));
+  --site-nav-height: 64px;
+  --service-nav-clearance: 48px;
+}
+
+.service-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(32px, 5vw, 72px);
+  width: min(100%, calc(1280px + var(--home-gutter) * 2));
+  margin-inline: auto;
+  padding-block: calc(
+      var(--site-header-top) + var(--site-nav-height) + var(--service-nav-clearance)
+    )
+    88px;
+  padding-inline: max(var(--home-gutter), env(safe-area-inset-left))
+    max(var(--home-gutter), env(safe-area-inset-right));
+}
+
+.service-intro {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+}
+
+.service-intro h1 {
+  max-width: 23ch;
+  font:
+    500 clamp(32px, 4vw, 60px)/1.08 var(--font-display),
+    sans-serif;
+  letter-spacing: -0.04em;
+}
+
+.service-intro p {
+  max-width: 65ch;
+  color: var(--page-muted);
+  font-size: clamp(16px, 2vw, 19px);
+  line-height: 1.6;
+}
+
+.service-walkthrough {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 16px;
+  min-width: 0;
+}
+
+.service-video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 16px;
+  background: #000;
+  object-fit: contain;
+}
+
+.service-video-placeholder {
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  border: 1px solid var(--page-line);
+  background: var(--home-chip);
+  color: var(--page-muted);
+  text-align: center;
+}
+
+.service-booking {
+  width: 100%;
+  min-width: 0;
+  scroll-margin-top: calc(var(--site-header-top) + var(--site-nav-height) + 16px);
+}
+
+@media (max-width: 700px), (max-height: 530px) and (orientation: landscape) {
+  .public-site {
+    --site-nav-height: 58px;
+    --service-nav-clearance: 32px;
+  }
+}
+
+@media (max-height: 530px) and (orientation: landscape) {
+  .public-site {
+    --site-header-top: max(24px, env(safe-area-inset-top));
+  }
+}

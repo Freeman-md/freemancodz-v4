@@ -50,7 +50,7 @@ export function useBookingFlow({ loadSlots, submitBooking }: BookingActions) {
   const locked = isBooking || needsRetry;
 
   const bookingError =
-    result && "message" in result
+    result && "message" in result && result.message
       ? result.message
       : slotTaken
         ? "That time is no longer available. Choose another slot."
@@ -125,6 +125,13 @@ export function useBookingFlow({ loadSlots, submitBooking }: BookingActions) {
 
       // Keep the saved reservation visible while invitation status is uncertain.
       if (booking && !("startsAt" in next)) {
+        return;
+      }
+
+      // A guard denial during recovery cannot establish whether the preceding write succeeded.
+      if (needsRetry && next.status === "blocked") {
+        setResult({ status: "booking_pending", message: next.message });
+
         return;
       }
 

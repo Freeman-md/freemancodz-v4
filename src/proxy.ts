@@ -37,6 +37,7 @@ export async function proxy(req: NextRequest) {
   const isAllowedRoute =
     normalizedPath === "/" ||
     normalizedPath === "/work" ||
+    normalizedPath === "/services/shopping-assistant" ||
     /^\/work\/[^/]+$/.test(normalizedPath) ||
     allowedGeneratedRoutes.has(path);
 

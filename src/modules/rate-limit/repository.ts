@@ -38,17 +38,44 @@ function toInsertValues(
 export class RateLimitRepository implements RateLimitStore {
   constructor(private readonly database: PrismaClient) {}
 
-  async consume(input: ConsumeStoredRateLimitInput): Promise<RateLimitResult> {
-    validateStoredRateLimitInput(input);
+  consume(input: ConsumeStoredRateLimitInput): Promise<RateLimitResult> {
+    return this.consumeTogether([input]);
+  }
 
-    const rules = sortRules(input.rules);
+  async consumeTogether(inputs: readonly ConsumeStoredRateLimitInput[]): Promise<RateLimitResult> {
+    const keys = new Set<string>();
+
+    const ordered = inputs
+      .map((input) => {
+        validateStoredRateLimitInput(input);
+        const key = JSON.stringify([input.scope, input.keyHash]);
+
+        if (keys.has(key)) {
+          throw new Error("Repeated rate-limit key.");
+        }
+
+        keys.add(key);
+
+        return { input, key };
+      })
+      .sort((left, right) => left.key.localeCompare(right.key));
+
+    if (!ordered.length) {
+      throw new Error("Rate-limit checks require at least one key.");
+    }
 
     return this.database.$transaction(async (transaction) => {
-      const records = await this.createAndLockRecords(transaction, input, rules);
+      const groups = [];
 
-      await this.resetExpiredRecords(transaction, input, records);
+      // Quotas spanning several keys are checked and charged together. Lock all keys in order.
+      for (const { input } of ordered) {
+        const records = await this.createAndLockRecords(transaction, input, sortRules(input.rules));
 
-      const exhaustedRecord = this.findExhaustedRecord(records);
+        await this.resetExpiredRecords(transaction, input, records);
+        groups.push({ input, records });
+      }
+
+      const exhaustedRecord = this.findExhaustedRecord(groups.flatMap(({ records }) => records));
 
       if (exhaustedRecord) {
         return {
@@ -59,7 +86,9 @@ export class RateLimitRepository implements RateLimitStore {
         };
       }
 
-      await this.incrementRecords(transaction, input, records);
+      for (const { input, records } of groups) {
+        await this.incrementRecords(transaction, input, records);
+      }
 
       return { allowed: true };
     });
@@ -79,13 +108,7 @@ export class RateLimitRepository implements RateLimitStore {
         INSERT INTO public.rate_limits (scope, key_hash, rule_id, count, reset_at, updated_at)
         VALUES ${Prisma.join(
           rules.map((rule) =>
-            toInsertValues(
-              input.scope,
-              input.keyHash,
-              rule,
-              new Date(nowMs + rule.windowMs),
-              now,
-            ),
+            toInsertValues(input.scope, input.keyHash, rule, new Date(nowMs + rule.windowMs), now),
           ),
         )}
         ON CONFLICT (scope, key_hash, rule_id) DO NOTHING

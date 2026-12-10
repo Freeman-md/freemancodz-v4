@@ -47,28 +47,25 @@ for (const engine of ["chromium", "webkit"] as const) {
             route.abort(),
           );
 
-          const clip =
-            engine === "chromium" && !phone
-              ? await readFile(new URL("./fixtures/portfolio-clip.webm", import.meta.url))
-              : null;
+          const clip = await readFile(new URL("./fixtures/portfolio-clip.webm", import.meta.url));
 
-          if (clip) {
-            await page.route(
-              /\.blob\.vercel-storage\.com\/.*\/walkthrough\.mp4(?:\?|$)/,
-              (route: {
-                fulfill(options: {
-                  body: Buffer;
-                  contentType: string;
-                  headers: Record<string, string>;
-                }): Promise<void>;
-              }) =>
-                route.fulfill({
-                  body: clip,
-                  contentType: "video/webm",
-                  headers: { "access-control-allow-origin": "*" },
-                }),
-            );
-          }
+          const playClip = engine === "chromium" && !phone;
+
+          await page.route(
+            /\.blob\.vercel-storage\.com\/.*\/walkthrough\.mp4(?:\?|$)/,
+            (route: {
+              fulfill(options: {
+                body: Buffer;
+                contentType: string;
+                headers: Record<string, string>;
+              }): Promise<void>;
+            }) =>
+              route.fulfill({
+                body: clip,
+                contentType: "video/webm",
+                headers: { "access-control-allow-origin": "*" },
+              }),
+          );
 
           const invite = process.env.STUDY_ABROAD_FIXTURE_INVITE;
 
@@ -100,20 +97,13 @@ for (const engine of ["chromium", "webkit"] as const) {
             assert.equal(response?.status(), 200);
             await player.waitFor();
 
-            if (clip) {
-              await page.waitForFunction(() => {
-                const video = document.querySelector("video");
-
-                return video && video.readyState >= HTMLMediaElement.HAVE_METADATA;
-              });
-            }
-
             assert.equal(await booking.count(), 0);
             assert.deepEqual(
               await player.evaluate((video: HTMLVideoElement) => ({
                 autoplay: video.autoplay,
                 muted: video.muted,
                 paused: video.paused,
+                preload: video.preload,
                 controls: video.controls,
                 inline: video.playsInline,
                 captions: Boolean(
@@ -124,13 +114,14 @@ for (const engine of ["chromium", "webkit"] as const) {
                 autoplay: false,
                 muted: false,
                 paused: true,
+                preload: "metadata",
                 controls: true,
                 inline: true,
                 captions: true,
               },
             );
 
-            if (clip) {
+            if (playClip) {
               await player.press("Space");
               await page.waitForFunction(() => {
                 const video = document.querySelector("video");
@@ -157,7 +148,7 @@ for (const engine of ["chromium", "webkit"] as const) {
 
           assert.ok(homeContent && workContent && heading && nav && video && picker);
           assert.ok(
-            heading.y - (nav.y + nav.height) >= 20,
+            heading.y - (nav.y + nav.height) >= (phone ? 32 : 48) - 1,
             "The heading should clear the fixed nav",
           );
           assert.ok(Math.abs(heading.x - workContent.x) <= 1, "The heading should align with Work");
@@ -258,6 +249,7 @@ for (const engine of ["chromium", "webkit"] as const) {
             ],
             meetReady: false,
             meetReadsRemaining: phone ? 0 : 3,
+            loseAirtableAcknowledgement: engine === "webkit" && phone,
           });
           await confirm.click();
           await booking

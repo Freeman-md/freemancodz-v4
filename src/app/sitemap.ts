@@ -14,6 +14,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 1,
     },
     { url: new URL("/work", siteConfig.url).href },
+    { url: new URL("/services/shopping-assistant", siteConfig.url).href },
     ...projects.map(({ slug }) => ({ url: new URL(`/work/${slug}`, siteConfig.url).href })),
   ];
 }

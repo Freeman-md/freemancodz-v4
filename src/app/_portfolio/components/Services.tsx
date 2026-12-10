@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { SectionHeading } from "./SectionHeading";
 import { SectionReveal } from "./SectionReveal";
 import "./services.css";
@@ -27,6 +28,11 @@ export function Services({ services }: { services: readonly ServiceCard[] }) {
                 <li key={example}>{example}</li>
               ))}
             </ul>
+            {service.key === "automation-ai" && (
+              <Link className="home-service-pilot-link" href="/services/shopping-assistant">
+                See the shopping assistant pilot
+              </Link>
+            )}
           </article>
         ))}
       </SectionReveal>

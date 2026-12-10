@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { GoogleCalendarClient } from "@/infrastructure/google-calendar/client";
 import { CalendarAvailabilityService } from "@/infrastructure/google-calendar/service";
-import { BOOKING_SCHEDULE } from "@/modules/study-abroad/constants";
+import { BOOKING_SCHEDULE } from "@/modules/walkthrough-booking/service";
 
 const CALENDAR_CONFIG = {
   clientId: "fixture",

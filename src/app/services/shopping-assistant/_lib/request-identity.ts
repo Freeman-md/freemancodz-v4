@@ -1,0 +1,34 @@
+import "server-only";
+
+import { isIP } from "node:net";
+
+export function publicBookingIdentity(headers: Pick<Headers, "get">, onVercel: boolean) {
+  const host = headers.get("host");
+
+  const origin = headers.get("origin");
+
+  if (!onVercel || !host || origin !== `https://${host}`) {
+    return null;
+  }
+
+  const parsed = URL.parse(origin);
+
+  if (!parsed || parsed.origin !== origin) {
+    return null;
+  }
+
+  const ip = headers.get("x-vercel-forwarded-for");
+
+  if (!ip) {
+    return null;
+  }
+
+  switch (isIP(ip)) {
+    case 4:
+      return ip;
+    case 6:
+      return URL.parse(`http://[${ip}]`)?.hostname ?? null;
+    default:
+      return null;
+  }
+}

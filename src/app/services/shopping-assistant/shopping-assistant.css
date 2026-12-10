@@ -1,0 +1,33 @@
+.shopping-assistant-section {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.shopping-assistant-section h2 {
+  font:
+    500 clamp(24px, 3vw, 36px)/1.15 var(--font-display),
+    sans-serif;
+  letter-spacing: -0.03em;
+}
+
+.shopping-assistant-section p,
+.shopping-assistant-transcript ol {
+  max-width: 65ch;
+  color: var(--page-muted);
+  line-height: 1.6;
+}
+
+.shopping-assistant-transcript ol {
+  list-style: decimal;
+  padding-inline-start: 1.25rem;
+}
+
+.shopping-assistant-section > a,
+.shopping-assistant-section > p a {
+  width: fit-content;
+  color: var(--page-text);
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}

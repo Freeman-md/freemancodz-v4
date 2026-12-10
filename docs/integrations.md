@@ -23,3 +23,11 @@ After saving the call, the app rechecks Calendar for the Meet link and sends the
 The Contact module currently has no public submission endpoint. The Contact section opens the visitor's email client. Tests of Contact's persistence and notification service establish those existing module seams.
 
 The [retirement notes](assistant-retirement.md) describe assistant/provider removal and the separate hosted rollout decision. Local tests do not establish live provider delivery or deployed behavior.
+
+## Shopping Assistant walkthrough
+
+[ADR-0007](architecture/adr/0007-shared-service-layout-and-walkthrough-booking.md) uses the configured Google Calendar. Public booking requires Vercel ingress, matching HTTPS origin, the Vercel client IP header and working Prisma access to the existing rate limits with `RATE_LIMIT_HMAC_SECRET`. Keep that secret stable for accepted-attempt recovery. A private event without a guest is an organiser-visible hold. Verify the contact details and provider state before resolving it manually.
+
+The Shopping Assistant uses the separate public store `freemancodz-v4-public-media`. Keep the prior matching set under `shopping-assistant/archive/<version>/`. Upload the approved PNG poster to `shopping-assistant/current/poster.png` and English WebVTT to `shopping-assistant/current/captions.vtt` first. Upload the landscape MP4 to `shopping-assistant/current/walkthrough.mp4` last. The page checks the MP4 URL to decide when to show the player.
+
+Use `cacheControlMaxAge: 60` (Vercel’s [minimum cache duration](https://vercel.com/docs/vercel-blob/public-storage#configuring-cache-duration)). Allow 60 seconds for propagation before checking the matching assets at their fixed URLs in a fresh browser session. After upload, verify MIME types, byte ranges, caption playback and the booking handoff on the existing deployment. Study Abroad keeps its independent private store and credential.

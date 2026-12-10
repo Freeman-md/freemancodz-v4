@@ -5,6 +5,7 @@ import { BookingFieldError } from "./BookingFieldError";
 
 type BookingDetailsProps = {
   formId: string;
+  includeNote: boolean;
   values: BookingDetailsValues;
   errors: BookingDetailsErrors;
   onChange: (field: BookingField, value: string) => void;
@@ -17,6 +18,7 @@ type BookingDetailsProps = {
 
 export function BookingDetails({
   formId,
+  includeNote,
   values,
   errors,
   onChange,
@@ -100,23 +102,25 @@ export function BookingDetails({
           />
           <BookingFieldError id={`${id}-email-error`} message={errors.email} />
         </div>
-        <div className="booking-field">
-          <label htmlFor={`${id}-note`}>
-            Note <span className="booking-optional">(optional)</span>
-          </label>
-          <textarea
-            id={`${id}-note`}
-            name="note"
-            rows={3}
-            value={values.note}
-            maxLength={BOOKING_FIELD_LIMITS.note}
-            onChange={(event) => onChange("note", event.target.value)}
-            placeholder="What would you like to discuss?"
-            aria-invalid={Boolean(errors.note)}
-            aria-describedby={errors.note ? `${id}-note-error` : undefined}
-          />
-          <BookingFieldError id={`${id}-note-error`} message={errors.note} />
-        </div>
+        {includeNote && (
+          <div className="booking-field">
+            <label htmlFor={`${id}-note`}>
+              Note <span className="booking-optional">(optional)</span>
+            </label>
+            <textarea
+              id={`${id}-note`}
+              name="note"
+              rows={3}
+              value={values.note}
+              maxLength={BOOKING_FIELD_LIMITS.note}
+              onChange={(event) => onChange("note", event.target.value)}
+              placeholder="What would you like to discuss?"
+              aria-invalid={Boolean(errors.note)}
+              aria-describedby={errors.note ? `${id}-note-error` : undefined}
+            />
+            <BookingFieldError id={`${id}-note-error`} message={errors.note} />
+          </div>
+        )}
       </fieldset>
       {isBooking && (
         <p className="booking-details-notice" role="status">

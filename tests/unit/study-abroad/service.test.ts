@@ -3,6 +3,7 @@ import test from "node:test";
 import { AirtableClient } from "@/infrastructure/airtable/client";
 import { CalendarAvailabilityService } from "@/infrastructure/google-calendar/service";
 import { StudyAbroadRepository } from "@/modules/study-abroad/repository";
+import { WalkthroughBookingService } from "@/modules/walkthrough-booking";
 import { StudyAbroadService } from "@/modules/study-abroad/service";
 
 const INVITE = "00000000-0000-4000-8000-000000000001";
@@ -20,8 +21,16 @@ function createService(airtable: Pick<AirtableClient, "listRecords">) {
       upsertRecord: unused,
     }),
     blob,
-    new CalendarAvailabilityService({ getBusyPeriods: unused }),
-    { getEvent: unused, createEvent: unused, inviteGuest: unused, deleteEvent: unused },
+    new WalkthroughBookingService(
+      new CalendarAvailabilityService({ getBusyPeriods: unused }),
+      {
+        getEvent: unused,
+        createEvent: unused,
+        inviteGuest: unused,
+      },
+      { info: () => {} },
+    ),
+    { deleteEvent: unused },
   );
 }
 

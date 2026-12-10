@@ -147,6 +147,8 @@ export async function runStagedPortfolio(fixture, mode = "all") {
           GOOGLE_CLIENT_SECRET: "fixture",
           GOOGLE_REFRESH_TOKEN: "fixture",
           GOOGLE_CALENDAR_ID: "primary",
+          VERCEL: "1",
+          RATE_LIMIT_HMAC_SECRET: "disposable-shopping-assistant-fixture",
         },
         stdio: ["ignore", "pipe", "pipe"],
       },

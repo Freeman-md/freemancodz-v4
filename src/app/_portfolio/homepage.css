@@ -30,24 +30,6 @@
   font-size: 18px;
   line-height: 28px;
 }
-.home-action {
-  display: inline-flex;
-  min-height: 52px;
-  justify-content: center;
-  align-items: center;
-  gap: 10px;
-  padding: 0 21px;
-  border: 1px solid transparent;
-  border-radius: 100vw;
-  background: var(--brand-primary);
-  color: var(--brand-secondary);
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 18px;
-}
-.home-action:hover {
-  background: var(--brand-primary-hover);
-}
 .home-reveal > * {
   --reveal-delay: 0ms;
 }

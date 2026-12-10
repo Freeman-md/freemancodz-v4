@@ -29,5 +29,5 @@ export type RateLimitResult =
     };
 
 export type RateLimitStore = {
-  consume(input: ConsumeStoredRateLimitInput): Promise<RateLimitResult>;
+  consumeTogether(inputs: readonly ConsumeStoredRateLimitInput[]): Promise<RateLimitResult>;
 };

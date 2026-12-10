@@ -7,6 +7,7 @@ import {
   getGoogleCalendarConfig,
   getNotificationOwnerEmail,
   getResendConfig,
+  getRateLimitHmacSecret,
 } from "@/infrastructure/config/env";
 import { createPrismaClient, prisma } from "@/infrastructure/database/prisma";
 import { GoogleCalendarClient } from "@/infrastructure/google-calendar/client";
@@ -22,6 +23,10 @@ import {
   PrismaPublicPortfolioRepository,
   PublicPortfolioService,
 } from "./portfolio";
+import { RateLimitRepository } from "./rate-limit/repository";
+import { RateLimitService } from "./rate-limit/service";
+import { ShoppingAssistantBookingService } from "./shopping-assistant";
+import { WalkthroughBookingService } from "./walkthrough-booking";
 import { OUTREACH_BASE_ID, StudyAbroadRepository, StudyAbroadService } from "./study-abroad";
 
 const notificationService = new NotificationService(
@@ -41,10 +46,22 @@ export const publicPortfolioService = new PublicPortfolioService(
 
 const googleCalendar = new GoogleCalendarClient(getGoogleCalendarConfig);
 
+const walkthroughBooking = new WalkthroughBookingService(
+  new CalendarAvailabilityService(googleCalendar),
+  googleCalendar,
+  logger,
+);
+
+export const shoppingAssistantBooking = new ShoppingAssistantBookingService(
+  walkthroughBooking,
+  new RateLimitService(new RateLimitRepository(prisma), getRateLimitHmacSecret),
+  getRateLimitHmacSecret,
+);
+
 export const studyAbroadService = new StudyAbroadService(
   new StudyAbroadRepository(new AirtableClient(OUTREACH_BASE_ID, getAirtableToken)),
   new VercelBlobClient(getBlobReadWriteToken),
-  new CalendarAvailabilityService(googleCalendar),
+  walkthroughBooking,
   googleCalendar,
 );
 

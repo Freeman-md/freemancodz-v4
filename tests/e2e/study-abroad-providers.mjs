@@ -54,11 +54,23 @@ export async function startStudyAbroadProviders() {
 
   const writes = [];
 
+  let airtableRequests = 0;
+
   let busy = [];
 
   let meetReady = true;
 
   let meetReadsRemaining = 0;
+
+  let loseAirtableAcknowledgement = false;
+
+  let loseCalendarAcknowledgement = false;
+
+  let hideReadback = false;
+
+  let guestVersionConflict = false;
+
+  let invitePreconditions = 0;
 
   async function handle(request, response) {
     const url = new URL(request.url, "http://localhost");
@@ -72,14 +84,27 @@ export async function startStudyAbroadProviders() {
         events.clear();
         calls.clear();
         writes.length = 0;
+        airtableRequests = 0;
         busy = [];
         meetReady = true;
         meetReadsRemaining = 0;
+        loseAirtableAcknowledgement = false;
+        loseCalendarAcknowledgement = false;
+        hideReadback = false;
+        guestVersionConflict = false;
+        invitePreconditions = 0;
       }
 
       busy = input.busy ?? busy;
       meetReady = input.meetReady ?? meetReady;
       meetReadsRemaining = input.meetReadsRemaining ?? meetReadsRemaining;
+      loseAirtableAcknowledgement =
+        input.loseAirtableAcknowledgement ?? loseAirtableAcknowledgement;
+
+      loseCalendarAcknowledgement =
+        input.loseCalendarAcknowledgement ?? loseCalendarAcknowledgement;
+
+      guestVersionConflict = input.guestVersionConflict ?? guestVersionConflict;
 
       return respond(response, { ok: true });
     }
@@ -87,6 +112,8 @@ export async function startStudyAbroadProviders() {
     if (pathname === "/control") {
       return respond(response, {
         writes,
+        airtableRequests,
+        invitePreconditions,
         events: [...events.values()],
         calls: [...calls.values()],
       });
@@ -148,7 +175,17 @@ export async function startStudyAbroadProviders() {
       if (request.method === "POST") {
         const event = await requestJson(request);
 
-        assert.equal(event.summary, "Study Abroad walkthrough call");
+        assert.ok(
+          ["Shopping Assistant walkthrough call", "Study Abroad walkthrough call"].includes(
+            event.summary,
+          ),
+        );
+        if (event.summary === "Shopping Assistant walkthrough call") {
+          assert.equal(event.visibility, "private");
+          assert.equal(event.guestsCanInviteOthers, false);
+          assert.equal(event.guestsCanSeeOtherGuests, false);
+        }
+
         assert.equal(event.transparency, "opaque");
         assert.equal(event.conferenceData.createRequest.conferenceSolutionKey.type, "hangoutsMeet");
         assert.equal(url.searchParams.get("sendUpdates"), "none");
@@ -158,6 +195,12 @@ export async function startStudyAbroadProviders() {
 
         writes.push("create");
         events.set(event.id, { ...event, etag: '"calendar-v1"' });
+        if (loseCalendarAcknowledgement) {
+          loseCalendarAcknowledgement = false;
+          hideReadback = true;
+
+          return respond(response, { error: "lost fixture acknowledgement" }, 503);
+        }
 
         return respond(response, {
           ...events.get(event.id),
@@ -166,6 +209,12 @@ export async function startStudyAbroadProviders() {
       }
 
       const event = events.get(eventPath[1]);
+
+      if (request.method === "GET" && hideReadback) {
+        hideReadback = false;
+
+        return respond(response, { error: "readback delayed" }, 404);
+      }
 
       if (!event) {
         return respond(response, { error: "missing" }, 404);
@@ -183,9 +232,22 @@ export async function startStudyAbroadProviders() {
 
         assert.equal(url.searchParams.get("sendUpdates"), "all");
         assert.equal(meetReady, true);
-        assert.equal(request.headers["if-match"], event.etag);
-        assert.ok(calls.has(event.id));
-        assert.deepEqual(attendees, [{ email: calls.get(event.id).Email }]);
+        if (guestVersionConflict) {
+          guestVersionConflict = false;
+          event.etag = '"calendar-conference-version"';
+        }
+
+        if (request.headers["if-match"] !== event.etag) {
+          invitePreconditions++;
+
+          return respond(response, { error: "stale event version" }, 412);
+        }
+
+        if (event.summary === "Study Abroad walkthrough call") {
+          assert.ok(calls.has(event.id));
+          assert.deepEqual(attendees, [{ email: calls.get(event.id).Email }]);
+        }
+
         writes.push("invite");
         event.attendees = attendees;
         event.etag = '"calendar-v2"';
@@ -195,6 +257,10 @@ export async function startStudyAbroadProviders() {
         ...event,
         ...(meetReady ? { hangoutLink: "https://meet.google.com/fixture" } : {}),
       });
+    }
+
+    if (pathname.startsWith("/airtable/v0/")) {
+      airtableRequests++;
     }
 
     if (pathname.startsWith("/airtable/v0/") && pathname.endsWith("/tbl9pOUEmRvpyY83l")) {
@@ -217,6 +283,10 @@ export async function startStudyAbroadProviders() {
         assert.ok(events.has(fields["Calendar Event ID"]));
         writes.push("save");
         calls.set(fields["Calendar Event ID"], fields);
+
+        if (loseAirtableAcknowledgement) {
+          return respond(response, { error: "lost fixture acknowledgement" }, 503);
+        }
 
         return respond(response, { records: [{ fields }] });
       }
