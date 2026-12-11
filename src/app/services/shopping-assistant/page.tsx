@@ -68,14 +68,15 @@ export default async function ShoppingAssistantPage({
 
       <section className="shopping-pilot" aria-labelledby="pilot-scope">
         <div>
-          <h2 id="pilot-scope">Start with one store.</h2>
+          <h2 id="pilot-scope">Build around how your store sells.</h2>
           <p>
-            We’ll pick one product category and the questions your team answers most. I’ll check how
-            to connect your catalogue and hand the basket to your existing checkout.
+            I’ll look at where enquiries come in, what your team has to do to answer them, and where
+            shoppers get stuck before checkout. Then we’ll design an assistant around your sales
+            process and the systems your team already uses.
           </p>
           <p>
-            The pilot tests whether your team answers fewer repeat questions and more shoppers make
-            it from an enquiry to checkout.
+            The pilot gives us two things to measure. How many repeat enquiries still need your
+            team’s attention, and how often shoppers go from asking a question to reaching checkout.
           </p>
         </div>
         <Link className="case-study-link" href="/work/jpscents">
@@ -91,8 +92,8 @@ export default async function ShoppingAssistantPage({
         <div className="shopping-session-copy">
           <h2 id="walkthrough-title">A walkthrough for your store.</h2>
           <p>
-            Bring your store link and one question your team keeps answering. We’ll walk through the
-            assistant, look at your current setup, and choose the first workflow worth testing.
+            Bring your store link and a real customer enquiry. We’ll trace how your team handles it
+            today, show where the assistant could help, and pick the first change worth testing.
           </p>
           <p>
             Within one working day, I’ll email you three bullets covering the workflow, the systems
