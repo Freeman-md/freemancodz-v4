@@ -7,6 +7,7 @@ import {
   type ShoppingBookingInput,
   type ShoppingBookingResult,
 } from "@/contracts/shopping-assistant-booking.contract";
+import type { GoogleCalendarClient } from "@/infrastructure/google-calendar/client";
 import type { StripeCheckoutClient } from "@/infrastructure/stripe/client";
 import type { RateLimitService } from "@/modules/rate-limit/service";
 import type { WalkthroughBookingService } from "@/modules/walkthrough-booking";
@@ -28,6 +29,7 @@ export class ShoppingAssistantBookingService {
     private readonly limits: Pick<RateLimitService, "consumeTogether">,
     private readonly getSecret: () => string,
     private readonly stripe: Pick<StripeCheckoutClient, "create" | "readPayment" | "refund">,
+    private readonly calendar: Pick<GoogleCalendarClient, "inspectEvent">,
     private readonly now = () => Date.now(),
   ) {}
 
@@ -63,6 +65,7 @@ export class ShoppingAssistantBookingService {
     ip: string,
     amount: number,
     returnUrl: string,
+    attemptStartedAt = this.now(),
   ): Promise<ShoppingBookingResult> {
     const allowed = await this.allow(limitRule("submission", ip, 5, 15 * minute)).catch(() => null);
 
@@ -89,9 +92,22 @@ export class ShoppingAssistantBookingService {
 
     const startsAt = Date.parse(details.startsAt);
 
-    const checkoutCutoff = startsAt - 5 * minute;
+    const now = this.now();
 
-    if (startsAt <= this.now() + 45 * minute || !(await this.booking.checkSlot(details.startsAt))) {
+    // The browser reuses the original attempt time so Stripe retries get the same parameters.
+    const checkoutCutoff = Math.min(startsAt - 5 * minute, attemptStartedAt + 40 * minute);
+
+    if (attemptStartedAt > now + 2 * minute || checkoutCutoff < now + 31 * minute) {
+      return { status: "invalid_details" };
+    }
+
+    if (startsAt <= now + 45 * minute || !(await this.booking.checkSlot(details.startsAt))) {
+      return { status: "slot_taken" };
+    }
+
+    const slot = await this.findPaidSlot(details);
+
+    if (!slot || slot.event) {
       return { status: "slot_taken" };
     }
 
@@ -104,10 +120,7 @@ export class ShoppingAssistantBookingService {
       amount,
       email: details.email,
       returnUrl,
-      expiresAt:
-        checkoutCutoff <= this.now() + 24 * 60 * minute
-          ? Math.floor(checkoutCutoff / 1000)
-          : undefined,
+      expiresAt: Math.floor(checkoutCutoff / 1000),
       metadata: {
         ...details,
         purpose: "shopping_walkthrough",
@@ -162,29 +175,27 @@ export class ShoppingAssistantBookingService {
     paidSessionId: string | null,
     beforeInsert?: () => Promise<boolean>,
   ) {
-    // Paid attempts for the same start compete for the same Calendar event ID.
-    const eventId = createHash("sha256")
-      .update(
-        paidSessionId ? `shopping-assistant:paid:${startsAt}` : `shopping-assistant:${attemptId}`,
-      )
-      .digest("hex");
+    const details = { attemptId, name, email, startsAt };
 
-    const proof = createHmac("sha256", this.getSecret())
-      .update(
-        JSON.stringify([
-          "shopping-assistant",
-          eventId,
-          startsAt,
-          name,
-          email,
-          ...(paidSessionId ? [paidSessionId] : []),
-        ]),
-      )
-      .digest("hex");
+    const slot = paidSessionId ? await this.findPaidSlot(details, paidSessionId) : null;
+
+    if (paidSessionId && !slot) {
+      return { status: "slot_taken" } as const;
+    }
+
+    if (slot?.moved && slot.event) {
+      // An organiser reschedule retains this payment's private proof. Leave it in place.
+      return { status: "confirmed", startsAt: slot.event.startsAt } as const;
+    }
+
+    const eventId =
+      slot?.id ?? createHash("sha256").update(`shopping-assistant:${attemptId}`).digest("hex");
+
+    const proof = this.reservationProof(eventId, details, paidSessionId);
 
     const reservation = { eventId, startsAt, proof };
 
-    let event = await this.booking.lookup(eventId);
+    let event = slot ? slot.event : await this.booking.lookup(eventId);
 
     if (!event) {
       const result = await this.booking.reserve(
@@ -207,16 +218,61 @@ export class ShoppingAssistantBookingService {
       return { status: paidSessionId ? "slot_taken" : "invalid_details" } as const;
     }
 
-    if (
-      paidSessionId &&
-      Date.parse(startsAt) <= this.now() &&
-      !(event.meetReady && event.guests.includes(email))
-    ) {
-      // Retry delivery only while the session can still be attended. The failed event stays visible in Stripe.
-      return { status: "invitation_pending", startsAt } as const;
+    return this.booking.sendInvitation(
+      event,
+      reservation,
+      email,
+      () => !paidSessionId || Date.parse(startsAt) > this.now(),
+    );
+  }
+
+  private async findPaidSlot(details: ShoppingBookingInput, paidSessionId: string | null = null) {
+    // Use the next identity only after Calendar proves the previous event was cancelled or moved.
+    for (let sequence = 0; sequence < 5; sequence++) {
+      const id = createHash("sha256")
+        .update(`shopping-assistant:paid:${details.startsAt}` + (sequence ? `:${sequence}` : ""))
+        .digest("hex");
+
+      const lookup = await this.calendar.inspectEvent(id);
+
+      if (lookup.status === "missing") {
+        return { id, event: null } as const;
+      }
+
+      if (lookup.status === "found") {
+        if (lookup.event.startsAt === details.startsAt) {
+          return { id, event: lookup.event } as const;
+        }
+
+        if (
+          paidSessionId &&
+          lookup.event.bookingKey === this.reservationProof(id, details, paidSessionId)
+        ) {
+          return { id, event: lookup.event, moved: true } as const;
+        }
+      }
     }
 
-    return this.booking.sendInvitation(event, reservation, email);
+    return null;
+  }
+
+  private reservationProof(
+    eventId: string,
+    { startsAt, name, email }: ShoppingBookingInput,
+    paidSessionId: string | null,
+  ) {
+    return createHmac("sha256", this.getSecret())
+      .update(
+        JSON.stringify([
+          "shopping-assistant",
+          eventId,
+          startsAt,
+          name,
+          email,
+          ...(paidSessionId ? [paidSessionId] : []),
+        ]),
+      )
+      .digest("hex");
   }
 
   private checkoutProof(

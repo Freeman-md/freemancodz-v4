@@ -116,7 +116,12 @@ export class WalkthroughBookingService {
     }
   }
 
-  async sendInvitation(event: CalendarEvent, reservation: Reservation, email: string) {
+  async sendInvitation(
+    event: CalendarEvent,
+    reservation: Reservation,
+    email: string,
+    canInvite = () => true,
+  ) {
     const pending = { status: "invitation_pending", startsAt: reservation.startsAt } as const;
 
     const confirmed = { status: "confirmed", startsAt: reservation.startsAt } as const;
@@ -147,6 +152,10 @@ export class WalkthroughBookingService {
     for (let attempt = 0; attempt < 2; attempt++) {
       if (guestInvited(current, email)) {
         return confirmed;
+      }
+
+      if (!canInvite()) {
+        return pending;
       }
 
       if (!current.meetReady || current.guests.length) {

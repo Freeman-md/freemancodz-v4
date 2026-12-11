@@ -33,10 +33,17 @@ export async function loadBookingSlots(): Promise<ShoppingAvailability> {
   }
 }
 
-export async function submitBooking(input: unknown): Promise<ShoppingBookingResult> {
+export async function submitBooking(
+  input: unknown,
+  attemptStartedAt: unknown,
+): Promise<ShoppingBookingResult> {
   const booking = shoppingBookingSchema.safeParse(input);
 
-  if (!booking.success) {
+  if (
+    !booking.success ||
+    typeof attemptStartedAt !== "number" ||
+    !Number.isSafeInteger(attemptStartedAt)
+  ) {
     return { status: "invalid_details" };
   }
 
@@ -54,6 +61,7 @@ export async function submitBooking(input: unknown): Promise<ShoppingBookingResu
       identity.ip,
       amount,
       identity.origin + "/services/shopping-assistant",
+      attemptStartedAt,
     );
   } catch {
     logger.error("shopping_assistant.booking_unavailable");

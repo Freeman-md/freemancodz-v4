@@ -74,6 +74,7 @@ export const shoppingAssistantBooking = new ShoppingAssistantBookingService(
   new RateLimitService(new RateLimitRepository(prisma), getRateLimitHmacSecret),
   getRateLimitHmacSecret,
   stripeCheckout,
+  shoppingGoogle,
 );
 
 export const studyAbroadService = new StudyAbroadService(

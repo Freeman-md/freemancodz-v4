@@ -37,7 +37,7 @@ export function useBookingFlow({ loadSlots, submitBooking }: BookingActions) {
 
   const sending = useRef(false);
 
-  const submittedRequest = useRef<BookingRequest>(null);
+  const submittedRequest = useRef<{ booking: BookingRequest; startedAt: number }>(null);
 
   const booking = result && "startsAt" in result ? result : null;
 
@@ -109,17 +109,17 @@ export function useBookingFlow({ loadSlots, submitBooking }: BookingActions) {
     }
   }
 
-  async function confirm(request: BookingRequest) {
+  async function confirm(request: BookingRequest, startedAt = Date.now()) {
     if (sending.current) {
       return;
     }
 
     sending.current = true;
-    submittedRequest.current = request;
+    submittedRequest.current = { booking: request, startedAt };
     setIsBooking(true);
 
     try {
-      const next = await submitBooking(request).catch(
+      const next = await submitBooking(request, startedAt).catch(
         () => ({ status: "booking_pending" }) as const,
       );
 
@@ -163,7 +163,7 @@ export function useBookingFlow({ loadSlots, submitBooking }: BookingActions) {
 
   function retry() {
     if (submittedRequest.current) {
-      void confirm(submittedRequest.current);
+      void confirm(submittedRequest.current.booking, submittedRequest.current.startedAt);
     }
   }
 

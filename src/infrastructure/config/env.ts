@@ -84,7 +84,11 @@ export function getStripeConfig() {
 }
 
 function getShoppingAssistantCalendarId() {
-  return process.env.SHOPPING_ASSISTANT_TEST_CALENDAR_ID?.trim() || null;
+  const id = process.env.SHOPPING_ASSISTANT_TEST_CALENDAR_ID?.trim();
+
+  const defaultId = process.env.GOOGLE_CALENDAR_ID?.trim();
+
+  return id && id !== "primary" && id !== defaultId ? id : null;
 }
 
 export function getShoppingAssistantCalendarConfig() {
@@ -96,7 +100,7 @@ export function getShoppingAssistantCalendarConfig() {
 
   const calendarId = getShoppingAssistantCalendarId();
 
-  if (!calendarId || calendarId === config.calendarId || calendarId === "primary") {
+  if (!calendarId) {
     throw new Error("Shopping Assistant preview requires a separate Calendar.");
   }
 

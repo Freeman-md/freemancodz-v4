@@ -152,9 +152,13 @@ export async function startStudyAbroadProviders() {
       for (const [name, value] of params) {
         const key = /^metadata\[([^\]]+)\]$/.exec(name)?.[1];
 
-        if (key) {metadata[key] = value;}
+        if (key) {
+          metadata[key] = value;
+        }
       }
 
+      assert.deepEqual(params.getAll("allowed_payment_method_types[0]"), ["card"]);
+      assert.ok(Number(params.get("expires_at")) * 1000 < Date.parse(metadata.startsAt));
       checkout = {
         id: "cs_test_disposable_fixture",
         url: STRIPE_FIXTURE_CHECKOUT,

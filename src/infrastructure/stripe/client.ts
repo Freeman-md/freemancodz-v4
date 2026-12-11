@@ -15,7 +15,7 @@ type CheckoutRequest = {
   amount: number;
   email: string;
   returnUrl: string;
-  expiresAt?: number;
+  expiresAt: number;
   metadata: Record<string, string>;
 };
 
@@ -28,6 +28,7 @@ export class StripeCheckoutClient {
     const session = await client.checkout.sessions.create(
       {
         mode: "payment",
+        allowed_payment_method_types: ["card"],
         integration_identifier: "shopping-walkthrough-w7cf9mqs",
         customer_email: input.email,
         expires_at: input.expiresAt,

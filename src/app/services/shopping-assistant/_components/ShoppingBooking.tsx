@@ -12,8 +12,11 @@ const loadSlots: BookingActions["loadSlots"] = async () => {
   return slots.status === "available" ? slots : { status: "blocked", message: unavailable };
 };
 
-const book: BookingActions["submitBooking"] = async ({ startsAt, attemptId, name, email }) => {
-  const result = await submitBooking({ startsAt, attemptId, name, email });
+const book: BookingActions["submitBooking"] = async (
+  { startsAt, attemptId, name, email },
+  attemptStartedAt,
+) => {
+  const result = await submitBooking({ startsAt, attemptId, name, email }, attemptStartedAt);
 
   switch (result.status) {
     case "denied":

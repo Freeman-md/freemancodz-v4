@@ -34,6 +34,8 @@ function fixture() {
 
   const refunds: string[] = [];
 
+  let now = Date.parse("2026-12-09T09:00:00Z");
+
   const payment = {
     paid: false,
     refunded: false,
@@ -185,7 +187,7 @@ function fixture() {
         return {
           ...payment,
           id,
-          metadata: sessions[0]?.metadata ?? null,
+          metadata: sessions[id.endsWith("next") ? 1 : 0]?.metadata ?? null,
           paymentIntent: STRIPE_PAYMENT,
         };
       },
@@ -194,7 +196,16 @@ function fixture() {
         payment.refunded = true;
       },
     },
-    () => Date.parse("2026-12-09T09:00:00Z"),
+    {
+      async inspectEvent(id) {
+        const event = events.get(id);
+
+        return event
+          ? { status: "found", event: { ...event, meetReady: !faults.delayedMeet } }
+          : { status: "missing" };
+      },
+    },
+    () => now,
   );
 
   return {
@@ -208,6 +219,9 @@ function fixture() {
     sessions,
     refunds,
     payment,
+    setNow(value: string) {
+      now = Date.parse(value);
+    },
   };
 }
 
@@ -457,4 +471,46 @@ test("the server price defaults to £5, can be changed or set to free, and rejec
   for (const value of ["-1", "0.5", "5", "500 pounds", "100001"]) {
     assert.equal(getShoppingAssistantPrice(value), null);
   }
+});
+
+test("a moved appointment can be replayed while a new visitor books the vacated time", async () => {
+  const { service, events, writes, payment, refunds } = fixture();
+
+  await service.book(input, ip, 500, returnUrl);
+  payment.paid = true;
+  await service.completeCheckout("cs_fixture");
+
+  const [first] = events.values();
+
+  events.set(first.id, { ...first, startsAt: "2026-12-09T13:00:00.000Z" });
+  assert.equal(
+    (
+      await service.book(
+        { ...input, attemptId: "00000000-0000-4000-8000-000000000002" },
+        ip,
+        500,
+        returnUrl,
+      )
+    ).status,
+    "checkout",
+  );
+
+  await service.completeCheckout("cs_fixture_next");
+  await service.completeCheckout("cs_fixture");
+  assert.deepEqual(writes, ["reserve", "invite", "reserve", "invite"]);
+  assert.deepEqual(refunds, []);
+});
+
+test("a paid event without an invitation stops sending when the selected time has passed", async () => {
+  const { service, faults, writes, payment, setNow } = fixture();
+
+  await service.book(input, ip, 500, returnUrl);
+  payment.paid = true;
+  faults.delayedMeet = true;
+  await assert.rejects(service.completeCheckout("cs_fixture"), /has not settled/);
+  assert.deepEqual(writes, ["reserve"]);
+  setNow(input.startsAt);
+  faults.delayedMeet = false;
+  await assert.rejects(service.completeCheckout("cs_fixture"), /has not settled/);
+  assert.deepEqual(writes, ["reserve"]);
 });

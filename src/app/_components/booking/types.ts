@@ -22,5 +22,5 @@ export type BookingResult =
 
 export type BookingActions = {
   loadSlots: () => Promise<BookingAvailability>;
-  submitBooking: (request: BookingRequest) => Promise<BookingResult>;
+  submitBooking: (request: BookingRequest, attemptStartedAt: number) => Promise<BookingResult>;
 };
