@@ -23,56 +23,15 @@
   background-image: linear-gradient(90deg, var(--accent), var(--accent));
 }
 
-.studio-landing header > div.studio-nav {
-  background-color: color-mix(
-    in srgb,
-    var(--nav) calc(38% + var(--nav-scroll, 0) * 62%),
-    transparent
-  );
-  border-color: color-mix(in srgb, var(--line) 70%, transparent);
-}
-.studio-landing .studio-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.studio-landing .studio-wordmark {
-  position: relative;
-}
-.studio-landing .studio-wordmark img {
-  opacity: 0;
-}
-.studio-landing .studio-wordmark::after {
-  position: absolute;
-  inset: 0;
-  background: var(--ink);
-  content: "";
-  mask: url("/images/landing/wordmark.svg") center / contain no-repeat;
-}
 .studio-landing a:focus-visible,
 .studio-landing button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
-@media (max-width: 390px) {
-  .studio-landing .studio-nav {
-    gap: 8px;
-  }
-  .studio-landing .studio-actions {
-    gap: 6px;
-  }
-  .studio-landing .studio-actions a {
-    min-width: 84px !important;
-    padding-inline: 12px;
-  }
-}
-
-.studio-landing .studio-actions a.bg-brand-blue,
 .studio-landing main section a.bg-black {
   background-color: var(--button);
   color: var(--button-ink);
 }
-.studio-landing .studio-actions a.bg-brand-blue:hover,
 .studio-landing main section a.bg-black:hover {
   background-color: var(--button-hover);
 }
@@ -217,27 +176,6 @@ html:has(.studio-landing) {
 .studio-landing .workflow-illustration svg {
   width: 100%;
   height: 100%;
-}
-
-.studio-landing .studio-contact {
-  height: 40px;
-  padding-inline: 20px;
-  font-size: 14px;
-  line-height: 1.1;
-}
-
-.studio-landing .landing-skip {
-  position: absolute;
-  z-index: 60;
-  top: 8px;
-  left: 8px;
-  padding: 8px 16px;
-  background: var(--panel);
-  transform: translateY(-200%);
-}
-
-.studio-landing .landing-skip:focus {
-  transform: translateY(0);
 }
 
 .studio-landing .landing-anchor {

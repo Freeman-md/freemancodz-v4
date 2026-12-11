@@ -168,25 +168,26 @@ async function journey(browser, phone) {
     }
 
     await page.goto(`${base}/work/jpscents`, documentReady);
-    if (phone) {
-      await page.emulateMedia({ reducedMotion: "no-preference" });
-      const menu = page.getByRole("button", { name: "Open navigation" });
+    const nav = page.getByRole("navigation", { name: "Primary" });
 
-      await click(menu);
-      await click(page.locator(".site-mobile-menu").getByRole("link", { name: "Freeman" }));
-      await page.waitForFunction(
-        () =>
-          document.querySelector("header.site-header").dataset.menu === "closing" &&
-          location.pathname === "/work/jpscents",
-      );
+    if (phone) {
+      assert.equal(await nav.count(), 0);
+      await click(page.getByRole("link", { name: "Freeman Madudili home" }));
+      await page.waitForURL(base + "/", documentReady);
     } else {
-      await click(
-        page
-          .getByRole("navigation", { name: "Main navigation" })
-          .getByRole("link", { name: "Freeman" }),
-      );
+      assert.deepEqual(await nav.getByRole("link").allTextContents(), [
+        "What I do",
+        "Work",
+        "Services",
+        "Results",
+        "FAQ",
+      ]);
+      await click(nav.getByRole("link", { name: "Services" }));
+      await page.waitForURL("**/#services", documentReady);
+      await page.getByRole("heading", { name: "Shopping Assistant" }).waitFor();
     }
 
+    await click(page.getByRole("link", { name: "Experience", exact: true }));
     await page.waitForURL("**/#experience", documentReady);
     await page.waitForFunction(() => {
       const anchor = document.querySelector("#experience");

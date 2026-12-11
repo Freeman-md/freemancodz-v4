@@ -4,20 +4,11 @@ import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion"
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { ThemeToggle } from "../_components/layout/ThemeToggle";
 import { buttonSpring, entrance, fadeUp } from "./motion";
 import { useLandingReducedMotion } from "./useLandingReducedMotion";
 import { WorkflowAnimation } from "./WorkflowAnimation";
 
 const contact = "mailto:freemanmadudili@gmail.com";
-
-const navigation = [
-  { href: "#how", label: "What I do" },
-  { href: "/work", label: "Work" },
-  { href: "#services", label: "Services" },
-  { href: "#testimonials", label: "Results" },
-  { href: "#faq", label: "FAQ" },
-];
 
 const callsToAction = [
   {
@@ -61,68 +52,6 @@ const topicVariants = {
   show: { opacity: 1, x: 0, transition: { duration: 0.24, ease: [0.23, 1, 0.32, 1] as const } },
   exit: { opacity: 0, x: -12, transition: { duration: 0.18, ease: [0.23, 1, 0.32, 1] as const } },
 };
-
-export function LandingHeader() {
-  const { scrollY } = useScroll();
-
-  const navScroll = useTransform(scrollY, [0, 120], [0, 1]);
-
-  const blur = useTransform(navScroll, (value) => `blur(${value * 14}px) saturate(140%)`);
-
-  return (
-    <header className="fixed inset-x-0 top-0 z-50 pt-4 px-4 md:px-6">
-      <motion.div
-        className="mx-auto flex max-w-site items-center justify-between gap-4 studio-nav rounded-full border border-white/0 px-3 py-2 md:pl-6 md:pr-3"
-        style={{
-          ...{ "--nav-scroll": navScroll },
-          backdropFilter: blur,
-          WebkitBackdropFilter: blur,
-        }}
-      >
-        <Link
-          href="/"
-          aria-label="Freeman Madudili home"
-          className="studio-wordmark shrink-0 rounded-full text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue/60"
-        >
-          {/* This is the supplied brand vector, served directly with its intrinsic dimensions. */}
-          <Image
-            unoptimized
-            src="/images/landing/wordmark.svg"
-            alt=""
-            aria-hidden="true"
-            className="block h-7 w-auto"
-            width="114"
-            height="28"
-          />
-        </Link>
-        <nav className="hidden md:flex items-center gap-2" aria-label="Primary">
-          {navigation.map(({ href, label }) => (
-            <Link
-              key={href}
-              href={href}
-              className="inline-flex h-10 items-center px-3 rounded-full text-body-m text-ink/70 transition-colors duration-200 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue/60"
-            >
-              {label}
-            </Link>
-          ))}
-        </nav>
-        <div className="studio-actions">
-          <a
-            href={contact}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Contact Freeman Madudili"
-            className="studio-contact inline-flex cursor-pointer select-none items-center justify-center whitespace-nowrap rounded-full bg-brand-blue transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-brand-blue/60"
-            style={{ minWidth: 121 }}
-          >
-            Let’s talk
-          </a>
-          <ThemeToggle />
-        </div>
-      </motion.div>
-    </header>
-  );
-}
 
 export function LandingActions() {
   return (

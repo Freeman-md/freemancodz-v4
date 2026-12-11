@@ -3,7 +3,7 @@ import { publicPortfolioService } from "@/modules/composition";
 import { siteConfig } from "./_config/site-metadata";
 import { LandingOffers } from "./_landing/LandingOffers";
 import { LandingFooter } from "./_landing/LandingFooter";
-import { LandingHeader, LandingHero } from "./_landing/LandingHero";
+import { LandingHero } from "./_landing/LandingHero";
 import { Closing, Faq, Process, Projects, Results, TopicRail } from "./_landing/LandingSections";
 import { profiles } from "./_portfolio/components/Contact";
 import { ExperienceTimeline } from "./_portfolio/components/ExperienceTimeline";
@@ -38,11 +38,7 @@ export default async function HomePage() {
           __html: JSON.stringify(person).replace(/</g, "\\u003c"),
         }}
       />
-      <a href="#main-content" className="landing-skip">
-        Skip to content
-      </a>
       <main id="main-content" tabIndex={-1} className="flex-1 flex flex-col">
-        <LandingHeader />
         <LandingHero />
         <TopicRail />
         <Process />
