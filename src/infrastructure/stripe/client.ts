@@ -108,9 +108,18 @@ export class StripeCheckoutClient {
         session.livemode === config.live,
       paymentIntent: typeof intent === "object" ? (intent?.id ?? null) : intent,
       refunded: typeof charge === "object" && !!charge && charge.amount_refunded > 0,
+      fulfilled: typeof intent === "object" && intent?.metadata?.walkthrough_fulfilled === "true",
       refundRequested:
         typeof intent === "object" && intent?.metadata?.walkthrough_refund === "requested",
     };
+  }
+
+  async markFulfilled(paymentIntent: string) {
+    const { client } = this.connect();
+
+    await client.paymentIntents.update(paymentIntent, {
+      metadata: { walkthrough_fulfilled: "true" },
+    });
   }
 
   async refund(paymentIntent: string) {

@@ -69,6 +69,8 @@ export async function startStudyAbroadProviders() {
 
   let refundRequested;
 
+  let fulfilled;
+
   let airtableRequests = 0;
 
   let busy = [];
@@ -100,6 +102,7 @@ export async function startStudyAbroadProviders() {
         paid = false;
         refunds = 0;
         refundRequested = false;
+        fulfilled = false;
         events.clear();
         calls.clear();
         writes.length = 0;
@@ -183,7 +186,10 @@ export async function startStudyAbroadProviders() {
         livemode: false,
         payment_intent: {
           id: "pi_fixture",
-          metadata: { walkthrough_refund: refundRequested ? "requested" : "" },
+          metadata: {
+            walkthrough_refund: refundRequested ? "requested" : "",
+            walkthrough_fulfilled: fulfilled ? "true" : "",
+          },
           latest_charge: { amount_refunded: refunds ? checkout.amount : 0 },
         },
       });
@@ -192,7 +198,8 @@ export async function startStudyAbroadProviders() {
     if (pathname === "/stripe/v1/payment_intents/pi_fixture" && request.method === "POST") {
       const params = new URLSearchParams(await requestText(request));
 
-      refundRequested = params.get("metadata[walkthrough_refund]") === "requested";
+      refundRequested ||= params.get("metadata[walkthrough_refund]") === "requested";
+      fulfilled ||= params.get("metadata[walkthrough_fulfilled]") === "true";
 
       return respond(response, { id: "pi_fixture" });
     }

@@ -26,6 +26,10 @@ const STRIPE_PAYMENT = "pi_fixture";
 function fixture() {
   const events = new Map<string, CalendarEvent>();
 
+  const cancelled = new Set<string>();
+
+  const fulfilled = new Set<string>();
+
   const writes: string[] = [];
 
   const attempts: string[] = [];
@@ -188,8 +192,12 @@ function fixture() {
           ...payment,
           id,
           metadata: sessions[id.endsWith("next") ? 1 : 0]?.metadata ?? null,
-          paymentIntent: STRIPE_PAYMENT,
+          paymentIntent: id.endsWith("next") ? STRIPE_PAYMENT + "_next" : STRIPE_PAYMENT,
+          fulfilled: fulfilled.has(id.endsWith("next") ? STRIPE_PAYMENT + "_next" : STRIPE_PAYMENT),
         };
+      },
+      async markFulfilled(paymentIntent) {
+        fulfilled.add(paymentIntent);
       },
       async refund(id) {
         refunds.push(id);
@@ -198,6 +206,10 @@ function fixture() {
     },
     {
       async inspectEvent(id) {
+        if (cancelled.has(id)) {
+          return { status: "cancelled" };
+        }
+
         const event = events.get(id);
 
         return event
@@ -217,6 +229,7 @@ function fixture() {
     attempts,
     diagnostics,
     sessions,
+    cancelled,
     refunds,
     payment,
     setNow(value: string) {
@@ -513,4 +526,49 @@ test("a paid event without an invitation stops sending when the selected time ha
   faults.delayedMeet = false;
   await assert.rejects(service.completeCheckout("cs_fixture"), /has not settled/);
   assert.deepEqual(writes, ["reserve"]);
+});
+
+test("a fulfilled payment cannot recreate or automatically refund a cancelled event", async () => {
+  const { service, events, writes, payment, refunds, cancelled } = fixture();
+
+  await service.book(input, ip, 500, returnUrl);
+  payment.paid = true;
+  await service.completeCheckout("cs_fixture");
+
+  const [eventId] = events.keys();
+
+  cancelled.add(eventId);
+  events.delete(eventId);
+  await service.completeCheckout("cs_fixture");
+  assert.deepEqual(writes, ["reserve", "invite"]);
+  assert.deepEqual(refunds, []);
+
+  assert.equal(
+    (
+      await service.book(
+        { ...input, attemptId: "00000000-0000-4000-8000-000000000002" },
+        ip,
+        500,
+        returnUrl,
+      )
+    ).status,
+    "checkout",
+  );
+});
+
+test("a cancelled uninvited paid event is refunded without reserving a successor", async () => {
+  const { service, events, writes, payment, refunds, cancelled, faults } = fixture();
+
+  await service.book(input, ip, 500, returnUrl);
+  payment.paid = true;
+  faults.delayedMeet = true;
+  await assert.rejects(service.completeCheckout("cs_fixture"), /has not settled/);
+
+  const [eventId] = events.keys();
+
+  cancelled.add(eventId);
+  events.delete(eventId);
+  await service.completeCheckout("cs_fixture");
+  assert.deepEqual(writes, ["reserve"]);
+  assert.deepEqual(refunds, [STRIPE_PAYMENT]);
 });

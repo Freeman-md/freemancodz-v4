@@ -84,11 +84,13 @@ export function getStripeConfig() {
 }
 
 function getShoppingAssistantCalendarId() {
-  const id = process.env.SHOPPING_ASSISTANT_TEST_CALENDAR_ID?.trim();
+  const id = process.env.SHOPPING_ASSISTANT_TEST_CALENDAR_ID?.trim().toLowerCase();
 
-  const defaultId = process.env.GOOGLE_CALENDAR_ID?.trim();
+  const defaultId = process.env.GOOGLE_CALENDAR_ID?.trim().toLowerCase();
 
-  return id && id !== "primary" && id !== defaultId ? id : null;
+  return defaultId && defaultId !== "primary" && id && id !== "primary" && id !== defaultId
+    ? id
+    : null;
 }
 
 export function getShoppingAssistantCalendarConfig() {

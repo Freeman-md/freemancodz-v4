@@ -24,11 +24,14 @@ export class ShoppingAssistantBookingService {
   constructor(
     private readonly booking: Pick<
       WalkthroughBookingService,
-      "getSlots" | "checkSlot" | "lookup" | "reserve" | "matches" | "sendInvitation"
+      "getSlots" | "checkSlot" | "reserve" | "matches" | "sendInvitation"
     >,
     private readonly limits: Pick<RateLimitService, "consumeTogether">,
     private readonly getSecret: () => string,
-    private readonly stripe: Pick<StripeCheckoutClient, "create" | "readPayment" | "refund">,
+    private readonly stripe: Pick<
+      StripeCheckoutClient,
+      "create" | "readPayment" | "refund" | "markFulfilled"
+    >,
     private readonly calendar: Pick<GoogleCalendarClient, "inspectEvent">,
     private readonly now = () => Date.now(),
   ) {}
@@ -125,7 +128,8 @@ export class ShoppingAssistantBookingService {
         ...details,
         purpose: "shopping_walkthrough",
         amount: String(amount),
-        proof: this.checkoutProof(details, amount),
+        eventId: slot.id,
+        proof: this.checkoutProof(details, amount, slot.id),
       },
     });
 
@@ -135,13 +139,18 @@ export class ShoppingAssistantBookingService {
   async completeCheckout(id: string) {
     const payment = await this.stripe.readPayment(id);
 
-    if (payment.metadata?.purpose !== "shopping_walkthrough" || !payment.paid || payment.refunded) {
+    if (
+      payment.metadata?.purpose !== "shopping_walkthrough" ||
+      !payment.paid ||
+      payment.refunded ||
+      payment.fulfilled
+    ) {
       return;
     }
 
     const details = shoppingCheckoutMetadataSchema.parse(payment.metadata);
 
-    if (this.checkoutProof(details, details.amount) !== details.proof) {
+    if (this.checkoutProof(details, details.amount, details.eventId) !== details.proof) {
       throw new Error("The walkthrough checkout cannot be verified.");
     }
 
@@ -155,10 +164,15 @@ export class ShoppingAssistantBookingService {
       return;
     }
 
-    const result = await this.reserveAndInvite(details, payment.id);
+    const result = await this.reserveAndInvite(details, {
+      sessionId: payment.id,
+      eventId: details.eventId,
+    });
 
     switch (result.status) {
       case "confirmed":
+        await this.stripe.markFulfilled(payment.paymentIntent);
+
         return;
       case "slot_taken":
         await this.stripe.refund(payment.paymentIntent);
@@ -172,30 +186,37 @@ export class ShoppingAssistantBookingService {
 
   private async reserveAndInvite(
     { attemptId, name, email, startsAt }: ShoppingBookingInput,
-    paidSessionId: string | null,
+    checkout: { sessionId: string; eventId: string } | null,
     beforeInsert?: () => Promise<boolean>,
   ) {
     const details = { attemptId, name, email, startsAt };
 
-    const slot = paidSessionId ? await this.findPaidSlot(details, paidSessionId) : null;
-
-    if (paidSessionId && !slot) {
-      return { status: "slot_taken" } as const;
-    }
-
-    if (slot?.moved && slot.event) {
-      // An organiser reschedule retains this payment's private proof. Leave it in place.
-      return { status: "confirmed", startsAt: slot.event.startsAt } as const;
-    }
-
     const eventId =
-      slot?.id ?? createHash("sha256").update(`shopping-assistant:${attemptId}`).digest("hex");
+      checkout?.eventId ??
+      createHash("sha256").update(`shopping-assistant:${attemptId}`).digest("hex");
 
-    const proof = this.reservationProof(eventId, details, paidSessionId);
+    const proof = this.reservationProof(eventId, details, checkout?.sessionId ?? null);
 
     const reservation = { eventId, startsAt, proof };
 
-    let event = slot ? slot.event : await this.booking.lookup(eventId);
+    const lookup = await this.calendar.inspectEvent(eventId);
+
+    if (checkout && lookup.status === "cancelled") {
+      // A replay may resolve the original charge, but only a new checkout may claim a successor ID.
+      return { status: "slot_taken" } as const;
+    }
+
+    let event = lookup.status === "found" ? lookup.event : null;
+
+    if (checkout && event?.bookingKey === proof && event.startsAt !== startsAt) {
+      const invited =
+        event.meetReady && event.guests.some((guest) => guest.toLowerCase() === email);
+
+      return {
+        status: invited ? "confirmed" : "invitation_pending",
+        startsAt: event.startsAt,
+      } as const;
+    }
 
     if (!event) {
       const result = await this.booking.reserve(
@@ -215,18 +236,18 @@ export class ShoppingAssistantBookingService {
     }
 
     if (!this.booking.matches(event, reservation)) {
-      return { status: paidSessionId ? "slot_taken" : "invalid_details" } as const;
+      return { status: checkout ? "slot_taken" : "invalid_details" } as const;
     }
 
     return this.booking.sendInvitation(
       event,
       reservation,
       email,
-      () => !paidSessionId || Date.parse(startsAt) > this.now(),
+      () => !checkout || Date.parse(startsAt) > this.now(),
     );
   }
 
-  private async findPaidSlot(details: ShoppingBookingInput, paidSessionId: string | null = null) {
+  private async findPaidSlot(details: ShoppingBookingInput) {
     // Use the next identity only after Calendar proves the previous event was cancelled or moved.
     for (let sequence = 0; sequence < 5; sequence++) {
       const id = createHash("sha256")
@@ -239,17 +260,8 @@ export class ShoppingAssistantBookingService {
         return { id, event: null } as const;
       }
 
-      if (lookup.status === "found") {
-        if (lookup.event.startsAt === details.startsAt) {
-          return { id, event: lookup.event } as const;
-        }
-
-        if (
-          paidSessionId &&
-          lookup.event.bookingKey === this.reservationProof(id, details, paidSessionId)
-        ) {
-          return { id, event: lookup.event, moved: true } as const;
-        }
+      if (lookup.status === "found" && lookup.event.startsAt === details.startsAt) {
+        return { id, event: lookup.event } as const;
       }
     }
 
@@ -278,11 +290,13 @@ export class ShoppingAssistantBookingService {
   private checkoutProof(
     { attemptId, startsAt, name, email }: ShoppingBookingInput,
     amount: number,
+    eventId: string,
   ) {
     return createHmac("sha256", this.getSecret())
       .update(
         JSON.stringify([
           "shopping-walkthrough-checkout",
+          eventId,
           attemptId,
           startsAt,
           name,

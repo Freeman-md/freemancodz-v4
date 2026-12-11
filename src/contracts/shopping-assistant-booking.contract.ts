@@ -4,6 +4,7 @@ import { bookingRequestSchema, type AvailableBookingSlots } from "./booking.cont
 export const shoppingBookingSchema = bookingRequestSchema.omit({ note: true });
 
 export const shoppingCheckoutMetadataSchema = shoppingBookingSchema.extend({
+  eventId: z.string().regex(/^[a-f0-9]{64}$/),
   proof: z.string().regex(/^[a-f0-9]{64}$/),
   purpose: z.literal("shopping_walkthrough"),
   amount: z
