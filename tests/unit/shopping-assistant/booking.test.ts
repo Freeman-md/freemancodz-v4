@@ -43,6 +43,7 @@ function fixture() {
   const payment = {
     paid: false,
     refunded: false,
+    fullRefundPending: false,
     refundRequested: false,
     amount: 500,
     currency: "gbp",
@@ -198,8 +199,8 @@ function fixture() {
           fulfilled: fulfilled.has(id.endsWith("next") ? STRIPE_PAYMENT + "_next" : STRIPE_PAYMENT),
         };
       },
-      async hasFullRefund() {
-        return payment.refunded;
+      async readFullRefundStatus() {
+        return payment.refunded ? "succeeded" : payment.fullRefundPending ? "pending" : null;
       },
       async markFulfilled(paymentIntent) {
         fulfilled.add(paymentIntent);
@@ -603,6 +604,10 @@ test("the return page can verify payment and invitation without doing any fulfil
   await service.completeCheckout("cs_fixture");
   assert.equal(await service.getCheckoutStatus("cs_fixture", ip), "confirmed");
   assert.deepEqual(writes, ["reserve", "invite"]);
+
+  payment.fullRefundPending = true;
+  assert.equal(await service.getCheckoutStatus("cs_fixture", ip), "refund_pending");
+  payment.fullRefundPending = false;
 
   payment.refundRequested = true;
   assert.equal(await service.getCheckoutStatus("cs_fixture", ip), "refund_pending");

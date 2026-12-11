@@ -117,16 +117,28 @@ export class StripeCheckoutClient {
     };
   }
 
-  async hasFullRefund(paymentIntent: string, amount: number) {
+  async readFullRefundStatus(paymentIntent: string, amount: number) {
     const { client } = this.connect();
 
     const refunds = await client.refunds.list({ payment_intent: paymentIntent, limit: 100 });
 
-    return (
-      refunds.data
-        .filter((refund) => refund.status === "succeeded")
-        .reduce((total, refund) => total + refund.amount, 0) >= amount
-    );
+    let refunded = 0;
+
+    let pending = 0;
+
+    for (const refund of refunds.data) {
+      if (refund.status === "succeeded") {
+        refunded += refund.amount;
+      } else if (refund.status === "pending" || refund.status === "requires_action") {
+        pending += refund.amount;
+      }
+    }
+
+    if (refunded >= amount) {
+      return "succeeded";
+    }
+
+    return refunded + pending >= amount ? "pending" : null;
   }
 
   async markFulfilled(paymentIntent: string) {

@@ -13,10 +13,7 @@ const messages = {
     "We’re preparing your Calendar invite and Google Meet link.",
   ],
   confirmed: ["Booking confirmed", "We’ve sent your Calendar invite and Google Meet link."],
-  refund_pending: [
-    "Refund requested",
-    "We couldn’t confirm your booking. We’re working on your refund.",
-  ],
+  refund_pending: ["Refund requested", "We’re working on your refund."],
   refunded: ["Payment refunded", "Your full refund has been issued."],
   unavailable: ["We couldn’t check your booking", ""],
 } satisfies Record<ShoppingCheckoutStatus, [string, string]>;

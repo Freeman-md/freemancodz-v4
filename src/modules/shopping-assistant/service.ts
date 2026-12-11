@@ -31,7 +31,7 @@ export class ShoppingAssistantBookingService {
     private readonly getSecret: () => string,
     private readonly stripe: Pick<
       StripeCheckoutClient,
-      "create" | "readPayment" | "refund" | "markFulfilled" | "hasFullRefund"
+      "create" | "readPayment" | "refund" | "markFulfilled" | "readFullRefundStatus"
     >,
     private readonly calendar: Pick<GoogleCalendarClient, "inspectEvent">,
     private readonly now = () => Date.now(),
@@ -158,12 +158,15 @@ export class ShoppingAssistantBookingService {
       return "checking";
     }
 
-    if (payment.refunded || payment.refundRequested) {
-      if (await this.stripe.hasFullRefund(payment.paymentIntent, details.amount)) {
+    if (payment.fulfilled || payment.refunded || payment.refundRequested) {
+      // Dashboard refunds can exist without the marker set by this application.
+      const refund = await this.stripe.readFullRefundStatus(payment.paymentIntent, details.amount);
+
+      if (refund === "succeeded") {
         return "refunded";
       }
 
-      if (payment.refundRequested) {
+      if (refund === "pending" || payment.refundRequested) {
         return "refund_pending";
       }
     }
