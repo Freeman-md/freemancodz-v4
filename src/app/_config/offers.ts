@@ -12,7 +12,7 @@ export const shoppingAssistantOffer = {
   path: "/services/shopping-assistant",
   name: "Shopping Assistant",
   summary:
-    "Give shoppers answers from your catalogue, a basket they can review, and a clear path to your checkout.",
+    "Turn product enquiries into sales with catalogue-backed answers, shopper-approved baskets, and a handoff to your checkout.",
   poster: `${SHOPPING_ASSISTANT_MEDIA_PATH}/poster.png`,
 } satisfies PublishedOffer;
 

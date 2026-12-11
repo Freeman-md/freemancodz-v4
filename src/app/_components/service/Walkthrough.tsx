@@ -11,13 +11,11 @@ export type WalkthroughMedia = {
 export function Walkthrough({
   media,
   label,
-  transcript,
   children,
   defaultCaptions,
 }: {
   media: WalkthroughMedia | null;
   label: string;
-  transcript?: ReactNode;
   children?: ReactNode;
   defaultCaptions?: boolean;
 }) {
@@ -60,7 +58,6 @@ export function Walkthrough({
           {unavailable ? "The video is unavailable." : "Video coming soon"}
         </div>
       )}
-      {transcript}
       {children && (
         <div className={revealed ? "service-booking" : undefined} ref={booking} tabIndex={-1}>
           {revealed && children}

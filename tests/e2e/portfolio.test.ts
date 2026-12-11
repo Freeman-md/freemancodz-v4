@@ -169,7 +169,7 @@ const STRIPE_FIXTURE_CHECKOUT = "https://checkout.stripe.com/c/pay/disposable-fi
 
 const shoppingPath = "/services/shopping-assistant";
 
-const shoppingTitle = "Help shoppers choose what to buy.";
+const shoppingTitle = "Turn product enquiries into sales.";
 
 const shoppingMediaPath =
   "https://qemzlk2cly0enwgj.public.blob.vercel-storage.com/shopping-assistant/current";
@@ -316,7 +316,10 @@ for (const engine of ["chromium", "webkit"] as const) {
           const clip = page.getByLabel("Shopping assistant demo");
 
           await intro.waitFor();
-          await page.getByText("Demo transcript").waitFor();
+          await page
+            .getByRole("heading", { name: "See the journey from enquiry to checkout" })
+            .waitFor();
+          assert.equal(await page.getByText("Demo transcript").count(), 0);
           assert.equal(await clip.getAttribute("poster"), `${shoppingMediaPath}/poster.png`);
           assert.match(await page.locator(".shopping-price").innerText(), /£5.*25 minutes/);
           assert.equal(
@@ -366,7 +369,7 @@ for (const engine of ["chromium", "webkit"] as const) {
           } else {
             await clip.dispatchEvent("error");
             await page.getByText("The video is unavailable.").waitFor();
-            await page.getByText("Demo transcript").click();
+            await page.getByRole("link", { name: "Book a store walkthrough" }).click();
           }
 
           const booking = page.getByRole("region", { name: "Choose a time" });

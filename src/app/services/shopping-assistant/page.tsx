@@ -9,10 +9,10 @@ import { ShoppingBooking } from "./_components/ShoppingBooking";
 import { shoppingAssistantMedia } from "./media";
 import "./shopping-assistant.css";
 
-const title = "Help shoppers choose what to buy.";
+const title = "Turn product enquiries into sales.";
 
 const description =
-  "Give shoppers answers about your products, prices and availability, then help them build a basket and get to your existing checkout.";
+  "Answer questions from your catalogue, recommend products in stock, and let shoppers review and approve their basket before sending them to your checkout.";
 
 const contact = "mailto:freemanmadudili@gmail.com?subject=Shopping%20Assistant%20walkthrough";
 
@@ -61,25 +61,8 @@ export default async function ShoppingAssistantPage({
         </ServiceIntro>
 
         <section id="shopping-demo" className="shopping-demo" aria-labelledby="shopping-demo-title">
-          <h2 id="shopping-demo-title">From product question to basket</h2>
-          <Walkthrough
-            label="Shopping assistant demo"
-            media={shoppingAssistantMedia}
-            transcript={
-              <details className="shopping-transcript">
-                <summary>Demo transcript</summary>
-                <ol>
-                  <li>A shopper asks a product question in their own words.</li>
-                  <li>The assistant shows relevant products, with prices and availability.</li>
-                  <li>The shopper chooses a product and reviews the exact basket change.</li>
-                  <li>
-                    They approve the change and see their updated basket and a checkout preview.
-                  </li>
-                </ol>
-              </details>
-            }
-          />
-          <p className="shopping-demo-note">Sample catalogue and checkout preview</p>
+          <h2 id="shopping-demo-title">See the journey from enquiry to checkout</h2>
+          <Walkthrough label="Shopping assistant demo" media={shoppingAssistantMedia} />
         </section>
       </div>
 
@@ -91,8 +74,8 @@ export default async function ShoppingAssistantPage({
             to connect your catalogue and hand the basket to your existing checkout.
           </p>
           <p>
-            The pilot tests whether staff can spend less time on repeat questions and shoppers can
-            get from advice to a basket more easily.
+            The pilot tests whether your team answers fewer repeat questions and more shoppers make
+            it from an enquiry to checkout.
           </p>
         </div>
         <Link className="case-study-link" href="/work/jpscents">

@@ -50,35 +50,6 @@
   box-shadow: 0 14px 42px var(--shadow);
 }
 
-.shopping-demo-note {
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.shopping-transcript {
-  width: 100%;
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.shopping-transcript summary {
-  display: list-item;
-  width: fit-content;
-  min-height: 44px;
-  padding-block: 10px;
-  color: var(--ink);
-  cursor: pointer;
-}
-
-.shopping-transcript ol {
-  padding: 6px 0 8px 22px;
-  list-style: decimal;
-}
-
-.shopping-transcript li + li {
-  margin-top: 6px;
-}
-
 .shopping-pilot {
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
