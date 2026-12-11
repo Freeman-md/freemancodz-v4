@@ -4,7 +4,9 @@ import { shoppingAssistantOffer } from "@/app/_config/offers";
 import { siteConfig } from "@/app/_config/site-metadata";
 import { ServiceIntro } from "@/app/_components/service/ServiceIntro";
 import { Walkthrough } from "@/app/_components/service/Walkthrough";
+import { shoppingCheckoutIdSchema } from "@/contracts/shopping-assistant-booking.contract";
 import { getShoppingAssistantPrice, isShoppingBookingReady } from "@/infrastructure/config/env";
+import { CheckoutStatus } from "./_components/CheckoutStatus";
 import { ShoppingBooking } from "./_components/ShoppingBooking";
 import { shoppingAssistantMedia } from "./media";
 import "./shopping-assistant.css";
@@ -29,7 +31,7 @@ export const metadata: Metadata = {
 export default async function ShoppingAssistantPage({
   searchParams,
 }: {
-  searchParams: Promise<{ checkout?: string | string[] }>;
+  searchParams: Promise<{ checkout?: string | string[]; session_id?: string | string[] }>;
 }) {
   const amount = getShoppingAssistantPrice();
 
@@ -43,7 +45,13 @@ export default async function ShoppingAssistantPage({
       }).format(amount / 100)
     : null;
 
-  const { checkout } = await searchParams;
+  const { checkout, session_id } = await searchParams;
+
+  if (checkout === "returned") {
+    const session = shoppingCheckoutIdSchema.safeParse(session_id);
+
+    return <CheckoutStatus key={session.data} sessionId={session.data} contact={contact} />;
+  }
 
   return (
     <>
@@ -127,20 +135,13 @@ export default async function ShoppingAssistantPage({
           )}
         </div>
       </section>
-      {checkout === "returned" && (
-        <p className="shopping-checkout-status" role="status">
-          If Stripe accepted your payment, we’ll check your slot and send a Calendar invite with a
-          Meet link. If the slot has been taken, we’ll refund the payment.{" "}
-          <a href={contact}>Need help?</a>
-        </p>
-      )}
       {checkout === "cancelled" && (
         <p className="shopping-checkout-status" role="status">
           You returned from checkout. Choose a time to book again. If you paid and your invitation
           hasn’t arrived, <a href={contact}>contact Freeman</a> before starting another payment.
         </p>
       )}
-      {bookingEnabled && checkout !== "returned" && <ShoppingBooking price={price} />}
+      {bookingEnabled && <ShoppingBooking price={price} />}
     </>
   );
 }

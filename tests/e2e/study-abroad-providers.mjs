@@ -207,6 +207,7 @@ export async function startStudyAbroadProviders() {
     if (pathname === "/stripe/v1/refunds") {
       const fixtureRefund = {
         status: "succeeded",
+        amount: checkout?.amount,
         metadata: { purpose: "walkthrough_slot_unavailable" },
       };
 

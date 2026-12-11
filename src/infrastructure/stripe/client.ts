@@ -44,7 +44,8 @@ export class StripeCheckoutClient {
         ],
         metadata: input.metadata,
         adaptive_pricing: { enabled: false },
-        success_url: input.returnUrl + "?checkout=returned#store-walkthrough",
+        success_url:
+          input.returnUrl + "?checkout=returned&session_id={CHECKOUT_SESSION_ID}#booking-status",
         cancel_url: input.returnUrl + "?checkout=cancelled#store-walkthrough",
       },
       { idempotencyKey: "shopping-walkthrough:" + input.attemptId },
@@ -101,6 +102,8 @@ export class StripeCheckoutClient {
       amount: session.amount_total,
       currency: session.currency,
       metadata: session.metadata,
+      matchesMode: session.mode === "payment" && session.livemode === config.live,
+      expired: session.status === "expired",
       paid:
         session.mode === "payment" &&
         session.status === "complete" &&
@@ -112,6 +115,18 @@ export class StripeCheckoutClient {
       refundRequested:
         typeof intent === "object" && intent?.metadata?.walkthrough_refund === "requested",
     };
+  }
+
+  async hasFullRefund(paymentIntent: string, amount: number) {
+    const { client } = this.connect();
+
+    const refunds = await client.refunds.list({ payment_intent: paymentIntent, limit: 100 });
+
+    return (
+      refunds.data
+        .filter((refund) => refund.status === "succeeded")
+        .reduce((total, refund) => total + refund.amount, 0) >= amount
+    );
   }
 
   async markFulfilled(paymentIntent: string) {

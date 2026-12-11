@@ -127,3 +127,59 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.shopping-checkout-result {
+  display: grid;
+  width: min(100%, 560px);
+  margin-inline: auto;
+  justify-items: center;
+  gap: 18px;
+  padding: clamp(24px, 6vw, 56px);
+  border: 1px solid var(--line);
+  border-radius: var(--panel-radius);
+  background: var(--chip);
+  text-align: center;
+}
+
+.shopping-checkout-message {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+
+.shopping-checkout-message svg {
+  width: 28px;
+  height: 28px;
+  color: var(--accent);
+}
+
+.shopping-checkout-message h1 {
+  color: var(--ink);
+  font-size: clamp(24px, 4vw, 36px);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.shopping-checkout-message p {
+  color: var(--muted);
+}
+
+.shopping-checkout-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 16px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .shopping-checkout-spinner {
+    animation: shopping-checkout-spin 900ms linear infinite;
+  }
+}
+
+@keyframes shopping-checkout-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

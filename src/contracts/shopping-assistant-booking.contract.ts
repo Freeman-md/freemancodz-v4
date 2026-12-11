@@ -21,3 +21,11 @@ export type ShoppingBookingResult =
   | { status: "checkout"; url: string }
   | { status: "confirmed" | "invitation_pending"; startsAt: string }
   | { status: "denied" | "invalid_details" | "slot_taken" | "booking_pending" | "unavailable" };
+
+export const shoppingCheckoutIdSchema = z
+  .string()
+  .max(128)
+  .regex(/^cs_(?:test|live)_[a-zA-Z0-9_]+$/);
+
+export type ShoppingCheckoutStatus =
+  "checking" | "payment_received" | "confirmed" | "refund_pending" | "refunded" | "unavailable";

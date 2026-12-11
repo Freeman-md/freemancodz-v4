@@ -3,8 +3,10 @@
 import { headers } from "next/headers";
 import {
   shoppingBookingSchema,
+  shoppingCheckoutIdSchema,
   type ShoppingAvailability,
   type ShoppingBookingResult,
+  type ShoppingCheckoutStatus,
 } from "@/contracts/shopping-assistant-booking.contract";
 import {
   getShoppingAssistantPrice,
@@ -67,5 +69,23 @@ export async function submitBooking(
     logger.error("shopping_assistant.booking_unavailable");
 
     return { status: "booking_pending" };
+  }
+}
+
+export async function checkCheckout(id: unknown): Promise<ShoppingCheckoutStatus> {
+  const checkout = shoppingCheckoutIdSchema.safeParse(id);
+
+  const identity = publicBookingIdentity(await headers(), isVercelRuntime());
+
+  if (!checkout.success || !identity) {
+    return "unavailable";
+  }
+
+  try {
+    return await shoppingAssistantBooking.getCheckoutStatus(checkout.data, identity.ip);
+  } catch {
+    logger.info("shopping_assistant.checkout_status_unavailable");
+
+    return "unavailable";
   }
 }

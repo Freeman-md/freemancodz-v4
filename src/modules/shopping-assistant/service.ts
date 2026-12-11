@@ -6,6 +6,7 @@ import {
   type ShoppingAvailability,
   type ShoppingBookingInput,
   type ShoppingBookingResult,
+  type ShoppingCheckoutStatus,
 } from "@/contracts/shopping-assistant-booking.contract";
 import type { GoogleCalendarClient } from "@/infrastructure/google-calendar/client";
 import type { StripeCheckoutClient } from "@/infrastructure/stripe/client";
@@ -30,7 +31,7 @@ export class ShoppingAssistantBookingService {
     private readonly getSecret: () => string,
     private readonly stripe: Pick<
       StripeCheckoutClient,
-      "create" | "readPayment" | "refund" | "markFulfilled"
+      "create" | "readPayment" | "refund" | "markFulfilled" | "hasFullRefund"
     >,
     private readonly calendar: Pick<GoogleCalendarClient, "inspectEvent">,
     private readonly now = () => Date.now(),
@@ -136,6 +137,40 @@ export class ShoppingAssistantBookingService {
     return { status: "checkout", url };
   }
 
+  async getCheckoutStatus(id: string, ip: string): Promise<ShoppingCheckoutStatus> {
+    if (!(await this.allow(limitRule("checkout-status", ip, 30, minute)))) {
+      return "unavailable";
+    }
+
+    const payment = await this.stripe.readPayment(id);
+
+    if (
+      payment.metadata?.purpose !== "shopping_walkthrough" ||
+      !payment.matchesMode ||
+      payment.expired
+    ) {
+      return "unavailable";
+    }
+
+    const details = this.verifyCheckout(payment);
+
+    if (!payment.paid || !payment.paymentIntent) {
+      return "checking";
+    }
+
+    if (payment.refunded || payment.refundRequested) {
+      if (await this.stripe.hasFullRefund(payment.paymentIntent, details.amount)) {
+        return "refunded";
+      }
+
+      if (payment.refundRequested) {
+        return "refund_pending";
+      }
+    }
+
+    return payment.fulfilled ? "confirmed" : "payment_received";
+  }
+
   async completeCheckout(id: string) {
     const payment = await this.stripe.readPayment(id);
 
@@ -143,13 +178,9 @@ export class ShoppingAssistantBookingService {
       return;
     }
 
-    const details = shoppingCheckoutMetadataSchema.parse(payment.metadata);
+    const details = this.verifyCheckout(payment);
 
-    if (this.checkoutProof(details, details.amount, details.eventId) !== details.proof) {
-      throw new Error("The walkthrough checkout cannot be verified.");
-    }
-
-    if (payment.currency !== "gbp" || payment.amount !== details.amount || !payment.paymentIntent) {
+    if (!payment.paymentIntent) {
       throw new Error("The walkthrough payment does not match its checkout details.");
     }
 
@@ -181,6 +212,20 @@ export class ShoppingAssistantBookingService {
         // Stripe will retry until the same event and invitation can be reconciled.
         throw new Error("Walkthrough fulfillment has not settled.");
     }
+  }
+
+  private verifyCheckout(payment: Awaited<ReturnType<StripeCheckoutClient["readPayment"]>>) {
+    const details = shoppingCheckoutMetadataSchema.parse(payment.metadata);
+
+    if (this.checkoutProof(details, details.amount, details.eventId) !== details.proof) {
+      throw new Error("The walkthrough checkout cannot be verified.");
+    }
+
+    if (payment.currency !== "gbp" || payment.amount !== details.amount) {
+      throw new Error("The walkthrough payment does not match its checkout details.");
+    }
+
+    return details;
   }
 
   private async reserveAndInvite(

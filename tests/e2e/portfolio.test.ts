@@ -271,22 +271,25 @@ for (const engine of ["chromium", "webkit"] as const) {
           return route.fulfill({ status: 404, headers });
         });
 
-        await page.route(`${homepageUrl}${shoppingPath}`, async (route: FixtureRoute) => {
-          if (route.request().method() !== "POST") {
-            return route.continue();
-          }
+        await page.route(
+          (url: URL) => url.origin === homepageUrl && url.pathname === shoppingPath,
+          async (route: FixtureRoute) => {
+            if (route.request().method() !== "POST") {
+              return route.continue();
+            }
 
-          const response = await route.fetch({
-            maxRedirects: 0,
-            headers: {
-              ...route.request().headers(),
-              origin: `https://${new URL(homepageUrl).host}`,
-              "x-vercel-forwarded-for": engine === "chromium" ? "192.0.2.12" : "192.0.2.13",
-            },
-          });
+            const response = await route.fetch({
+              maxRedirects: 0,
+              headers: {
+                ...route.request().headers(),
+                origin: `https://${new URL(homepageUrl).host}`,
+                "x-vercel-forwarded-for": engine === "chromium" ? "192.0.2.12" : "192.0.2.13",
+              },
+            });
 
-          return route.fulfill({ response });
-        });
+            return route.fulfill({ response });
+          },
+        );
 
         try {
           await page.goto(`${homepageUrl}/work`);
@@ -403,7 +406,26 @@ for (const engine of ["chromium", "webkit"] as const) {
           assert.equal((await deliverCheckout()).status, 204);
           assert.deepEqual((await readFixture()).writes, []);
 
+          const returned = new URL(
+            started.checkout.successUrl.replace("{CHECKOUT_SESSION_ID}", started.checkout.id),
+          );
+
+          assert.equal(returned.searchParams.get("session_id"), started.checkout.id);
+          const returnPage = await page.goto(
+            homepageUrl + returned.pathname + returned.search + returned.hash,
+          );
+
+          assert.equal(returnPage?.headers()["referrer-policy"], "strict-origin");
+          await page.getByRole("heading", { name: "Confirming your payment…" }).waitFor();
+          assert.equal(await page.getByRole("heading", { name: "Booking confirmed" }).count(), 0);
+          assert.equal(
+            await page.getByRole("link", { name: "Contact me for help" }).isVisible(),
+            true,
+          );
+
           await setShoppingFixture({ paid: true });
+          await page.getByRole("heading", { name: "Payment received" }).waitFor();
+          assert.deepEqual((await readFixture()).writes, []);
           if (engine === "webkit") {
             const { startsAt } = started.checkout.metadata;
 
@@ -438,11 +460,17 @@ for (const engine of ["chromium", "webkit"] as const) {
             );
           }
 
-          const returned = new URL(started.checkout.successUrl);
+          await page
+            .getByRole("heading", {
+              name: engine === "chromium" ? "Booking confirmed" : "Payment refunded",
+            })
+            .waitFor();
+          assert.equal(await page.getByRole("button", { name: "Retry invitation" }).count(), 0);
+          assert.equal(await page.getByRole("region", { name: "Choose a time" }).count(), 0);
 
-          await page.goto(homepageUrl + returned.pathname + returned.search + returned.hash);
-          await page.getByText("If Stripe accepted your payment", { exact: false }).waitFor();
-          assert.equal(await page.getByRole("heading", { name: "Call confirmed" }).count(), 0);
+          await page.goto(`${homepageUrl}${shoppingPath}?checkout=returned&session_id=invalid`);
+          await page.getByRole("heading", { name: "We couldn’t check your booking" }).waitFor();
+          assert.equal(await page.getByRole("heading", { name: "Booking confirmed" }).count(), 0);
         } finally {
           await page.close();
         }

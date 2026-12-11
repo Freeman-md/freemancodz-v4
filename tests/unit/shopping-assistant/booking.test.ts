@@ -190,11 +190,16 @@ function fixture() {
       async readPayment(id) {
         return {
           ...payment,
+          matchesMode: true,
+          expired: false,
           id,
           metadata: sessions[id.endsWith("next") ? 1 : 0]?.metadata ?? null,
           paymentIntent: id.endsWith("next") ? STRIPE_PAYMENT + "_next" : STRIPE_PAYMENT,
           fulfilled: fulfilled.has(id.endsWith("next") ? STRIPE_PAYMENT + "_next" : STRIPE_PAYMENT),
         };
+      },
+      async hasFullRefund() {
+        return payment.refunded;
       },
       async markFulfilled(paymentIntent) {
         fulfilled.add(paymentIntent);
@@ -583,5 +588,29 @@ test("an already-requested refund is reconciled even if invitation completion wa
   payment.refundRequested = true;
   await service.completeCheckout("cs_fixture");
   assert.deepEqual(refunds, [STRIPE_PAYMENT]);
+  assert.deepEqual(writes, ["reserve", "invite"]);
+});
+
+test("the return page can verify payment and invitation without doing any fulfillment", async () => {
+  const { service, writes, payment, refunds, counts } = fixture();
+
+  await service.book(input, ip, 500, returnUrl);
+  assert.equal(await service.getCheckoutStatus("cs_fixture", ip), "checking");
+  payment.paid = true;
+  assert.equal(await service.getCheckoutStatus("cs_fixture", ip), "payment_received");
+  assert.deepEqual(writes, []);
+
+  await service.completeCheckout("cs_fixture");
+  assert.equal(await service.getCheckoutStatus("cs_fixture", ip), "confirmed");
+  assert.deepEqual(writes, ["reserve", "invite"]);
+
+  payment.refundRequested = true;
+  assert.equal(await service.getCheckoutStatus("cs_fixture", ip), "refund_pending");
+  assert.deepEqual(refunds, []);
+
+  payment.refunded = true;
+  assert.equal(await service.getCheckoutStatus("cs_fixture", ip), "refunded");
+  counts.set(`shopping-assistant:checkout-status:${ip}`, 30);
+  assert.equal(await service.getCheckoutStatus("cs_fixture", ip), "unavailable");
   assert.deepEqual(writes, ["reserve", "invite"]);
 });
