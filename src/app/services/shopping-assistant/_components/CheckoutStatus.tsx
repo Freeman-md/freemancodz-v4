@@ -81,11 +81,12 @@ export function CheckoutStatus({ sessionId, contact }: { sessionId?: string; con
       id="booking-status"
       className="shopping-checkout-result"
       aria-labelledby="checkout-heading"
+      tabIndex={-1}
     >
       <div className="shopping-checkout-message" role="status">
         {checking && <LoaderCircle aria-hidden="true" className="shopping-checkout-spinner" />}
         {status === "confirmed" && <CheckCircle2 aria-hidden="true" />}
-        <h1 id="checkout-heading">{title}</h1>
+        <h2 id="checkout-heading">{title}</h2>
         {description && <p>{description}</p>}
       </div>
       <div className="shopping-checkout-actions">

@@ -130,8 +130,7 @@
 
 .shopping-checkout-result {
   display: grid;
-  width: min(100%, 560px);
-  margin-inline: auto;
+  min-width: 0;
   justify-items: center;
   gap: 18px;
   padding: clamp(24px, 6vw, 56px);
@@ -153,7 +152,7 @@
   color: var(--accent);
 }
 
-.shopping-checkout-message h1 {
+.shopping-checkout-message h2 {
   color: var(--ink);
   font-size: clamp(24px, 4vw, 36px);
   line-height: 1.15;

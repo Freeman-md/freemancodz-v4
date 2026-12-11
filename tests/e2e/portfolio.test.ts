@@ -411,13 +411,41 @@ for (const engine of ["chromium", "webkit"] as const) {
           );
 
           assert.equal(returned.searchParams.get("session_id"), started.checkout.id);
+          assert.equal(returned.hash, "#booking-status");
+
           const returnPage = await page.goto(
             homepageUrl + returned.pathname + returned.search + returned.hash,
           );
 
           assert.equal(returnPage?.headers()["referrer-policy"], "strict-origin");
-          await page.getByRole("heading", { name: "Confirming your payment…" }).waitFor();
-          assert.equal(await page.getByRole("heading", { name: "Booking confirmed" }).count(), 0);
+          const statusPanel = page.locator("#booking-status");
+
+          await statusPanel
+            .getByRole("heading", { name: "Confirming your payment…", level: 2 })
+            .waitFor();
+          assert.ok(await intro.isVisible());
+          assert.ok(await clip.isVisible());
+          assert.ok(
+            await page.getByRole("heading", { name: "A walkthrough for your store." }).isVisible(),
+          );
+          assert.equal(
+            await page.getByRole("link", { name: "View booking status" }).getAttribute("href"),
+            "#booking-status",
+          );
+          assert.equal(await page.getByRole("region", { name: "Choose a time" }).count(), 0);
+
+          await page.waitForFunction(() => {
+            const panel = document.querySelector("#booking-status")?.getBoundingClientRect();
+            const nav = document.querySelector(".site-nav")?.getBoundingClientRect();
+
+            return !!(panel && nav && panel.top >= nav.bottom && panel.top < innerHeight);
+          });
+
+          assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+          assert.equal(
+            await statusPanel.getByRole("heading", { name: "Booking confirmed" }).count(),
+            0,
+          );
           assert.equal(
             await page.getByRole("link", { name: "Contact me for help" }).isVisible(),
             true,
@@ -460,7 +488,7 @@ for (const engine of ["chromium", "webkit"] as const) {
             );
           }
 
-          await page
+          await statusPanel
             .getByRole("heading", {
               name: engine === "chromium" ? "Booking confirmed" : "Payment refunded",
             })

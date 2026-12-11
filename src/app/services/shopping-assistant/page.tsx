@@ -47,11 +47,11 @@ export default async function ShoppingAssistantPage({
 
   const { checkout, session_id } = await searchParams;
 
-  if (checkout === "returned") {
-    const session = shoppingCheckoutIdSchema.safeParse(session_id);
+  const returnedFromCheckout = checkout === "returned";
 
-    return <CheckoutStatus key={session.data} sessionId={session.data} contact={contact} />;
-  }
+  const sessionId = returnedFromCheckout
+    ? shoppingCheckoutIdSchema.safeParse(session_id).data
+    : undefined;
 
   return (
     <>
@@ -62,9 +62,15 @@ export default async function ShoppingAssistantPage({
             <a href="#shopping-demo" className="home-action">
               Watch the demo
             </a>
-            <a className="shopping-secondary-action" href="#store-walkthrough">
-              {bookingEnabled ? "Book a store walkthrough" : "See what’s in the walkthrough"}
-            </a>
+            {returnedFromCheckout ? (
+              <a className="shopping-secondary-action" href="#booking-status">
+                View booking status
+              </a>
+            ) : (
+              <a className="shopping-secondary-action" href="#store-walkthrough">
+                {bookingEnabled ? "Book a store walkthrough" : "See what’s in the walkthrough"}
+              </a>
+            )}
           </div>
         </ServiceIntro>
 
@@ -113,7 +119,7 @@ export default async function ShoppingAssistantPage({
             {amount === 0 ? "Free" : (price ?? "Walkthrough")}{" "}
             <span>· 25 minutes · Google Meet</span>
           </p>
-          {bookingEnabled && (
+          {bookingEnabled && !returnedFromCheckout && (
             <p>
               {price
                 ? "Choose a time and pay securely with Stripe. Your Calendar invite confirms the booking."
@@ -125,7 +131,7 @@ export default async function ShoppingAssistantPage({
               <a href={contact}>Email to cancel</a> before the session for a full refund.
             </p>
           )}
-          {!bookingEnabled && (
+          {!bookingEnabled && !returnedFromCheckout && (
             <>
               <a className="home-action" href={contact}>
                 Email about a walkthrough
@@ -141,7 +147,11 @@ export default async function ShoppingAssistantPage({
           hasn’t arrived, <a href={contact}>contact Freeman</a> before starting another payment.
         </p>
       )}
-      {bookingEnabled && <ShoppingBooking price={price} />}
+      {returnedFromCheckout ? (
+        <CheckoutStatus key={sessionId} sessionId={sessionId} contact={contact} />
+      ) : (
+        bookingEnabled && <ShoppingBooking price={price} />
+      )}
     </>
   );
 }
