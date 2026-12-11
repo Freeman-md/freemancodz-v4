@@ -10,15 +10,15 @@ const messages = {
   checking: ["Confirming your payment…", ""],
   payment_received: [
     "Payment received",
-    "Your Calendar invite and Google Meet link will arrive shortly.",
+    "We’re preparing your Calendar invite and Google Meet link.",
   ],
   confirmed: ["Booking confirmed", "We’ve sent your Calendar invite and Google Meet link."],
   refund_pending: [
-    "Refund in progress",
-    "Your selected time was taken. A full refund is on its way.",
+    "Refund requested",
+    "We couldn’t confirm your booking. We’re working on your refund.",
   ],
   refunded: ["Payment refunded", "Your full refund has been issued."],
-  unavailable: ["We couldn’t check your booking", "Check your inbox for your invitation."],
+  unavailable: ["We couldn’t check your booking", ""],
 } satisfies Record<ShoppingCheckoutStatus, [string, string]>;
 
 function shouldKeepChecking(status: ShoppingCheckoutStatus) {
@@ -76,7 +76,7 @@ export function CheckoutStatus({ sessionId, contact }: { sessionId?: string; con
 
   const [title, description] =
     status === "checking" && !checking
-      ? ["Payment confirmation is taking longer", "Check your inbox for your invitation."]
+      ? ["Payment confirmation is taking longer", ""]
       : messages[status];
 
   return (
