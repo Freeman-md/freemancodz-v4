@@ -1,21 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono, Manrope } from "next/font/google";
 import "./globals.css";
 import { SiteAnalytics } from "./_components/SiteAnalytics";
 import { siteConfig } from "./_config/site-metadata";
 import { THEME_INIT_SCRIPT } from "./_config/theme";
-
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-
-const jetbrains = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-jetbrains",
-});
-
-const storyFont = Manrope({
-  subsets: ["latin"],
-  variable: "--font-story",
-});
 
 export const viewport: Viewport = { viewportFit: "cover" };
 
@@ -77,12 +64,7 @@ export const metadata: Metadata = {
 };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="en"
-      data-theme="dark"
-      suppressHydrationWarning
-      className={`${inter.variable} ${jetbrains.variable} ${storyFont.variable}`}
-    >
+    <html lang="en" data-theme="dark" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>

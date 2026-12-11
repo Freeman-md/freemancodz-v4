@@ -51,13 +51,10 @@ async function journey(browser, phone) {
 
   try {
     await page.goto(base, documentReady);
-    const homeCase = page.getByRole("link", { name: "Read JPScents case study" });
+    const portfolio = page.getByRole("link", { name: "Explore Freeman’s selected work" }).first();
 
-    assert.equal(await homeCase.getAttribute("href"), "/work/jpscents");
-    const more = page.getByRole("link", { name: "View rest of work" });
-
-    await click(more);
-    await page.waitForURL("**/work", documentReady);
+    assert.equal(await portfolio.getAttribute("href"), "/work");
+    await page.goto(base + "/work", documentReady);
     await page.getByRole("heading", { name: "/ SELECTED WORK" }).waitFor();
     await page.locator('head link[rel="canonical"][href$="/work"]').waitFor({ state: "attached" });
     assert.match(await page.title(), /^Work/);

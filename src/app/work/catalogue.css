@@ -1,46 +1,37 @@
 .catalogue-heading {
-  position: relative;
   display: grid;
-  min-height: 110px;
-  place-items: center;
-  font-family: var(--font-display), sans-serif;
-  text-align: center;
+  gap: 12px;
 }
+
 .catalogue-heading span {
-  pointer-events: none;
-  position: absolute;
-  inset-block-start: -2px;
-  color: color-mix(in srgb, var(--page-text) 8%, transparent);
-  font-size: clamp(62px, 10vw, 137px);
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: 0.075em;
+  color: var(--accent);
+  font-size: 13px;
+  letter-spacing: 0.12em;
 }
-.catalogue-heading h1 {
-  position: relative;
-  font-size: 48px;
-  font-weight: 500;
-  line-height: 60px;
-  letter-spacing: -0.035em;
-}
+
 .catalogue-filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-block: 18px 30px;
+  gap: 8px;
+  margin-block: 32px 28px;
 }
 .catalogue-filters button {
   min-height: 44px;
   padding-inline: 17px;
-  border: 1px solid transparent;
+  border: 1px solid var(--line);
+  background: var(--chip);
   border-radius: 24px;
   font-size: 13px;
   color: var(--page-muted);
 }
-.catalogue-filters button:is(:hover, [aria-pressed="true"]) {
-  border-color: var(--home-accent);
-  background: var(--home-chip);
-  color: var(--page-text);
+.catalogue-filters button:hover {
+  color: var(--ink);
+  border-color: var(--accent);
+}
+.catalogue-filters button[aria-pressed="true"] {
+  border-color: var(--button);
+  background: var(--button);
+  color: var(--button-ink);
 }
 .catalogue-grid .home-project {
   min-height: 100%;
@@ -70,21 +61,10 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .catalogue-result {
-    animation: home-fade 300ms ease-out both;
+    animation: catalogue-fade 300ms ease-out both;
   }
 }
 @media (max-width: 700px) {
-  .catalogue-heading {
-    min-height: 80px;
-  }
-  .catalogue-heading span {
-    font-size: clamp(34px, 11.54vw, 45px);
-    letter-spacing: 0.04em;
-  }
-  .catalogue-heading h1 {
-    font-size: 28px;
-    line-height: 36px;
-  }
   .catalogue-filters {
     margin-block: 20px 30px;
   }
@@ -96,5 +76,11 @@
   }
   .catalogue-grid .home-project-copy {
     padding: 18px;
+  }
+}
+
+@keyframes catalogue-fade {
+  from {
+    opacity: 0;
   }
 }

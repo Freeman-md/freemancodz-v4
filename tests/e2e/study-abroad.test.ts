@@ -85,11 +85,19 @@ for (const engine of ["chromium", "webkit"] as const) {
 
           const stepFrame = booking.locator(".booking-step-shell");
 
-          await page.goto(homepageUrl);
-          const homeContent = await page.locator(".home-work .home-project-grid").boundingBox();
-
           await page.goto(`${homepageUrl}/work`);
           const workContent = await page.locator("#catalogue-results").boundingBox();
+
+          await page.getByRole("switch", { name: "Dark mode" }).click();
+          await page.waitForFunction(() => document.documentElement.dataset.theme === "light");
+          const invalid = await page.goto(
+            `${homepageUrl}/workflows/study-abroad?uuid=invalid-invite`,
+          );
+
+          assert.equal(invalid?.status(), 404);
+          await page.getByRole("heading", { name: "This walkthrough link wasn’t found" }).waitFor();
+          await page.waitForFunction(() => document.documentElement.dataset.theme === "light");
+          assert.equal(await player.count(), 0);
 
           async function finishWalkthrough() {
             const response = await page.goto(link);
@@ -146,13 +154,13 @@ for (const engine of ["chromium", "webkit"] as const) {
 
           const picker = await booking.boundingBox();
 
-          assert.ok(homeContent && workContent && heading && nav && video && picker);
+          assert.ok(workContent && heading && nav && video && picker);
           assert.ok(
             heading.y - (nav.y + nav.height) >= (phone ? 32 : 48) - 1,
             "The heading should clear the fixed nav",
           );
           assert.ok(Math.abs(heading.x - workContent.x) <= 1, "The heading should align with Work");
-          for (const frame of [homeContent, workContent, picker]) {
+          for (const frame of [workContent, picker]) {
             assert.ok(Math.abs(video.x - frame.x) <= 1, "The left content edges should align");
             assert.ok(
               Math.abs(video.x + video.width - (frame.x + frame.width)) <= 1,

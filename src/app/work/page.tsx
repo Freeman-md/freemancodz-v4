@@ -19,7 +19,9 @@ export default async function WorkPage() {
     <section className="home-section site-page-section" aria-labelledby="catalogue-heading">
       <header className="catalogue-heading">
         <span aria-hidden="true">PORTFOLIO</span>
-        <h1 id="catalogue-heading">/ SELECTED WORK</h1>
+        <h1 className="page-heading" id="catalogue-heading">
+          / SELECTED WORK
+        </h1>
       </header>
       <ProjectFilters
         projects={projects.map((project) => ({

@@ -84,13 +84,21 @@ export default async function CaseStudyPage({ params }: Props) {
     };
 
   return (
-    <article className="case-study">
-      <header className="case-banner" data-project={project.slug}>
-        <Image src={project.cover.source} alt={project.cover.altText} fill sizes="100vw" preload />
+    <article className="case-study site-page-section">
+      <header className="case-banner">
         <div className="case-banner-copy">
-          <h1>{project.title}</h1>
+          <h1 className="page-heading">{project.title}</h1>
           <p>{project.summary}</p>
           {primary && <HomeAction href={primary.url}>{primary.label}</HomeAction>}
+        </div>
+        <div className="case-cover" data-project={project.slug}>
+          <Image
+            src={project.cover.source}
+            alt={project.cover.altText}
+            fill
+            sizes="(min-width: 1248px) 1200px, 100vw"
+            preload
+          />
         </div>
       </header>
 

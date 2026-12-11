@@ -11,7 +11,9 @@ export function ServiceIntro({
 }) {
   return (
     <header className="service-intro">
-      <h1 id={id}>{title}</h1>
+      <h1 className="page-heading" id={id}>
+        {title}
+      </h1>
       {children}
     </header>
   );
