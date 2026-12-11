@@ -70,6 +70,7 @@ for (const engine of ["chromium", "webkit"]) {
         await page.waitForFunction(() => document.querySelector("#languages ul").scrollLeft > 0);
         await page.getByRole("link", { name: "Experience", exact: true }).click();
         await page.waitForFunction(() => document.querySelector("#experience").open);
+        await page.locator("#experience summary:focus").waitFor();
         await page.reload();
         await page.waitForFunction(() => document.querySelector("#experience").open);
         await page.getByRole("button", { name: /2022.*2023.*Pay4Me/ }).waitFor();

@@ -88,6 +88,17 @@ for (const engine of ["chromium", "webkit"] as const) {
           await page.goto(`${homepageUrl}/work`);
           const workContent = await page.locator("#catalogue-results").boundingBox();
 
+          await page.getByRole("switch", { name: "Dark mode" }).click();
+          await page.waitForFunction(() => document.documentElement.dataset.theme === "light");
+          const invalid = await page.goto(
+            `${homepageUrl}/workflows/study-abroad?uuid=invalid-invite`,
+          );
+
+          assert.equal(invalid?.status(), 404);
+          await page.getByRole("heading", { name: "This walkthrough link wasn’t found" }).waitFor();
+          await page.waitForFunction(() => document.documentElement.dataset.theme === "light");
+          assert.equal(await player.count(), 0);
+
           async function finishWalkthrough() {
             const response = await page.goto(link);
 

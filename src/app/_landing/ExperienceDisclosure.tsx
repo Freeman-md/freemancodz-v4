@@ -10,6 +10,7 @@ export function ExperienceDisclosure({ children }: { children: ReactNode }) {
       if (window.location.hash === "#experience" && disclosure.current) {
         disclosure.current.open = true;
         disclosure.current.scrollIntoView();
+        disclosure.current.querySelector("summary")?.focus({ preventScroll: true });
       }
     }
 
@@ -20,7 +21,7 @@ export function ExperienceDisclosure({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <details id="experience" className="landing-experience" ref={disclosure}>
+    <details id="experience" className="landing-experience" ref={disclosure} tabIndex={-1}>
       <summary>Experience</summary>
       {children}
     </details>

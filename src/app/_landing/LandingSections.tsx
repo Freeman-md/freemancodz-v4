@@ -312,7 +312,7 @@ export function Projects() {
       aria-labelledby="moments-heading"
       className="relative isolate overflow-hidden bg-white px-4 md:px-6 py-20 md:py-32"
     >
-      <span id="work" className="landing-anchor" />
+      <span id="work" tabIndex={-1} className="landing-anchor" />
       <motion.div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-0 studio-project-stage"
@@ -569,6 +569,7 @@ export function Closing() {
       className="relative bg-white px-4 md:px-6 py-20 md:py-28"
       aria-labelledby="final-cta-heading"
       id="contact"
+      tabIndex={-1}
     >
       <motion.div
         data-landing-reveal

@@ -4,6 +4,16 @@ import { useSyncExternalStore } from "react";
 import { THEME_STORAGE_KEY } from "@/app/_config/theme";
 import "./theme-toggle.css";
 
+function applyPreference(value: string | null) {
+  const root = document.documentElement;
+
+  const theme = value === "light" ? "light" : "dark";
+
+  if (root.dataset.theme !== theme) {
+    root.dataset.theme = theme;
+  }
+}
+
 function subscribe(onChange: () => void) {
   const observer = new MutationObserver(onChange);
 
@@ -12,9 +22,16 @@ function subscribe(onChange: () => void) {
     attributeFilter: ["data-theme"],
   });
 
+  try {
+    // A streamed fallback can replace the root theme attribute after the initial script runs.
+    applyPreference(localStorage.getItem(THEME_STORAGE_KEY));
+  } catch {
+    // Storage can be unavailable even when the switch works for the current page.
+  }
+
   function syncPreference(event: StorageEvent) {
     if (event.key === THEME_STORAGE_KEY || event.key === null) {
-      document.documentElement.dataset.theme = event.newValue === "light" ? "light" : "dark";
+      applyPreference(event.newValue);
     }
   }
 

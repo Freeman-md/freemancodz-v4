@@ -235,6 +235,7 @@ export function LandingHero() {
   return (
     <section
       id="top"
+      tabIndex={-1}
       className="relative overflow-hidden bg-white min-h-[100svh] flex flex-col items-center justify-center pt-20 md:pt-24 pb-6 md:pb-10"
       aria-labelledby="hero-heading"
     >
