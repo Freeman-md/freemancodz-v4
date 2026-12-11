@@ -139,12 +139,7 @@ export class ShoppingAssistantBookingService {
   async completeCheckout(id: string) {
     const payment = await this.stripe.readPayment(id);
 
-    if (
-      payment.metadata?.purpose !== "shopping_walkthrough" ||
-      !payment.paid ||
-      payment.refunded ||
-      payment.fulfilled
-    ) {
+    if (payment.metadata?.purpose !== "shopping_walkthrough" || !payment.paid || payment.refunded) {
       return;
     }
 
@@ -161,6 +156,10 @@ export class ShoppingAssistantBookingService {
     if (payment.refundRequested) {
       await this.stripe.refund(payment.paymentIntent);
 
+      return;
+    }
+
+    if (payment.fulfilled) {
       return;
     }
 

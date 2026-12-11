@@ -572,3 +572,16 @@ test("a cancelled uninvited paid event is refunded without reserving a successor
   assert.deepEqual(writes, ["reserve"]);
   assert.deepEqual(refunds, [STRIPE_PAYMENT]);
 });
+
+test("an already-requested refund is reconciled even if invitation completion was also recorded", async () => {
+  const { service, writes, payment, refunds } = fixture();
+
+  await service.book(input, ip, 500, returnUrl);
+  payment.paid = true;
+  await service.completeCheckout("cs_fixture");
+
+  payment.refundRequested = true;
+  await service.completeCheckout("cs_fixture");
+  assert.deepEqual(refunds, [STRIPE_PAYMENT]);
+  assert.deepEqual(writes, ["reserve", "invite"]);
+});
