@@ -436,6 +436,7 @@ for (const engine of ["chromium", "webkit"] as const) {
 
           await page.waitForFunction(() => {
             const panel = document.querySelector("#booking-status")?.getBoundingClientRect();
+
             const nav = document.querySelector(".site-nav")?.getBoundingClientRect();
 
             return !!(panel && nav && panel.top >= nav.bottom && panel.top < innerHeight);
