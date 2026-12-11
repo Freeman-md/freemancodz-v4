@@ -135,6 +135,12 @@ export function useBookingFlow({ loadSlots, submitBooking }: BookingActions) {
         return;
       }
 
+      if (next.status === "checkout") {
+        window.location.assign(next.url);
+
+        return;
+      }
+
       setResult(next);
 
       if (next.status === "slot_taken" || next.status === "failed") {

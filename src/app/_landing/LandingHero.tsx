@@ -12,17 +12,19 @@ import { WorkflowAnimation } from "./WorkflowAnimation";
 const contact = "mailto:freemanmadudili@gmail.com";
 
 const navigation = [
-  { id: "how", label: "What I do" },
-  { id: "testimonials", label: "Results" },
-  { id: "faq", label: "FAQ" },
+  { href: "#how", label: "What I do" },
+  { href: "/work", label: "Work" },
+  { href: "#services", label: "Services" },
+  { href: "#testimonials", label: "Results" },
+  { href: "#faq", label: "FAQ" },
 ];
 
 const callsToAction = [
   {
     href: "/work",
-    label: "Explore Freeman’s selected work",
+    label: "Browse case studies",
     overline: "Explore my",
-    title: "Portfolio",
+    title: "Case studies",
     icon: "work",
     width: 186.5,
   },
@@ -94,10 +96,10 @@ export function LandingHeader() {
           />
         </Link>
         <nav className="hidden md:flex items-center gap-2" aria-label="Primary">
-          {navigation.map(({ id, label }) => (
+          {navigation.map(({ href, label }) => (
             <Link
-              key={id}
-              href={"#" + id}
+              key={href}
+              href={href}
               className="inline-flex h-10 items-center px-3 rounded-full text-body-m text-ink/70 transition-colors duration-200 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue/60"
             >
               {label}
@@ -129,8 +131,8 @@ export function LandingActions() {
         <motion.a
           key={href}
           href={href}
-          target="_blank"
-          rel="noopener noreferrer"
+          target={href === contact ? "_blank" : undefined}
+          rel={href === contact ? "noopener noreferrer" : undefined}
           aria-label={label}
           className="group inline-flex items-center justify-center gap-3 h-14 px-6 rounded-full cursor-pointer hover:shadow-soft transition-[background-color,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-brand-blue/60 bg-black text-white hover:bg-grey-600"
           style={{ width }}
@@ -284,6 +286,9 @@ export function LandingHero() {
         <motion.div data-landing-reveal variants={fadeUp} className="mt-6 md:mt-8">
           <LandingActions />
         </motion.div>
+        <Link className="landing-services-mobile" href="#services">
+          Explore services <span aria-hidden="true">↓</span>
+        </Link>
         <motion.div
           data-landing-reveal
           variants={fadeUp}

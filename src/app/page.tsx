@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { publicPortfolioService } from "@/modules/composition";
 import { siteConfig } from "./_config/site-metadata";
+import { LandingOffers } from "./_landing/LandingOffers";
 import { LandingFooter } from "./_landing/LandingFooter";
 import { LandingHeader, LandingHero } from "./_landing/LandingHero";
 import { Closing, Faq, Process, Projects, Results, TopicRail } from "./_landing/LandingSections";
@@ -45,6 +46,7 @@ export default async function HomePage() {
         <LandingHero />
         <TopicRail />
         <Process />
+        <LandingOffers />
         <Projects />
         <Results />
         <Faq />

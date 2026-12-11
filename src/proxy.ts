@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { publishedOffers } from "@/app/_config/offers";
 
 const allowedGeneratedRoutes = new Set(["/opengraph-image", "/robots.txt", "/sitemap.xml"]);
 
@@ -37,7 +38,7 @@ export async function proxy(req: NextRequest) {
   const isAllowedRoute =
     normalizedPath === "/" ||
     normalizedPath === "/work" ||
-    normalizedPath === "/services/shopping-assistant" ||
+    publishedOffers.some(({ path }) => path === normalizedPath) ||
     /^\/work\/[^/]+$/.test(normalizedPath) ||
     allowedGeneratedRoutes.has(path);
 

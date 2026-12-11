@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { publicPortfolioService } from "@/modules/composition";
@@ -87,6 +88,9 @@ export default async function CaseStudyPage({ params }: Props) {
     <article className="case-study site-page-section">
       <header className="case-banner">
         <div className="case-banner-copy">
+          <Link className="case-study-link" href="/work">
+            <span aria-hidden="true">←</span> All case studies
+          </Link>
           <h1 className="page-heading">{project.title}</h1>
           <p>{project.summary}</p>
           {primary && <HomeAction href={primary.url}>{primary.label}</HomeAction>}

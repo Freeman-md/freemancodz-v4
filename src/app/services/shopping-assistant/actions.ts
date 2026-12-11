@@ -6,20 +6,26 @@ import {
   type ShoppingAvailability,
   type ShoppingBookingResult,
 } from "@/contracts/shopping-assistant-booking.contract";
-import { isVercelRuntime } from "@/infrastructure/config/env";
+import {
+  getShoppingAssistantPrice,
+  isShoppingBookingReady,
+  isVercelRuntime,
+} from "@/infrastructure/config/env";
 import { logger } from "@/infrastructure/logging/logger";
 import { shoppingAssistantBooking } from "@/modules/composition";
 import { publicBookingIdentity } from "./_lib/request-identity";
 
 export async function loadBookingSlots(): Promise<ShoppingAvailability> {
-  const ip = publicBookingIdentity(await headers(), isVercelRuntime());
+  const identity = publicBookingIdentity(await headers(), isVercelRuntime());
 
-  if (!ip) {
+  const amount = getShoppingAssistantPrice();
+
+  if (!identity || amount === null || !isShoppingBookingReady(amount)) {
     return { status: "unavailable" };
   }
 
   try {
-    return await shoppingAssistantBooking.getSlots(ip);
+    return await shoppingAssistantBooking.getSlots(identity.ip, amount > 0);
   } catch {
     logger.error("shopping_assistant.slots_unavailable");
 
@@ -34,14 +40,21 @@ export async function submitBooking(input: unknown): Promise<ShoppingBookingResu
     return { status: "invalid_details" };
   }
 
-  const ip = publicBookingIdentity(await headers(), isVercelRuntime());
+  const identity = publicBookingIdentity(await headers(), isVercelRuntime());
 
-  if (!ip) {
+  const amount = getShoppingAssistantPrice();
+
+  if (!identity || amount === null || !isShoppingBookingReady(amount)) {
     return { status: "unavailable" };
   }
 
   try {
-    return await shoppingAssistantBooking.book(booking.data, ip);
+    return await shoppingAssistantBooking.book(
+      booking.data,
+      identity.ip,
+      amount,
+      identity.origin + "/services/shopping-assistant",
+    );
   } catch {
     logger.error("shopping_assistant.booking_unavailable");
 

@@ -25,9 +25,13 @@ export function publicBookingIdentity(headers: Pick<Headers, "get">, onVercel: b
 
   switch (isIP(ip)) {
     case 4:
-      return ip;
-    case 6:
-      return URL.parse(`http://[${ip}]`)?.hostname ?? null;
+      return { origin, ip };
+    case 6: {
+      const host = URL.parse(`http://[${ip}]`)?.hostname;
+
+      return host ? { origin, ip: host } : null;
+    }
+
     default:
       return null;
   }

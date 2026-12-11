@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { once } from "node:events";
 import { createServer } from "node:http";
 
+export const STRIPE_FIXTURE_SIGNING_SECRET = "whsec_disposable_fixture_only";
+export const STRIPE_FIXTURE_CHECKOUT = "https://checkout.stripe.com/c/pay/disposable-fixture";
 export const TEST_INVITE = "00000000-0000-4000-8000-000000000021";
 const PROSPECT_ID = "recBookingFixture";
 
@@ -13,6 +15,7 @@ if (fixtureOrigin) {
 
   const origins = new Map([
     ["https://api.airtable.com", "/airtable"],
+    ["https://api.stripe.com", "/stripe"],
     ["https://www.googleapis.com", "/google"],
     ["https://oauth2.googleapis.com", "/google"],
   ]);
@@ -37,14 +40,18 @@ function respond(response, data, status = 200) {
   response.end(JSON.stringify(data));
 }
 
-async function requestJson(request) {
+async function requestText(request) {
   const chunks = [];
 
   for await (const chunk of request) {
     chunks.push(chunk);
   }
 
-  return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+  return Buffer.concat(chunks).toString("utf8");
+}
+
+async function requestJson(request) {
+  return JSON.parse(await requestText(request));
 }
 
 export async function startStudyAbroadProviders() {
@@ -53,6 +60,14 @@ export async function startStudyAbroadProviders() {
   const calls = new Map();
 
   const writes = [];
+
+  let checkout;
+
+  let paid;
+
+  let refunds;
+
+  let refundRequested;
 
   let airtableRequests = 0;
 
@@ -81,6 +96,10 @@ export async function startStudyAbroadProviders() {
       const input = await requestJson(request);
 
       if (input.reset) {
+        checkout = null;
+        paid = false;
+        refunds = 0;
+        refundRequested = false;
         events.clear();
         calls.clear();
         writes.length = 0;
@@ -95,6 +114,7 @@ export async function startStudyAbroadProviders() {
         invitePreconditions = 0;
       }
 
+      paid = input.paid ?? paid;
       busy = input.busy ?? busy;
       meetReady = input.meetReady ?? meetReady;
       meetReadsRemaining = input.meetReadsRemaining ?? meetReadsRemaining;
@@ -114,8 +134,82 @@ export async function startStudyAbroadProviders() {
         writes,
         airtableRequests,
         invitePreconditions,
-        events: [...events.values()],
+        events: [...events.values()].map((event) => ({
+          ...event,
+          ...(meetReady && { hangoutLink: "https://meet.google.com/fixture" }),
+        })),
         calls: [...calls.values()],
+        checkout,
+        refunds,
+      });
+    }
+
+    if (pathname === "/stripe/v1/checkout/sessions" && request.method === "POST") {
+      const params = new URLSearchParams(await requestText(request));
+
+      const metadata = {};
+
+      for (const [name, value] of params) {
+        const key = /^metadata\[([^\]]+)\]$/.exec(name)?.[1];
+
+        if (key) {metadata[key] = value;}
+      }
+
+      checkout = {
+        id: "cs_test_disposable_fixture",
+        url: STRIPE_FIXTURE_CHECKOUT,
+        amount: Number(params.get("line_items[0][price_data][unit_amount]")),
+        currency: params.get("line_items[0][price_data][currency]"),
+        successUrl: params.get("success_url"),
+        metadata,
+      };
+
+      return respond(response, checkout);
+    }
+
+    if (pathname === "/stripe/v1/checkout/sessions/cs_test_disposable_fixture" && checkout) {
+      return respond(response, {
+        id: checkout.id,
+        metadata: checkout.metadata,
+        currency: checkout.currency,
+        mode: "payment",
+        status: "complete",
+        payment_status: paid ? "paid" : "unpaid",
+        amount_total: checkout.amount,
+        livemode: false,
+        payment_intent: {
+          id: "pi_fixture",
+          metadata: { walkthrough_refund: refundRequested ? "requested" : "" },
+          latest_charge: { amount_refunded: refunds ? checkout.amount : 0 },
+        },
+      });
+    }
+
+    if (pathname === "/stripe/v1/payment_intents/pi_fixture" && request.method === "POST") {
+      const params = new URLSearchParams(await requestText(request));
+
+      refundRequested = params.get("metadata[walkthrough_refund]") === "requested";
+
+      return respond(response, { id: "pi_fixture" });
+    }
+
+    if (pathname === "/stripe/v1/refunds") {
+      const fixtureRefund = {
+        status: "succeeded",
+        metadata: { purpose: "walkthrough_slot_unavailable" },
+      };
+
+      if (request.method === "POST") {
+        await requestText(request);
+        refunds++;
+
+        return respond(response, fixtureRefund);
+      }
+
+      return respond(response, {
+        object: "list",
+        data: refunds ? [fixtureRefund] : [],
+        has_more: false,
       });
     }
 

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, BookOpen, Code2 } from "lucide-react";
+import { ArrowUpRight, Code2 } from "lucide-react";
 import type { ProjectKind } from "@/contracts/public-portfolio.contract";
 
 type CardArtwork = { source: string; altText: string };
@@ -44,14 +44,6 @@ export function ProjectCard({
           </p>
         )}
         <div className="home-project-actions">
-          <Link
-            className="home-art-action"
-            href={`/work/${project.slug}`}
-            aria-label={`Read ${project.title} case study`}
-            data-label="Read case study"
-          >
-            <BookOpen size={18} aria-hidden="true" />
-          </Link>
           {project.links.map((link) => {
             const site = link.kind === "live-site";
 
@@ -78,6 +70,13 @@ export function ProjectCard({
           </h3>
           <p>{context}</p>
         </div>
+        <Link
+          className="case-study-link"
+          href={`/work/${project.slug}`}
+          aria-label={`Read case study about ${project.title}`}
+        >
+          Read case study <span aria-hidden="true">→</span>
+        </Link>
         {excerpts && (
           <div className="home-project-excerpts">
             <p>

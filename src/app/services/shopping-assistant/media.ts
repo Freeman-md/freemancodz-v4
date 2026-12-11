@@ -1,9 +1,12 @@
 import type { WalkthroughMedia } from "@/app/_components/service/Walkthrough";
 
-const path = "https://qemzlk2cly0enwgj.public.blob.vercel-storage.com/shopping-assistant/current";
+import {
+  SHOPPING_ASSISTANT_MEDIA_PATH as path,
+  shoppingAssistantOffer,
+} from "@/app/_config/offers";
 
 export const shoppingAssistantMedia = {
   video: `${path}/walkthrough.mp4`,
-  poster: `${path}/poster.png`,
+  poster: shoppingAssistantOffer.poster,
   captions: `${path}/captions.vtt`,
 } satisfies WalkthroughMedia;

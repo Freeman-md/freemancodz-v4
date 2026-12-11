@@ -9,6 +9,7 @@ export type CalendarSchedule = {
   startHour: number;
   endHour: number;
   durationMinutes: number;
+  stepMinutes?: number;
 };
 
 type Period = { start: Date; end: Date };
@@ -73,7 +74,7 @@ function candidateDays(schedule: CalendarSchedule, now: Date) {
       for (
         let minute = schedule.startHour * 60;
         minute + schedule.durationMinutes <= schedule.endHour * 60;
-        minute += schedule.durationMinutes
+        minute += schedule.stepMinutes ?? schedule.durationMinutes
       ) {
         const time = new Date(today + minute * MINUTE_MS).toISOString().slice(11, 16);
 

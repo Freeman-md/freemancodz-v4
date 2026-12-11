@@ -51,10 +51,11 @@ async function journey(browser, phone) {
 
   try {
     await page.goto(base, documentReady);
-    const portfolio = page.getByRole("link", { name: "Explore Freeman’s selected work" }).first();
+    const portfolio = page.getByRole("link", { name: "Browse case studies" }).first();
 
     assert.equal(await portfolio.getAttribute("href"), "/work");
-    await page.goto(base + "/work", documentReady);
+    await click(portfolio);
+    await page.waitForURL("**/work", documentReady);
     await page.getByRole("heading", { name: "/ SELECTED WORK" }).waitFor();
     await page.locator('head link[rel="canonical"][href$="/work"]').waitFor({ state: "attached" });
     assert.match(await page.title(), /^Work/);
@@ -113,7 +114,7 @@ async function journey(browser, phone) {
         .count(),
       0,
     );
-    await click(page.getByRole("link", { name: "Read JPScents case study" }));
+    await click(page.getByRole("link", { name: "Read case study about JPScents" }));
     await page.waitForURL("**/work/jpscents", documentReady);
     await page.getByRole("heading", { name: "JPScents", level: 1 }).waitFor();
     const refreshed = await page.reload(documentReady);
@@ -142,7 +143,7 @@ async function journey(browser, phone) {
       "https://github.com/Freeman-md/ui-builds",
     );
     await page.goto(`${base}/work/email-pa`, documentReady);
-    assert.equal(await page.locator(".case-banner a").count(), 0);
+    assert.equal(await page.locator(".case-banner a.home-action").count(), 0);
     assert.equal(
       await page.getByRole("button", { name: /Request Automation \+ AI/ }).isDisabled(),
       true,

@@ -1,3 +1,3 @@
 import "server-only";
 
-export { WalkthroughBookingService } from "./service";
+export { BOOKING_SCHEDULE, WalkthroughBookingService } from "./service";

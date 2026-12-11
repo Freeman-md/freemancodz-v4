@@ -94,6 +94,22 @@ a {
   text-decoration: none;
 }
 
+.case-study-link {
+  display: inline-flex;
+  width: fit-content;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  color: var(--accent);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+.case-study-link:hover {
+  color: var(--ink);
+}
+
 ::selection {
   background: var(--brand-primary);
   color: var(--brand-secondary);

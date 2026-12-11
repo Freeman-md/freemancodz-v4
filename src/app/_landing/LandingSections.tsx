@@ -338,7 +338,7 @@ export function Projects() {
           className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"
           aria-label="Selected project problems and outcomes"
         >
-          {projects.map(({ id, title, image, width, height, problem, result }) => (
+          {projects.map(({ id, title, image, width, height, problem, result, caseStudy }) => (
             <li key={id} className="contents">
               <motion.div
                 id={id}
@@ -398,6 +398,15 @@ export function Projects() {
                     </dd>
                   </div>
                 </dl>
+                {caseStudy && (
+                  <Link
+                    href={caseStudy}
+                    aria-label={`Read case study about ${title}`}
+                    className="case-study-link"
+                  >
+                    Read case study <span aria-hidden="true">→</span>
+                  </Link>
+                )}
               </motion.div>
             </li>
           ))}
