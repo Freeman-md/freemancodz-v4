@@ -1,8 +1,8 @@
 "use client";
 
-import { Moon, Sun } from "lucide-react";
 import { useSyncExternalStore } from "react";
 import { THEME_STORAGE_KEY } from "@/app/_config/theme";
+import "./theme-toggle.css";
 
 function subscribe(onChange: () => void) {
   const observer = new MutationObserver(onChange);
@@ -57,9 +57,6 @@ export function ThemeToggle() {
       title={isDark ? "Switch to light mode" : "Switch to dark mode"}
       className="site-theme-toggle"
       onClick={toggleTheme}
-    >
-      <Moon aria-hidden="true" size={18} strokeWidth={1.5} className="theme-moon" />
-      <Sun aria-hidden="true" size={18} strokeWidth={1.5} className="theme-sun" />
-    </button>
+    />
   );
 }

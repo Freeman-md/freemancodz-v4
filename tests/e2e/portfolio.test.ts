@@ -44,14 +44,7 @@ for (const engine of ["chromium", "webkit"] as const) {
           assert.equal(await page.getByRole("button", { name: "Open portfolio chat" }).count(), 0);
           assert.equal(await page.getByRole("button", { name: "Request services" }).count(), 0);
           assert.equal(await page.locator('[aria-label^="Questions about"]').count(), 0);
-          for (const id of [
-            "work",
-            "experience",
-            "services",
-            "testimonials",
-            "outside-engineering",
-            "contact",
-          ]) {
+          for (const id of ["work", "experience", "how", "testimonials", "faq", "contact"]) {
             assert.equal(await page.locator(`#${id}`).count(), 1, id);
           }
 
@@ -61,6 +54,7 @@ for (const engine of ["chromium", "webkit"] as const) {
           assert.equal(await page.locator("html").getAttribute("data-theme"), "light");
           await page.reload();
           assert.equal(await page.locator("html").getAttribute("data-theme"), "light");
+          await page.getByRole("link", { name: "Experience", exact: true }).click();
           const stop = page.getByRole("button", { name: /2022.*2023.*Pay4Me/ });
 
           await stop.click();
@@ -74,11 +68,18 @@ for (const engine of ["chromium", "webkit"] as const) {
             true,
           );
           assert.equal(
-            await page.getByRole("link", { name: "Contact Me", exact: true }).getAttribute("href"),
+            await page
+              .getByRole("link", { name: "Contact Freeman Madudili", exact: true })
+              .getAttribute("href"),
             "mailto:freemanmadudili@gmail.com",
           );
 
-          await page.getByRole("link", { name: "View rest of work" }).click();
+          const portfolio = page
+            .getByRole("link", { name: "Explore Freeman’s selected work" })
+            .first();
+
+          assert.equal(await portfolio.getAttribute("href"), "/work");
+          await page.goto(`${homepageUrl}/work`);
           await page.waitForURL("**/work");
           await page.getByRole("heading", { name: "/ SELECTED WORK" }).waitFor();
           assert.equal(await page.locator(".home-project").count(), 8);
@@ -276,13 +277,6 @@ for (const engine of ["chromium", "webkit"] as const) {
           });
 
           try {
-            await page.goto(homepageUrl);
-            const home = await page.locator(".home-work .home-project-grid").boundingBox();
-
-            const automation = page.getByRole("article").filter({
-              has: page.getByRole("heading", { name: "Automation + AI", exact: true }),
-            });
-
             await page.goto(`${homepageUrl}/work`);
             const work = await page.locator("#catalogue-results").boundingBox();
 
@@ -293,14 +287,12 @@ for (const engine of ["chromium", "webkit"] as const) {
 
             const studyNav = await page.locator(".site-nav").boundingBox();
 
-            assert.ok(home && work && study && studyNav);
+            assert.ok(work && study && studyNav);
             assert.ok(study.y - studyNav.y - studyNav.height >= (width === 1440 ? 47 : 31));
-            assert.ok(Math.abs(home.x - work.x) <= 1 && Math.abs(study.x - work.x) <= 1);
+            assert.ok(Math.abs(study.x - work.x) <= 1);
             if (width === 1440) {
               await page.goto(homepageUrl);
-              await automation
-                .getByRole("link", { name: "See the shopping assistant pilot" })
-                .click();
+              await page.getByRole("link", { name: "Shopping Assistant", exact: true }).click();
               await page.waitForURL(`**${shoppingPath}`);
               assert.match(
                 await (await page.request.get(`${homepageUrl}/sitemap.xml`)).text(),
@@ -333,11 +325,11 @@ for (const engine of ["chromium", "webkit"] as const) {
               page.locator(".site-nav").boundingBox(),
             ]);
 
-            assert.ok(heading && frame && header && home);
+            assert.ok(heading && frame && header);
             assert.ok(heading.y - header.y - header.height >= (width === 1440 ? 47 : 31));
             assert.ok(frame.y > heading.y + heading.height);
-            assert.ok(Math.abs(home.x - frame.x) <= 1);
-            assert.ok(Math.abs(home.width - frame.width) <= 1);
+            assert.ok(Math.abs(work.x - frame.x) <= 1);
+            assert.ok(Math.abs(work.width - frame.width) <= 1);
 
             await page.keyboard.press("Tab");
             await page.getByRole("link", { name: "Watch the demo" }).focus();

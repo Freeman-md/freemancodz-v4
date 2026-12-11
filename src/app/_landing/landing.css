@@ -1,0 +1,285 @@
+.studio-landing,
+.studio-landing main section.bg-white {
+  background-color: var(--canvas);
+}
+.studio-landing,
+.studio-landing .text-ink,
+.studio-landing .text-ink\/70:hover {
+  color: var(--ink);
+}
+.studio-landing :is(.text-ink\/70, .text-ink\/50, .text-ink-subtle) {
+  color: var(--muted);
+}
+.studio-landing :is(.text-brand-blue, .text-brand-pink, .text-brand-yellow) {
+  color: var(--accent);
+}
+.studio-landing .text-cream-400 {
+  color: var(--muted);
+}
+.studio-landing #hero-heading span:last-child {
+  color: var(--accent);
+}
+.studio-landing .bg-gradient-brand-blue {
+  background-image: linear-gradient(90deg, var(--accent), var(--accent));
+}
+
+.studio-landing header > div.studio-nav {
+  background-color: color-mix(
+    in srgb,
+    var(--nav) calc(38% + var(--nav-scroll, 0) * 62%),
+    transparent
+  );
+  border-color: color-mix(in srgb, var(--line) 70%, transparent);
+}
+.studio-landing .studio-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.studio-landing .studio-wordmark {
+  position: relative;
+}
+.studio-landing .studio-wordmark img {
+  opacity: 0;
+}
+.studio-landing .studio-wordmark::after {
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  content: "";
+  mask: url("/images/landing/wordmark.svg") center / contain no-repeat;
+}
+.studio-landing a:focus-visible,
+.studio-landing button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+@media (max-width: 390px) {
+  .studio-landing .studio-nav {
+    gap: 8px;
+  }
+  .studio-landing .studio-actions {
+    gap: 6px;
+  }
+  .studio-landing .studio-actions a {
+    min-width: 84px !important;
+    padding-inline: 12px;
+  }
+}
+
+.studio-landing .studio-actions a.bg-brand-blue,
+.studio-landing main section a.bg-black {
+  background-color: var(--button);
+  color: var(--button-ink);
+}
+.studio-landing .studio-actions a.bg-brand-blue:hover,
+.studio-landing main section a.bg-black:hover {
+  background-color: var(--button-hover);
+}
+.studio-landing main section a.bg-black[href^="mailto:"] {
+  box-shadow: inset 0 0 0 1px var(--line);
+  background-color: var(--chip);
+  color: var(--ink);
+}
+.studio-landing main section a.bg-black[href^="mailto:"]:hover {
+  background-color: var(--panel);
+}
+.studio-landing main section a.bg-black img {
+  filter: brightness(0);
+}
+.studio-landing main section a.bg-black[href^="mailto:"] img {
+  filter: none;
+}
+[data-theme="dark"] .studio-landing main section a.bg-black[href^="mailto:"] img {
+  filter: brightness(0) invert(1);
+}
+
+.studio-landing main .bg-cream-100 {
+  background-color: var(--chip);
+}
+.studio-landing main section#testimonials {
+  background-color: var(--panel);
+}
+.studio-landing main div.bg-white,
+.studio-landing main button.bg-white {
+  background-color: var(--card);
+}
+.studio-landing main .hover\:bg-white:hover,
+.studio-landing main .focus\:bg-white:focus {
+  background-color: var(--panel);
+}
+.studio-landing main .shadow-soft,
+.studio-landing main .hover\:shadow-soft:hover {
+  box-shadow: 0 8px 28px var(--shadow);
+}
+.studio-landing main #how li,
+.studio-landing #moments .shadow-soft,
+.studio-landing #testimonials li > div {
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 8px 28px var(--shadow);
+}
+.studio-landing main .bg-glass-pill {
+  background: var(--chip);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.studio-landing main .border-cream-200,
+.studio-landing main .border-cream-300,
+.studio-landing main .divide-cream-300 > :not(:last-child) {
+  border-color: var(--line);
+}
+.studio-landing main .hover\:bg-cream-100\/60:hover {
+  background-color: var(--chip);
+}
+.studio-landing main .group:hover .group-hover\:bg-cream-200 {
+  background-color: var(--line);
+}
+
+.studio-landing #moments .studio-project-stage {
+  background-color: var(--stage);
+  background-image:
+    linear-gradient(90deg, color-mix(in srgb, var(--accent) 16%, transparent), transparent 14%),
+    radial-gradient(color-mix(in srgb, var(--ink) 13%, transparent) 1px, transparent 1px);
+  background-size:
+    auto,
+    24px 24px;
+}
+.studio-landing #moments h2 {
+  color: var(--ink);
+}
+.studio-landing #moments .text-white\/85 {
+  color: var(--muted);
+}
+.studio-landing #moments .studio-project-content {
+  will-change: transform, opacity;
+}
+.studio-landing #moments .studio-project-stage {
+  will-change: clip-path;
+}
+.studio-landing footer.bg-brand-blue {
+  background-color: var(--footer);
+  color: var(--footer-ink);
+}
+.studio-landing footer :is(.text-white, a:hover) {
+  color: var(--footer-ink);
+}
+.studio-landing footer :is(.text-white\/60, .text-white\/50) {
+  color: var(--footer-muted);
+}
+.studio-landing footer .bg-white {
+  background-color: var(--button);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-landing [data-landing-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+  .studio-landing #moments .studio-project-stage {
+    clip-path: none !important;
+  }
+  .studio-landing #moments .studio-project-content {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+html:has(.studio-landing) {
+  scroll-padding-top: 96px;
+}
+
+.studio-landing {
+  min-height: 100vh;
+  background-color: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-display);
+  line-height: 1.5;
+  --home-card: var(--card);
+  --home-accent: var(--accent);
+  --home-panel: var(--panel);
+  --home-chip: var(--card);
+}
+
+.studio-landing h1,
+.studio-landing h2,
+.studio-landing h3 {
+  font-family: inherit;
+}
+
+.studio-landing .workflow-illustration {
+  display: inline-block;
+  line-height: 0;
+  overflow: hidden;
+}
+
+.studio-landing .workflow-illustration-player,
+.studio-landing .workflow-illustration svg {
+  width: 100%;
+  height: 100%;
+}
+
+.studio-landing .studio-contact {
+  height: 40px;
+  padding-inline: 20px;
+  font-size: 14px;
+  line-height: 1.1;
+}
+
+.studio-landing .landing-skip {
+  position: absolute;
+  z-index: 60;
+  top: 8px;
+  left: 8px;
+  padding: 8px 16px;
+  background: var(--panel);
+  transform: translateY(-200%);
+}
+
+.studio-landing .landing-skip:focus {
+  transform: translateY(0);
+}
+
+.studio-landing .landing-anchor {
+  position: absolute;
+  top: 0;
+}
+
+.studio-landing .landing-experience {
+  margin-top: 16px;
+  color: var(--footer-muted);
+  font-size: 14px;
+}
+
+.studio-landing .landing-experience:not([open], :target) {
+  display: none;
+}
+
+.studio-landing .landing-experience > summary {
+  width: max-content;
+  cursor: pointer;
+}
+
+.studio-landing .landing-experience-content {
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-landing {
+    scroll-behavior: auto;
+  }
+  .studio-landing .testimonials-marquee-viewport {
+    overflow-x: auto;
+  }
+  .studio-landing .testimonials-marquee-track {
+    animation: none;
+  }
+}
+
+.studio-landing .testimonials-marquee-track:focus-within {
+  animation-play-state: paused;
+}

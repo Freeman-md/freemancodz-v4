@@ -5,15 +5,16 @@
 .home-project-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 28px;
+  gap: 20px;
 }
 .home-project {
   display: flex;
   flex-direction: column;
   min-width: 0;
   overflow: clip;
-  border-radius: 14px;
-  background: var(--home-card);
+  border-radius: var(--panel-radius);
+  background: var(--card);
+  box-shadow: 0 8px 28px var(--shadow);
 }
 .home-project-art {
   position: relative;
@@ -64,7 +65,7 @@ a.home-art-action:hover {
   margin-bottom: 4px;
   color: var(--home-strong);
   font:
-    600 22px/28px var(--font-display),
+    400 24px/29px var(--font-display),
     sans-serif;
   letter-spacing: -0.025em;
 }

@@ -256,19 +256,12 @@ export function Navbar() {
           tabIndex={active ? -1 : undefined}
         >
           <Image
-            src="/images/logo.svg"
-            width={168}
-            height={29}
-            alt="Freemancodz"
-            className="site-logo-light"
-          />
-          <Image
-            src="/images/logo-dark.svg"
-            width={168}
-            height={29}
+            src="/images/landing/wordmark.svg"
+            unoptimized
+            width={114}
+            height={28}
             alt=""
             aria-hidden="true"
-            className="site-logo-dark"
           />
         </Link>
         <nav className="site-section-links" aria-label="Main navigation">

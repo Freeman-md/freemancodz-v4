@@ -1,6 +1,6 @@
 .booking-panel {
   --booking-border: var(--page-line);
-  --booking-card: var(--nav-surface);
+  --booking-card: var(--card);
   --booking-ink: var(--page-text);
   --booking-muted: var(--page-muted);
   --booking-subtle: var(--home-chip);
@@ -18,14 +18,14 @@
 .booking-panel-title {
   margin-bottom: 20px;
   font-size: clamp(24px, 3vw, 32px);
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.025em;
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
 }
 
 .booking-shell {
   border: 1px solid var(--booking-border);
-  border-radius: 12px;
+  border-radius: var(--panel-radius);
   background: var(--booking-card);
 }
 
@@ -45,16 +45,16 @@
 .booking-panel .booking-button {
   height: 32px;
   padding-inline: 12px;
-  border-radius: 10px;
-  background: var(--booking-ink);
-  color: var(--page-background);
+  border-radius: 999px;
+  background: var(--button);
+  color: var(--button-ink);
   font-size: 14px;
   font-weight: 500;
   box-shadow: none;
 }
 
 .booking-panel .booking-button:hover {
-  background: color-mix(in oklch, var(--booking-ink), var(--page-background) 14%);
+  background: var(--button-hover);
 }
 
 .booking-panel .booking-button-quiet {
@@ -100,7 +100,7 @@
 .booking-progress-fill {
   position: absolute;
   inset: 0;
-  background: var(--booking-ink);
+  background: var(--accent);
   transform-origin: left center;
 }
 

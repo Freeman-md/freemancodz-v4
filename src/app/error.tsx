@@ -1,26 +1,19 @@
 "use client";
 
-import { Container } from "./_components/layout/Container";
-import { Button } from "./_components/ui/Button";
+import { SiteLayout } from "./_components/layout/SiteLayout";
+import { ServiceIntro } from "./_components/service/ServiceIntro";
 
 export default function GlobalError({ reset }: { reset: () => void }) {
   return (
-    <Container className="py-20 md:py-[120px]">
-      <main role="alert" className="max-w-xl">
-        <h1 className="text-3xl font-semibold tracking-[-0.04em] text-ink">
-          Something went wrong.
-        </h1>
-        <p className="mt-4 text-muted">The portfolio content could not be displayed.</p>
-        <Button
-          type="button"
-          onClick={reset}
-          className="mt-6 font-mono text-[12px]"
-          size="sm"
-          variant="link"
-        >
-          Try again
-        </Button>
-      </main>
-    </Container>
+    <SiteLayout variant="service">
+      <div role="alert">
+        <ServiceIntro title="Something went wrong.">
+          <p>The portfolio content could not be displayed.</p>
+          <button type="button" className="home-action" onClick={reset}>
+            Try again
+          </button>
+        </ServiceIntro>
+      </div>
+    </SiteLayout>
   );
 }

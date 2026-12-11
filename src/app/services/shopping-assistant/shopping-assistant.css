@@ -6,7 +6,7 @@
 
 .shopping-assistant-section h2 {
   font:
-    500 clamp(24px, 3vw, 36px)/1.15 var(--font-display),
+    400 clamp(28px, 4vw, 44px)/1.1 var(--font-display),
     sans-serif;
   letter-spacing: -0.03em;
 }
@@ -16,6 +16,13 @@
   max-width: 65ch;
   color: var(--page-muted);
   line-height: 1.6;
+}
+
+.shopping-assistant-transcript {
+  padding: clamp(16px, 3vw, 28px);
+  border: 1px solid var(--line);
+  border-radius: var(--panel-radius);
+  background: var(--chip);
 }
 
 .shopping-assistant-transcript ol {
