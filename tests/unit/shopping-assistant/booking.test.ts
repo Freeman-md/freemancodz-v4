@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { publicBookingIdentity } from "@/app/services/shopping-assistant/_lib/request-identity";
 import { shoppingBookingSchema } from "@/contracts/shopping-assistant-booking.contract";
+import { getShoppingAssistantPrice } from "@/infrastructure/config/env";
 import { CalendarAvailabilityService } from "@/infrastructure/google-calendar/service";
 import type { CalendarEvent } from "@/infrastructure/google-calendar/types";
 import { ShoppingAssistantBookingService } from "@/modules/shopping-assistant";
@@ -16,12 +17,37 @@ const input = {
 
 const ip = "192.0.2.1";
 
+const returnUrl = "https://portfolio.example.test/services/shopping-assistant";
+
+const CHECKOUT_LINK = "https://checkout.stripe.com/c/pay/fixture";
+
+const STRIPE_PAYMENT = "pi_fixture";
+
 function fixture() {
   const events = new Map<string, CalendarEvent>();
+
+  const cancelled = new Set<string>();
+
+  const fulfilled = new Set<string>();
 
   const writes: string[] = [];
 
   const attempts: string[] = [];
+
+  const sessions: { attemptId: string; amount: number; metadata: Record<string, string> }[] = [];
+
+  const refunds: string[] = [];
+
+  let now = Date.parse("2026-12-09T09:00:00Z");
+
+  const payment = {
+    paid: false,
+    refunded: false,
+    fullRefundPending: false,
+    refundRequested: false,
+    amount: 500,
+    currency: "gbp",
+  };
 
   const diagnostics: unknown[] = [];
 
@@ -156,9 +182,66 @@ function fixture() {
       },
     },
     () => "test-only-proof-key",
+    {
+      async create(request) {
+        sessions.push(request);
+
+        return CHECKOUT_LINK;
+      },
+      async readPayment(id) {
+        return {
+          ...payment,
+          matchesMode: true,
+          expired: false,
+          id,
+          metadata: sessions[id.endsWith("next") ? 1 : 0]?.metadata ?? null,
+          paymentIntent: id.endsWith("next") ? STRIPE_PAYMENT + "_next" : STRIPE_PAYMENT,
+          fulfilled: fulfilled.has(id.endsWith("next") ? STRIPE_PAYMENT + "_next" : STRIPE_PAYMENT),
+        };
+      },
+      async readFullRefundStatus() {
+        return payment.refunded ? "succeeded" : payment.fullRefundPending ? "pending" : null;
+      },
+      async markFulfilled(paymentIntent) {
+        fulfilled.add(paymentIntent);
+      },
+      async refund(id) {
+        refunds.push(id);
+        payment.refunded = true;
+      },
+    },
+    {
+      async inspectEvent(id) {
+        if (cancelled.has(id)) {
+          return { status: "cancelled" };
+        }
+
+        const event = events.get(id);
+
+        return event
+          ? { status: "found", event: { ...event, meetReady: !faults.delayedMeet } }
+          : { status: "missing" };
+      },
+    },
+    () => now,
   );
 
-  return { service, faults, writes, events, counts, attempts, diagnostics };
+  return {
+    service,
+    faults,
+    writes,
+    events,
+    counts,
+    attempts,
+    diagnostics,
+    sessions,
+    cancelled,
+    refunds,
+    payment,
+    setNow(value: string) {
+      now = Date.parse(value);
+    },
+  };
 }
 
 test("public action requires an exact HTTPS origin and a single trusted Vercel IP", () => {
@@ -168,7 +251,7 @@ test("public action requires an exact HTTPS origin and a single trusted Vercel I
     "x-vercel-forwarded-for": ip,
   });
 
-  assert.equal(publicBookingIdentity(good, true), ip);
+  assert.deepEqual(publicBookingIdentity(good, true), { origin: "https://example.test", ip });
   assert.equal(publicBookingIdentity(good, false), null);
   for (const changes of [
     { origin: "" },
@@ -205,12 +288,12 @@ test("stale slot, denied IP and unavailable guard produce no Calendar writes", a
   const { service, faults, writes, counts } = fixture();
 
   faults.staleSlot = true;
-  assert.equal((await service.book(input, ip)).status, "slot_taken");
+  assert.equal((await service.book(input, ip, 0, returnUrl)).status, "slot_taken");
   faults.staleSlot = false;
   counts.set(`shopping-assistant:submission:${ip}`, 5);
-  assert.equal((await service.book(input, ip)).status, "denied");
+  assert.equal((await service.book(input, ip, 0, returnUrl)).status, "denied");
   faults.guardUnavailable = true;
-  assert.equal((await service.book(input, ip)).status, "unavailable");
+  assert.equal((await service.book(input, ip, 0, returnUrl)).status, "unavailable");
   assert.deepEqual(writes, []);
 });
 
@@ -218,13 +301,13 @@ test("availability has its own cap and global or recipient caps prevent new inse
   const { service, counts, writes } = fixture();
 
   counts.set(`shopping-assistant:availability:${ip}`, 20);
-  assert.equal((await service.getSlots(ip)).status, "denied");
+  assert.equal((await service.getSlots(ip, false)).status, "denied");
   counts.set("shopping-assistant:global:public", 4);
-  assert.equal((await service.book(input, ip)).status, "denied");
+  assert.equal((await service.book(input, ip, 0, returnUrl)).status, "denied");
   counts.delete("shopping-assistant:global:public");
   counts.set("shopping-assistant:recipient:visitor@example.test", 2);
   assert.equal(
-    (await service.book({ ...input, email: "VISITOR@example.test" }, ip)).status,
+    (await service.book({ ...input, email: "VISITOR@example.test" }, ip, 0, returnUrl)).status,
     "denied",
   );
   assert.deepEqual(writes, []);
@@ -236,18 +319,18 @@ test("the original attempt recovers after lost responses and at new-event caps",
   faults.lostInsert = true;
   faults.lostInvite = true;
   faults.delayedMeet = true;
-  assert.equal((await service.book(input, ip)).status, "invitation_pending");
+  assert.equal((await service.book(input, ip, 0, returnUrl)).status, "invitation_pending");
   assert.deepEqual(writes, ["reserve"]);
   assert.equal(events.size, 1);
   counts.set("shopping-assistant:global:public", 4);
   counts.set("shopping-assistant:recipient:visitor@example.test", 2);
   assert.equal(
-    (await service.book({ ...input, email: "other@example.test" }, ip)).status,
+    (await service.book({ ...input, email: "other@example.test" }, ip, 0, returnUrl)).status,
     "invalid_details",
   );
   faults.delayedMeet = false;
-  assert.equal((await service.book(input, ip)).status, "confirmed");
-  assert.equal((await service.book(input, ip)).status, "confirmed");
+  assert.equal((await service.book(input, ip, 0, returnUrl)).status, "confirmed");
+  assert.equal((await service.book(input, ip, 0, returnUrl)).status, "confirmed");
   assert.deepEqual(writes, ["reserve", "invite"]);
   assert.deepEqual(
     [...events.values()].map((event) => event.guests),
@@ -258,7 +341,10 @@ test("the original attempt recovers after lost responses and at new-event caps",
 test("concurrent matching attempts create one event and invite the guest once", async () => {
   const { service, writes, events } = fixture();
 
-  const results = await Promise.all([service.book(input, ip), service.book(input, ip)]);
+  const results = await Promise.all([
+    service.book(input, ip, 0, returnUrl),
+    service.book(input, ip, 0, returnUrl),
+  ]);
 
   assert.ok(results.every((result) => result.status === "confirmed"));
   assert.deepEqual(writes, ["reserve", "invite"]);
@@ -269,7 +355,7 @@ test("a stale Calendar version is reconciled and the same event is invited once"
   const { service, faults, attempts, writes, diagnostics } = fixture();
 
   faults.versionConflict = true;
-  assert.equal((await service.book(input, ip)).status, "confirmed");
+  assert.equal((await service.book(input, ip, 0, returnUrl)).status, "confirmed");
   assert.deepEqual(attempts, ["v1", "conference-version"]);
   assert.deepEqual(writes, ["reserve", "invite"]);
   assert.deepEqual(diagnostics, [
@@ -285,7 +371,7 @@ test("a fresh version with a different guest is never overwritten", async () => 
 
   faults.versionConflict = true;
   faults.addOtherGuest = true;
-  assert.equal((await service.book(input, ip)).status, "invitation_pending");
+  assert.equal((await service.book(input, ip, 0, returnUrl)).status, "invitation_pending");
   assert.deepEqual(attempts, ["v1"]);
   assert.deepEqual(writes, ["reserve"]);
 });
@@ -296,7 +382,7 @@ test("a lost invite response does not overwrite a newer organiser edit", async (
   faults.lostInvite = true;
   faults.removeGuestAfterInvite = true;
 
-  assert.equal((await service.book(input, ip)).status, "invitation_pending");
+  assert.equal((await service.book(input, ip, 0, returnUrl)).status, "invitation_pending");
   assert.deepEqual(attempts, ["v1"]);
   assert.deepEqual(writes, ["reserve", "invite"]);
   assert.deepEqual(
@@ -309,7 +395,7 @@ test("a transient patch and read failure recover within the same booking request
   const { service, faults, attempts, writes } = fixture();
 
   faults.transientUpdate = true;
-  assert.equal((await service.book(input, ip)).status, "confirmed");
+  assert.equal((await service.book(input, ip, 0, returnUrl)).status, "confirmed");
   assert.equal(attempts.length, 2);
   assert.deepEqual(writes, ["reserve", "invite"]);
 });
@@ -318,7 +404,218 @@ test("persistent invitation failures stop after two conditional attempts", async
   const { service, faults, attempts, writes } = fixture();
 
   faults.alwaysTransient = true;
-  assert.equal((await service.book(input, ip)).status, "invitation_pending");
+  assert.equal((await service.book(input, ip, 0, returnUrl)).status, "invitation_pending");
   assert.equal(attempts.length, 2);
   assert.deepEqual(writes, ["reserve"]);
+});
+
+test("paid checkout freezes the price and contact details without reserving the slot", async () => {
+  const { service, writes, sessions, payment } = fixture();
+
+  assert.deepEqual(await service.book(input, ip, 500, returnUrl), {
+    status: "checkout",
+    url: CHECKOUT_LINK,
+  });
+  assert.equal(sessions[0].amount, 500);
+  assert.equal(sessions[0].metadata.startsAt, input.startsAt);
+  assert.deepEqual(writes, []);
+
+  await service.completeCheckout("cs_fixture");
+  assert.deepEqual(writes, []);
+
+  payment.paid = true;
+  await Promise.all([
+    service.completeCheckout("cs_fixture"),
+    service.completeCheckout("cs_fixture"),
+  ]);
+  assert.deepEqual(writes, ["reserve", "invite"]);
+});
+
+test("an unbound Checkout cannot reserve or refund a booking", async () => {
+  const { service, writes, sessions, payment, refunds } = fixture();
+
+  await service.book(input, ip, 500, returnUrl);
+  payment.paid = true;
+  sessions[0].metadata.email = "different@example.test";
+
+  await assert.rejects(service.completeCheckout("cs_fixture"), /cannot be verified/);
+  assert.deepEqual(writes, []);
+  assert.deepEqual(refunds, []);
+});
+
+test("a mismatched payment amount cannot reserve or refund a booking", async () => {
+  const { service, writes, payment, refunds } = fixture();
+
+  await service.book(input, ip, 500, returnUrl);
+  payment.paid = true;
+  payment.amount = 501;
+  await assert.rejects(service.completeCheckout("cs_fixture"), /payment does not match/);
+  assert.deepEqual(writes, []);
+  assert.deepEqual(refunds, []);
+});
+
+test("a paid slot that has been taken is refunded once and cannot later book", async () => {
+  const { service, faults, writes, payment, refunds } = fixture();
+
+  await service.book(input, ip, 500, returnUrl);
+  payment.paid = true;
+  faults.staleSlot = true;
+
+  await service.completeCheckout("cs_fixture");
+  faults.staleSlot = false;
+  await service.completeCheckout("cs_fixture");
+  assert.deepEqual(refunds, [STRIPE_PAYMENT]);
+  assert.deepEqual(writes, []);
+});
+
+test("a paid booking retries the invitation on the same Calendar event", async () => {
+  const { service, faults, writes, payment, refunds } = fixture();
+
+  await service.book(input, ip, 500, returnUrl);
+  payment.paid = true;
+  faults.delayedMeet = true;
+  await assert.rejects(service.completeCheckout("cs_fixture"), /has not settled/);
+  assert.deepEqual(writes, ["reserve"]);
+
+  faults.delayedMeet = false;
+  await service.completeCheckout("cs_fixture");
+  assert.deepEqual(writes, ["reserve", "invite"]);
+  assert.deepEqual(refunds, []);
+});
+
+test("the server price defaults to £5, can be changed or set to free, and rejects invalid values", () => {
+  assert.equal(getShoppingAssistantPrice(""), 500);
+  assert.equal(getShoppingAssistantPrice("700"), 700);
+  assert.equal(getShoppingAssistantPrice("0"), 0);
+  for (const value of ["-1", "0.5", "5", "500 pounds", "100001"]) {
+    assert.equal(getShoppingAssistantPrice(value), null);
+  }
+});
+
+test("a moved appointment can be replayed while a new visitor books the vacated time", async () => {
+  const { service, events, writes, payment, refunds } = fixture();
+
+  await service.book(input, ip, 500, returnUrl);
+  payment.paid = true;
+  await service.completeCheckout("cs_fixture");
+
+  const [first] = events.values();
+
+  events.set(first.id, { ...first, startsAt: "2026-12-09T13:00:00.000Z" });
+  assert.equal(
+    (
+      await service.book(
+        { ...input, attemptId: "00000000-0000-4000-8000-000000000002" },
+        ip,
+        500,
+        returnUrl,
+      )
+    ).status,
+    "checkout",
+  );
+
+  await service.completeCheckout("cs_fixture_next");
+  await service.completeCheckout("cs_fixture");
+  assert.deepEqual(writes, ["reserve", "invite", "reserve", "invite"]);
+  assert.deepEqual(refunds, []);
+});
+
+test("a paid event without an invitation stops sending when the selected time has passed", async () => {
+  const { service, faults, writes, payment, setNow } = fixture();
+
+  await service.book(input, ip, 500, returnUrl);
+  payment.paid = true;
+  faults.delayedMeet = true;
+  await assert.rejects(service.completeCheckout("cs_fixture"), /has not settled/);
+  assert.deepEqual(writes, ["reserve"]);
+  setNow(input.startsAt);
+  faults.delayedMeet = false;
+  await assert.rejects(service.completeCheckout("cs_fixture"), /has not settled/);
+  assert.deepEqual(writes, ["reserve"]);
+});
+
+test("a fulfilled payment cannot recreate or automatically refund a cancelled event", async () => {
+  const { service, events, writes, payment, refunds, cancelled } = fixture();
+
+  await service.book(input, ip, 500, returnUrl);
+  payment.paid = true;
+  await service.completeCheckout("cs_fixture");
+
+  const [eventId] = events.keys();
+
+  cancelled.add(eventId);
+  events.delete(eventId);
+  await service.completeCheckout("cs_fixture");
+  assert.deepEqual(writes, ["reserve", "invite"]);
+  assert.deepEqual(refunds, []);
+
+  assert.equal(
+    (
+      await service.book(
+        { ...input, attemptId: "00000000-0000-4000-8000-000000000002" },
+        ip,
+        500,
+        returnUrl,
+      )
+    ).status,
+    "checkout",
+  );
+});
+
+test("a cancelled uninvited paid event is refunded without reserving a successor", async () => {
+  const { service, events, writes, payment, refunds, cancelled, faults } = fixture();
+
+  await service.book(input, ip, 500, returnUrl);
+  payment.paid = true;
+  faults.delayedMeet = true;
+  await assert.rejects(service.completeCheckout("cs_fixture"), /has not settled/);
+
+  const [eventId] = events.keys();
+
+  cancelled.add(eventId);
+  events.delete(eventId);
+  await service.completeCheckout("cs_fixture");
+  assert.deepEqual(writes, ["reserve"]);
+  assert.deepEqual(refunds, [STRIPE_PAYMENT]);
+});
+
+test("an already-requested refund is reconciled even if invitation completion was also recorded", async () => {
+  const { service, writes, payment, refunds } = fixture();
+
+  await service.book(input, ip, 500, returnUrl);
+  payment.paid = true;
+  await service.completeCheckout("cs_fixture");
+
+  payment.refundRequested = true;
+  await service.completeCheckout("cs_fixture");
+  assert.deepEqual(refunds, [STRIPE_PAYMENT]);
+  assert.deepEqual(writes, ["reserve", "invite"]);
+});
+
+test("the return page can verify payment and invitation without doing any fulfillment", async () => {
+  const { service, writes, payment, refunds, counts } = fixture();
+
+  await service.book(input, ip, 500, returnUrl);
+  assert.equal(await service.getCheckoutStatus("cs_fixture", ip), "checking");
+  payment.paid = true;
+  assert.equal(await service.getCheckoutStatus("cs_fixture", ip), "payment_received");
+  assert.deepEqual(writes, []);
+
+  await service.completeCheckout("cs_fixture");
+  assert.equal(await service.getCheckoutStatus("cs_fixture", ip), "confirmed");
+  assert.deepEqual(writes, ["reserve", "invite"]);
+
+  payment.fullRefundPending = true;
+  assert.equal(await service.getCheckoutStatus("cs_fixture", ip), "refund_pending");
+  payment.fullRefundPending = false;
+
+  payment.refundRequested = true;
+  assert.equal(await service.getCheckoutStatus("cs_fixture", ip), "refund_pending");
+  assert.deepEqual(refunds, []);
+
+  payment.refunded = true;
+  assert.equal(await service.getCheckoutStatus("cs_fixture", ip), "refunded");
+  counts.set(`shopping-assistant:checkout-status:${ip}`, 30);
+  assert.equal(await service.getCheckoutStatus("cs_fixture", ip), "unavailable");
+  assert.deepEqual(writes, ["reserve", "invite"]);
 });

@@ -2,7 +2,10 @@ import "server-only";
 
 import { setTimeout as delay } from "node:timers/promises";
 import type { GoogleCalendarClient } from "@/infrastructure/google-calendar/client";
-import type { CalendarAvailabilityService } from "@/infrastructure/google-calendar/service";
+import type {
+  CalendarAvailabilityService,
+  CalendarSchedule,
+} from "@/infrastructure/google-calendar/service";
 import type { CalendarEvent } from "@/infrastructure/google-calendar/types";
 import type { Logger } from "@/infrastructure/logging/logger";
 
@@ -41,15 +44,20 @@ export class WalkthroughBookingService {
     >,
     private readonly logger: Pick<Logger, "info">,
     private readonly wait: (milliseconds: number) => Promise<void> = delay,
+    private readonly schedule: CalendarSchedule = BOOKING_SCHEDULE,
   ) {}
 
   async getSlots() {
     return {
       status: "available",
-      days: await this.availability.getSlots(BOOKING_SCHEDULE),
-      timeZone: BOOKING_SCHEDULE.timeZone,
-      durationMinutes: BOOKING_SCHEDULE.durationMinutes,
+      days: await this.availability.getSlots(this.schedule),
+      timeZone: this.schedule.timeZone,
+      durationMinutes: this.schedule.durationMinutes,
     } as const;
+  }
+
+  checkSlot(startsAt: string) {
+    return this.availability.getAvailableSlot(new Date(startsAt), this.schedule);
   }
 
   lookup(eventId: string) {
@@ -69,10 +77,7 @@ export class WalkthroughBookingService {
     details: { title: string; privateDescription?: string },
     beforeInsert?: () => Promise<boolean>,
   ) {
-    const slot = await this.availability.getAvailableSlot(
-      new Date(reservation.startsAt),
-      BOOKING_SCHEDULE,
-    );
+    const slot = await this.checkSlot(reservation.startsAt);
 
     if (!slot) {
       // A duplicate request may have just acquired this slot.
@@ -97,7 +102,7 @@ export class WalkthroughBookingService {
         bookingKey: reservation.proof,
         ...details,
         ...slot,
-        timeZone: BOOKING_SCHEDULE.timeZone,
+        timeZone: this.schedule.timeZone,
       });
 
       return { status: "reserved", event } as const;
@@ -111,7 +116,12 @@ export class WalkthroughBookingService {
     }
   }
 
-  async sendInvitation(event: CalendarEvent, reservation: Reservation, email: string) {
+  async sendInvitation(
+    event: CalendarEvent,
+    reservation: Reservation,
+    email: string,
+    canInvite = () => true,
+  ) {
     const pending = { status: "invitation_pending", startsAt: reservation.startsAt } as const;
 
     const confirmed = { status: "confirmed", startsAt: reservation.startsAt } as const;
@@ -142,6 +152,10 @@ export class WalkthroughBookingService {
     for (let attempt = 0; attempt < 2; attempt++) {
       if (guestInvited(current, email)) {
         return confirmed;
+      }
+
+      if (!canInvite()) {
+        return pending;
       }
 
       if (!current.meetReady || current.guests.length) {

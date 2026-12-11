@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHmac } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { assertDisposableApp } from "../integration/disposable-target";
@@ -74,12 +75,16 @@ for (const engine of ["chromium", "webkit"] as const) {
             "mailto:freemanmadudili@gmail.com",
           );
 
-          const portfolio = page
-            .getByRole("link", { name: "Explore Freeman’s selected work" })
-            .first();
+          const featured = page.getByRole("link", {
+            name: "Read case study about JPScents checkout",
+          });
+
+          assert.equal(await featured.getAttribute("href"), "/work/jpscents");
+          const portfolio = page.getByRole("link", { name: "Browse case studies" }).first();
 
           assert.equal(await portfolio.getAttribute("href"), "/work");
-          await page.goto(`${homepageUrl}/work`);
+          assert.equal(await portfolio.getAttribute("target"), null);
+          await portfolio.click();
           await page.waitForURL("**/work");
           await page.getByRole("heading", { name: "/ SELECTED WORK" }).waitFor();
           assert.equal(await page.locator(".home-project").count(), 8);
@@ -94,7 +99,7 @@ for (const engine of ["chromium", "webkit"] as const) {
             () => document.querySelectorAll("#catalogue-results article").length === 5,
           );
           assert.equal(await page.locator(".home-project").count(), 5);
-          await page.getByRole("link", { name: "Read JPScents case study" }).click();
+          await page.getByRole("link", { name: "Read case study about JPScents" }).click();
           await page.waitForURL("**/work/jpscents");
           await page.getByRole("heading", { name: "JPScents", level: 1, exact: true }).waitFor();
           await page.waitForFunction(() => document.title.startsWith("JPScents"));
@@ -104,6 +109,9 @@ for (const engine of ["chromium", "webkit"] as const) {
             1,
           );
           await page.getByRole("heading", { name: "The outcome" }).waitFor();
+          await page.getByRole("link", { name: "All case studies" }).click();
+          await page.waitForURL("**/work");
+          await page.getByRole("heading", { name: "/ SELECTED WORK" }).waitFor();
           assert.equal(await page.locator(".case-questions").count(), 0);
           assert.deepEqual(retiredRequests, []);
           assert.deepEqual(errors, []);
@@ -157,9 +165,11 @@ test("an invalid study abroad invite has no video player", async () => {
   assert.doesNotMatch(html, /<video\b/i);
 });
 
+const STRIPE_FIXTURE_CHECKOUT = "https://checkout.stripe.com/c/pay/disposable-fixture";
+
 const shoppingPath = "/services/shopping-assistant";
 
-const shoppingTitle = "A shopping assistant for your online store.";
+const shoppingTitle = "Turn product enquiries into sales.";
 
 const shoppingMediaPath =
   "https://qemzlk2cly0enwgj.public.blob.vercel-storage.com/shopping-assistant/current";
@@ -198,318 +208,304 @@ async function setShoppingFixture(body: object) {
   assert.equal(response.status, 200);
 }
 
+function deliverCheckout(valid = true) {
+  const body = JSON.stringify({
+    type: "checkout.session.completed",
+    livemode: false,
+    data: { object: { id: "cs_test_disposable_fixture" } },
+  });
+
+  const time = Math.floor(Date.now() / 1000);
+
+  const signature = createHmac("sha256", "whsec_disposable_fixture_only")
+    .update(`${time}.${body}`)
+    .digest("hex");
+
+  return fetch(new URL("/api/stripe/walkthrough", homepageUrl), {
+    method: "POST",
+    headers: { "Stripe-Signature": `t=${time},v1=${valid ? signature : "fixture-invalid"}` },
+    body,
+  });
+}
+
 for (const engine of ["chromium", "webkit"] as const) {
-  test(
-    `${engine}: service layout and Shopping Assistant booking`,
-    { timeout: 90_000 },
-    async () => {
-      await assertDisposableApp(homepageUrl);
-      await setShoppingFixture({ reset: true });
-      const browsers = await import(playwrightModule);
+  test(`${engine}: service layout and hosted Stripe booking`, { timeout: 90_000 }, async () => {
+    await assertDisposableApp(homepageUrl);
+    const browsers = await import(playwrightModule);
 
-      const clipBytes = await readFile(new URL("./fixtures/portfolio-clip.webm", import.meta.url));
+    const clipBytes = await readFile(new URL("./fixtures/portfolio-clip.webm", import.meta.url));
 
-      const browser = await browsers[engine].launch({ executablePath: browserExecutables[engine] });
+    const browser = await browsers[engine].launch({ executablePath: browserExecutables[engine] });
 
-      try {
-        for (const [width, height] of [
-          [1440, 900],
-          [390, 844],
-          [320, 720],
-          [844, 390],
-        ]) {
-          const page = await browser.newPage({
-            viewport: { width, height },
-            isMobile: width < 700,
-            hasTouch: width < 700,
-            reducedMotion: "reduce",
-          });
+    try {
+      for (const [width, height] of [
+        [1440, 900],
+        [390, 844],
+        [320, 720],
+        [844, 390],
+      ]) {
+        const page = await browser.newPage({
+          viewport: { width, height },
+          isMobile: width < 700,
+          hasTouch: width < 700,
+          reducedMotion: "reduce",
+        });
 
-          let mediaPublished = false;
+        await page.route(`${shoppingMediaPath}/**`, (route: FixtureRoute) => {
+          const name = new URL(route.request().url()).pathname.split("/").at(-1);
 
-          let breakPlayback = false;
+          const headers = { "access-control-allow-origin": "*" };
 
-          let videoReads = 0;
+          if (name === "walkthrough.mp4") {
+            return route.fulfill({ body: clipBytes, contentType: "video/webm", headers });
+          }
 
-          await page.route(`${shoppingMediaPath}/**`, (route: FixtureRoute) => {
-            const request = route.request();
-
-            const headers = { "access-control-allow-origin": "*" };
-
-            const name = new URL(request.url()).pathname.split("/").at(-1);
-
-            if (!mediaPublished) {
-              return route.fulfill({ status: 404, headers });
-            }
-
-            if (name === "walkthrough.mp4") {
-              if (request.method() === "HEAD") {
-                return route.fulfill({ contentType: "video/webm", headers });
-              }
-
-              videoReads++;
-
-              return breakPlayback
-                ? route.abort()
-                : route.fulfill({
-                    body: clipBytes,
-                    contentType: "video/webm",
-                    headers,
-                  });
-            }
-
-            if (name === "captions.vtt") {
-              return route.fulfill({
-                body: "WEBVTT\n\n00:00:00.000 --> 00:00:01.000\nFixture shopper question.\n",
-                contentType: "text/vtt",
-                headers,
-              });
-            }
-
+          if (name === "captions.vtt") {
             return route.fulfill({
-              body: Buffer.from(
-                "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aXioAAAAASUVORK5CYII=",
-                "base64",
-              ),
-              contentType: "image/png",
+              body: "WEBVTT\n\n00:00:00.000 --> 00:00:01.000\nFixture shopper question.\n",
+              contentType: "text/vtt",
               headers,
             });
-          });
+          }
 
-          try {
-            await page.goto(`${homepageUrl}/work`);
-            const work = await page.locator("#catalogue-results").boundingBox();
+          return route.fulfill({ status: 404, headers });
+        });
 
-            await page.goto(
-              `${homepageUrl}/workflows/study-abroad?uuid=${process.env.STUDY_ABROAD_FIXTURE_INVITE}`,
-            );
-            const study = await page.getByRole("heading", { level: 1 }).boundingBox();
-
-            const studyNav = await page.locator(".site-nav").boundingBox();
-
-            assert.ok(work && study && studyNav);
-            assert.ok(study.y - studyNav.y - studyNav.height >= (width === 1440 ? 47 : 31));
-            assert.ok(Math.abs(study.x - work.x) <= 1);
-            if (width === 1440) {
-              await page.goto(homepageUrl);
-              await page.getByRole("link", { name: "Shopping Assistant", exact: true }).click();
-              await page.waitForURL(`**${shoppingPath}`);
-              assert.match(
-                await (await page.request.get(`${homepageUrl}/sitemap.xml`)).text(),
-                /<loc>https?:\/\/[^<]+\/services\/shopping-assistant<\/loc>/,
-              );
-            } else {
-              assert.equal((await page.goto(`${homepageUrl}${shoppingPath}`))?.status(), 200);
+        await page.route(
+          (url: URL) => url.origin === homepageUrl && url.pathname === shoppingPath,
+          async (route: FixtureRoute) => {
+            if (route.request().method() !== "POST") {
+              return route.continue();
             }
 
-            const intro = page.getByRole("heading", { name: shoppingTitle, level: 1 });
-
-            const clip = page.getByLabel("Shopping assistant demo");
-
-            await intro.waitFor();
-            assert.equal(
-              await page.locator(`link[rel="canonical"][href$="${shoppingPath}"]`).count(),
-              1,
-            );
-            assert.equal(
-              await page.locator('meta[property="og:title"]').getAttribute("content"),
-              shoppingTitle,
-            );
-            assert.equal(await page.getByText("Demo transcript").isVisible(), true);
-            assert.equal(await page.getByText("Video coming soon").isVisible(), true);
-            assert.equal(await clip.count(), 0);
-
-            const [heading, frame, header] = await Promise.all([
-              intro.boundingBox(),
-              page.locator(".service-video").boundingBox(),
-              page.locator(".site-nav").boundingBox(),
-            ]);
-
-            assert.ok(heading && frame && header);
-            assert.ok(heading.y - header.y - header.height >= (width === 1440 ? 47 : 31));
-            assert.ok(frame.y > heading.y + heading.height);
-            assert.ok(Math.abs(work.x - frame.x) <= 1);
-            assert.ok(Math.abs(work.width - frame.width) <= 1);
-
-            await page.keyboard.press("Tab");
-            await page.getByRole("link", { name: "Watch the demo" }).focus();
-            assert.equal(
-              await page
-                .getByRole("link", { name: "Watch the demo" })
-                .evaluate((link: Element) => link.matches(":focus-visible")),
-              true,
-            );
-            assert.ok(
-              await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
-            );
-            const theme = await page.locator("html").getAttribute("data-theme");
-
-            await page.getByRole("switch", { name: "Dark mode" }).click();
-            assert.notEqual(await page.locator("html").getAttribute("data-theme"), theme);
-
-            if (width !== 1440 && width !== 390) {
-              continue;
-            }
-
-            if ((engine === "chromium") !== (width === 1440)) {
-              continue;
-            }
-
-            await setShoppingFixture({ reset: true });
-            await page.getByRole("button", { name: "Continue to booking" }).click();
-            await page
-              .getByText("Booking is unavailable. Please try again later or email Freeman.")
-              .waitFor();
-            assert.deepEqual((await (await fetch(bookingFixtureControl())).json()).writes, []);
-            mediaPublished = engine === "chromium";
-            await page.reload();
-
-            let allowFixtureIp = true;
-
-            await page.route(`${homepageUrl}${shoppingPath}`, async (route: FixtureRoute) => {
-              if (route.request().method() !== "POST") {
-                return route.continue();
-              }
-
-              const response = await route.fetch({
-                maxRedirects: 0,
-                headers: {
-                  ...route.request().headers(),
-                  origin: `https://${new URL(homepageUrl).host}`,
-                  "x-vercel-forwarded-for": allowFixtureIp
-                    ? engine === "chromium"
-                      ? "192.0.2.12"
-                      : "192.0.2.13"
-                    : "",
-                },
-              });
-
-              return route.fulfill({ response });
+            const response = await route.fetch({
+              maxRedirects: 0,
+              headers: {
+                ...route.request().headers(),
+                origin: `https://${new URL(homepageUrl).host}`,
+                "x-vercel-forwarded-for": engine === "chromium" ? "192.0.2.12" : "192.0.2.13",
+              },
             });
 
-            const booking = page.getByRole("region", { name: "Book a pilot walkthrough" });
+            return route.fulfill({ response });
+          },
+        );
 
-            assert.equal(await booking.count(), 0);
-            if (engine === "chromium") {
-              await clip.waitFor();
-              assert.equal(await clip.getAttribute("poster"), `${shoppingMediaPath}/poster.png`);
-              assert.equal(videoReads, 0);
-              await clip.evaluate((video: HTMLVideoElement) => {
-                video.textTracks[0].mode = "showing";
+        try {
+          await page.goto(`${homepageUrl}/work`);
+          const work = await page.locator("#catalogue-results").boundingBox();
 
-                return video.play();
-              });
-              await page.waitForFunction(
-                () => document.querySelector("video")?.textTracks[0].cues?.length === 1,
-              );
-              await page.waitForFunction(() => document.querySelector("video")?.ended);
-            } else {
-              await page.getByText("Video coming soon").waitFor();
-              await page.getByRole("button", { name: "Continue to booking" }).click();
-            }
+          await page.goto(
+            `${homepageUrl}/workflows/study-abroad?uuid=${process.env.STUDY_ABROAD_FIXTURE_INVITE}`,
+          );
+          const study = await page.getByRole("heading", { level: 1 }).boundingBox();
 
-            const slots = booking.locator("[data-booking-slot]");
+          const studyNav = await page.locator(".site-nav").boundingBox();
 
-            await slots
-              .first()
-              .waitFor({ timeout: 8_000 })
-              .catch(async () => {
-                assert.fail((await booking.innerText()).slice(0, 400));
-              });
-            const chosen = await slots.first().getAttribute("data-booking-slot");
+          assert.ok(work && study && studyNav);
+          assert.ok(study.y - studyNav.y - studyNav.height >= (width === 1440 ? 47 : 31));
+          assert.ok(Math.abs(study.x - work.x) <= 1);
 
-            assert.ok(chosen);
-            await slots.first().click();
-            await booking.getByRole("button", { name: "Book it" }).click();
-            const confirm = booking.getByRole("button", { name: "Confirm booking" });
-
-            await confirm.click();
-            await booking.getByText("Enter your name.").waitFor();
-            await booking.getByText("Enter your email address.").waitFor();
-            assert.equal(await booking.getByLabel("Note").count(), 0);
-            await booking.getByLabel("Name").fill("Test <Shopper> & Team");
-            await booking.getByLabel("Email").fill(`${engine}@example.test`);
-            if (engine === "chromium") {
-              await setShoppingFixture({
-                busy: [
-                  { start: chosen, end: new Date(Date.parse(chosen) + 30 * 60_000).toISOString() },
-                ],
-              });
-              await confirm.click();
-              await booking
-                .getByText("That time is no longer available. Choose another slot.")
-                .waitFor();
-              await slots.first().click();
-              await booking.getByRole("button", { name: "Book it" }).click();
-              assert.equal(await booking.getByLabel("Name").inputValue(), "Test <Shopper> & Team");
-              assert.equal(await booking.getByLabel("Email").inputValue(), "chromium@example.test");
-            }
-
-            if (engine === "webkit") {
-              await setShoppingFixture({ loseCalendarAcknowledgement: true });
-            } else {
-              await setShoppingFixture({
-                meetReady: false,
-                meetReadsRemaining: 2,
-                guestVersionConflict: true,
-              });
-            }
-
-            await confirm.click();
-            if (engine === "webkit") {
-              const retry = booking.getByRole("button", { name: "Retry booking" });
-
-              await retry.waitFor();
-              allowFixtureIp = false;
-              await retry.click();
-              await booking
-                .getByText("Booking is unavailable. Please try again later or email Freeman.")
-                .waitFor();
-              assert.ok(await retry.isEnabled());
-              assert.ok(
-                await booking
-                  .getByRole("button", { name: "Back", exact: true })
-                  .last()
-                  .isDisabled(),
-              );
-              allowFixtureIp = true;
-              await retry.click();
-            }
-
-            await booking.getByRole("heading", { name: "Call confirmed" }).waitFor();
-            const recorded = await (await fetch(bookingFixtureControl())).json();
-
-            assert.deepEqual(recorded.writes, ["create", "invite"]);
-            assert.equal(recorded.invitePreconditions, engine === "chromium" ? 1 : 0);
-            assert.equal(
-              await booking.getByRole("button", { name: "Retry invitation" }).count(),
-              0,
-            );
-            assert.equal(recorded.events.length, 1);
-            assert.equal(recorded.events[0].visibility, "private");
-            assert.match(recorded.events[0].description, /Test &lt;Shopper&gt; &amp; Team/);
-            assert.deepEqual(recorded.events[0].attendees, [{ email: `${engine}@example.test` }]);
-            assert.equal(recorded.airtableRequests, 0);
-            assert.deepEqual(recorded.calls, []);
-
-            if (engine === "chromium") {
-              breakPlayback = true;
-              await page.reload();
-              await clip.waitFor();
-              await clip.evaluate((video: HTMLVideoElement) => void video.play().catch(() => {}));
-              await page.getByText("The video is unavailable.").waitFor();
-              assert.equal(
-                await page.getByRole("button", { name: "Continue to booking" }).isVisible(),
-                true,
-              );
-            }
-          } finally {
-            await page.close();
+          await page.goto(homepageUrl);
+          if (width < 700) {
+            await page.getByRole("link", { name: "Explore services" }).click();
           }
+
+          await page.getByRole("link", { name: "Shopping Assistant", exact: true }).click();
+          await page.waitForURL(`**${shoppingPath}`);
+
+          const intro = page.getByRole("heading", { name: shoppingTitle, level: 1 });
+
+          const clip = page.getByLabel("Shopping assistant demo");
+
+          await intro.waitFor();
+          await page
+            .getByRole("heading", { name: "See the journey from enquiry to checkout" })
+            .waitFor();
+          assert.equal(await page.getByText("Demo transcript").count(), 0);
+          assert.equal(await clip.getAttribute("poster"), `${shoppingMediaPath}/poster.png`);
+          assert.match(await page.locator(".shopping-price").innerText(), /£5.*25 minutes/);
+          assert.equal(
+            await page.locator(`link[rel="canonical"][href$="${shoppingPath}"]`).count(),
+            1,
+          );
+
+          const [heading, frame, header] = await Promise.all([
+            intro.boundingBox(),
+            page.locator(".shopping-hero").boundingBox(),
+            page.locator(".site-nav").boundingBox(),
+          ]);
+
+          assert.ok(heading && frame && header);
+          assert.ok(heading.y - header.y - header.height >= (width === 1440 ? 47 : 31));
+          assert.ok(Math.abs(work.x - frame.x) <= 1);
+          assert.ok(Math.abs(work.width - frame.width) <= 1);
+
+          await page.keyboard.press("Tab");
+          await page.getByRole("link", { name: "Watch the demo" }).focus();
+          assert.equal(
+            await page
+              .getByRole("link", { name: "Watch the demo" })
+              .evaluate((link: Element) => link.matches(":focus-visible")),
+            true,
+          );
+          assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+          const theme = await page.locator("html").getAttribute("data-theme");
+
+          await page.getByRole("switch", { name: "Dark mode" }).click();
+          assert.notEqual(await page.locator("html").getAttribute("data-theme"), theme);
+
+          if (width !== (engine === "chromium" ? 1440 : 390)) {
+            continue;
+          }
+
+          await setShoppingFixture({ reset: true });
+          if (engine === "chromium") {
+            await clip.evaluate((video: HTMLVideoElement) => {
+              video.textTracks[0].mode = "showing";
+
+              return video.play();
+            });
+            await page.waitForFunction(
+              () => document.querySelector("video")?.textTracks[0].cues?.length === 1,
+            );
+          } else {
+            await clip.dispatchEvent("error");
+            await page.getByText("The video is unavailable.").waitFor();
+            await page.getByRole("link", { name: "Book a store walkthrough" }).click();
+          }
+
+          const booking = page.getByRole("region", { name: "Choose a time" });
+
+          const slots = booking.locator("[data-booking-slot]");
+
+          await slots.first().click();
+          await booking.getByRole("button", { name: "Book it" }).click();
+          const pay = booking.getByRole("button", { name: "Pay £5 via Stripe" });
+
+          await pay.click();
+          await booking.getByText("Enter your name.").waitFor();
+          await booking.getByText("Enter your email address.").waitFor();
+          await booking.getByLabel("Name").fill("Test Shopper");
+          await booking.getByLabel("Email").fill(`${engine}@example.test`);
+          await page.route(STRIPE_FIXTURE_CHECKOUT, (route: FixtureRoute) =>
+            route.fulfill({ body: "Stripe hosted Checkout fixture", contentType: "text/html" }),
+          );
+
+          await pay.click();
+          await page.waitForURL(STRIPE_FIXTURE_CHECKOUT);
+          assert.equal(await page.getByText("Stripe hosted Checkout fixture").isVisible(), true);
+          const readFixture = async () => (await fetch(bookingFixtureControl())).json();
+
+          const started = await readFixture();
+
+          assert.equal(started.checkout.amount, 500);
+          assert.equal(started.checkout.currency, "gbp");
+          assert.deepEqual(started.writes, []);
+          assert.equal((await deliverCheckout(false)).status, 400);
+          assert.equal((await deliverCheckout()).status, 204);
+          assert.deepEqual((await readFixture()).writes, []);
+
+          const returned = new URL(
+            started.checkout.successUrl.replace("{CHECKOUT_SESSION_ID}", started.checkout.id),
+          );
+
+          assert.equal(returned.searchParams.get("session_id"), started.checkout.id);
+          assert.equal(returned.hash, "#booking-status");
+
+          const returnPage = await page.goto(
+            homepageUrl + returned.pathname + returned.search + returned.hash,
+          );
+
+          assert.equal(returnPage?.headers()["referrer-policy"], "strict-origin");
+          const statusPanel = page.locator("#booking-status");
+
+          await statusPanel
+            .getByRole("heading", { name: "Confirming your payment…", level: 2 })
+            .waitFor();
+          assert.ok(await intro.isVisible());
+          assert.ok(await clip.isVisible());
+          assert.ok(
+            await page.getByRole("heading", { name: "A walkthrough for your store." }).isVisible(),
+          );
+          assert.equal(
+            await page.getByRole("link", { name: "View booking status" }).getAttribute("href"),
+            "#booking-status",
+          );
+          assert.equal(await page.getByRole("region", { name: "Choose a time" }).count(), 0);
+
+          await page.waitForFunction(() => {
+            const panel = document.querySelector("#booking-status")?.getBoundingClientRect();
+
+            const nav = document.querySelector(".site-nav")?.getBoundingClientRect();
+
+            return !!(panel && nav && panel.top >= nav.bottom && panel.top < innerHeight);
+          });
+
+          assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+          assert.equal(
+            await statusPanel.getByRole("heading", { name: "Booking confirmed" }).count(),
+            0,
+          );
+          assert.equal(
+            await page.getByRole("link", { name: "Contact me for help" }).isVisible(),
+            true,
+          );
+
+          await setShoppingFixture({ paid: true });
+          await page.getByRole("heading", { name: "Payment received" }).waitFor();
+          assert.deepEqual((await readFixture()).writes, []);
+          if (engine === "webkit") {
+            const { startsAt } = started.checkout.metadata;
+
+            await setShoppingFixture({
+              busy: [
+                {
+                  start: startsAt,
+                  end: new Date(Date.parse(startsAt) + 25 * 60_000).toISOString(),
+                },
+              ],
+            });
+          }
+
+          assert.equal((await deliverCheckout()).status, 204);
+          assert.equal((await deliverCheckout()).status, 204);
+
+          const settled = await readFixture();
+
+          assert.deepEqual(settled.writes, engine === "chromium" ? ["create", "invite"] : []);
+          assert.equal(settled.refunds, engine === "chromium" ? 0 : 1);
+          assert.equal(settled.airtableRequests, 0);
+
+          if (engine === "chromium") {
+            const [event] = settled.events;
+
+            assert.equal(event.visibility, "private");
+            assert.deepEqual(event.attendees, [{ email: "chromium@example.test" }]);
+            assert.equal(event.hangoutLink, "https://meet.google.com/fixture");
+            assert.equal(
+              Date.parse(event.end.dateTime) - Date.parse(event.start.dateTime),
+              25 * 60_000,
+            );
+          }
+
+          await statusPanel
+            .getByRole("heading", {
+              name: engine === "chromium" ? "Booking confirmed" : "Payment refunded",
+            })
+            .waitFor();
+          assert.equal(await page.getByRole("button", { name: "Retry invitation" }).count(), 0);
+          assert.equal(await page.getByRole("region", { name: "Choose a time" }).count(), 0);
+
+          await page.goto(`${homepageUrl}${shoppingPath}?checkout=returned&session_id=invalid`);
+          await page.getByRole("heading", { name: "We couldn’t check your booking" }).waitFor();
+          assert.equal(await page.getByRole("heading", { name: "Booking confirmed" }).count(), 0);
+        } finally {
+          await page.close();
         }
-      } finally {
-        await browser.close();
       }
-    },
-  );
+    } finally {
+      await browser.close();
+    }
+  });
 }

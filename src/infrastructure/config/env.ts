@@ -54,3 +54,69 @@ export function getRateLimitHmacSecret() {
 export function isVercelRuntime() {
   return process.env.VERCEL === "1";
 }
+
+export function getShoppingAssistantPrice(configured = process.env.SHOPPING_ASSISTANT_PRICE_PENCE) {
+  const value = configured?.trim() || "500";
+
+  const amount = Number(value);
+
+  return /^\d+$/.test(value) && (amount === 0 || (amount >= 30 && amount <= 100_000))
+    ? amount
+    : null;
+}
+
+export function getStripeConfig() {
+  const apiKey = process.env.STRIPE_SECRET_KEY?.trim();
+
+  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET?.trim();
+
+  const requiredMode = process.env.VERCEL_ENV === "production" ? "live" : "test";
+
+  if (
+    !apiKey ||
+    !new RegExp(`^(?:sk|rk)_${requiredMode}_`).test(apiKey) ||
+    !webhookSecret?.startsWith("whsec_")
+  ) {
+    return null;
+  }
+
+  return { apiKey, webhookSecret, live: requiredMode === "live" };
+}
+
+function getShoppingAssistantCalendarId() {
+  const id = process.env.SHOPPING_ASSISTANT_TEST_CALENDAR_ID?.trim().toLowerCase();
+
+  const defaultId = process.env.GOOGLE_CALENDAR_ID?.trim().toLowerCase();
+
+  return defaultId && defaultId !== "primary" && id && id !== "primary" && id !== defaultId
+    ? id
+    : null;
+}
+
+export function getShoppingAssistantCalendarConfig() {
+  const config = getGoogleCalendarConfig();
+
+  if (process.env.VERCEL_ENV !== "preview") {
+    return config;
+  }
+
+  const calendarId = getShoppingAssistantCalendarId();
+
+  if (!calendarId) {
+    throw new Error("Shopping Assistant preview requires a separate Calendar.");
+  }
+
+  return { ...config, calendarId };
+}
+
+export function isShoppingBookingReady(amount: number | null) {
+  if (amount === null) {
+    return false;
+  }
+
+  if (process.env.VERCEL_ENV === "preview" && !getShoppingAssistantCalendarId()) {
+    return false;
+  }
+
+  return amount === 0 || getStripeConfig() !== null;
+}

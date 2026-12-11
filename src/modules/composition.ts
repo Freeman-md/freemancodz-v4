@@ -8,12 +8,15 @@ import {
   getNotificationOwnerEmail,
   getResendConfig,
   getRateLimitHmacSecret,
+  getStripeConfig,
+  getShoppingAssistantCalendarConfig,
 } from "@/infrastructure/config/env";
 import { createPrismaClient, prisma } from "@/infrastructure/database/prisma";
 import { GoogleCalendarClient } from "@/infrastructure/google-calendar/client";
 import { CalendarAvailabilityService } from "@/infrastructure/google-calendar/service";
 import { logger } from "@/infrastructure/logging/logger";
 import { ResendClient } from "@/infrastructure/resend/client";
+import { StripeCheckoutClient } from "@/infrastructure/stripe/client";
 import { VercelBlobClient } from "@/infrastructure/vercel/blob-client";
 import { ContactRequestRepository, ContactService } from "./contact";
 import { NotificationService } from "./notification";
@@ -26,7 +29,7 @@ import {
 import { RateLimitRepository } from "./rate-limit/repository";
 import { RateLimitService } from "./rate-limit/service";
 import { ShoppingAssistantBookingService } from "./shopping-assistant";
-import { WalkthroughBookingService } from "./walkthrough-booking";
+import { BOOKING_SCHEDULE, WalkthroughBookingService } from "./walkthrough-booking";
 import { OUTREACH_BASE_ID, StudyAbroadRepository, StudyAbroadService } from "./study-abroad";
 
 const notificationService = new NotificationService(
@@ -46,16 +49,32 @@ export const publicPortfolioService = new PublicPortfolioService(
 
 const googleCalendar = new GoogleCalendarClient(getGoogleCalendarConfig);
 
+const calendarAvailability = new CalendarAvailabilityService(googleCalendar);
+
 const walkthroughBooking = new WalkthroughBookingService(
-  new CalendarAvailabilityService(googleCalendar),
+  calendarAvailability,
   googleCalendar,
   logger,
 );
 
+export const stripeCheckout = new StripeCheckoutClient(getStripeConfig);
+
+const shoppingGoogle = new GoogleCalendarClient(getShoppingAssistantCalendarConfig);
+
+const shoppingCalendar = new WalkthroughBookingService(
+  new CalendarAvailabilityService(shoppingGoogle),
+  shoppingGoogle,
+  logger,
+  undefined,
+  { ...BOOKING_SCHEDULE, durationMinutes: 25, stepMinutes: BOOKING_SCHEDULE.durationMinutes },
+);
+
 export const shoppingAssistantBooking = new ShoppingAssistantBookingService(
-  walkthroughBooking,
+  shoppingCalendar,
   new RateLimitService(new RateLimitRepository(prisma), getRateLimitHmacSecret),
   getRateLimitHmacSecret,
+  stripeCheckout,
+  shoppingGoogle,
 );
 
 export const studyAbroadService = new StudyAbroadService(

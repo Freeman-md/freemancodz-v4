@@ -9,8 +9,15 @@ const clientSnapshot = () => true;
 
 const serverSnapshot = () => false;
 
-const excludeStudyAbroadInvites: BeforeSend = (event) => {
-  const { pathname } = new URL(event.url, window.location.origin);
+const excludePrivateVisits: BeforeSend = (event) => {
+  const { pathname, searchParams } = new URL(event.url, window.location.origin);
+
+  if (
+    pathname.replace(/\/$/, "") === "/services/shopping-assistant" &&
+    searchParams.has("session_id")
+  ) {
+    return null;
+  }
 
   return pathname.replace(/\/$/, "") === "/workflows/study-abroad" ? null : event;
 };
@@ -19,5 +26,5 @@ export function SiteAnalytics() {
   // Analytics reads search params that are unavailable in Next's 404 render.
   const mounted = useSyncExternalStore(subscribe, clientSnapshot, serverSnapshot);
 
-  return mounted ? <Analytics beforeSend={excludeStudyAbroadInvites} /> : null;
+  return mounted ? <Analytics beforeSend={excludePrivateVisits} /> : null;
 }

@@ -17,12 +17,14 @@ type BookingPanelProps = BookingActions & {
   title: string;
   meetingTitle: string;
   includeNote?: boolean;
+  submitLabel?: string;
 };
 
 export function BookingPanel({
   title,
   meetingTitle,
   includeNote = false,
+  submitLabel = "Confirm booking",
   loadSlots,
   submitBooking,
 }: BookingPanelProps) {
@@ -168,11 +170,7 @@ export function BookingPanel({
                   form={formId}
                   disabled={flow.isBooking || flow.blocked}
                 >
-                  {flow.isBooking
-                    ? "Confirming…"
-                    : flow.needsRetry
-                      ? "Retry booking"
-                      : "Confirm booking"}
+                  {flow.isBooking ? "Confirming…" : flow.needsRetry ? "Retry booking" : submitLabel}
                 </Button>
               </>
             )}

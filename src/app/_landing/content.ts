@@ -104,6 +104,7 @@ export const steps = [
 export const projects = [
   {
     id: "jpscents",
+    caseStudy: "/work/jpscents",
     title: "JPScents checkout",
     image: "/images/landing/moments/checklist.svg",
     width: 84,
@@ -126,6 +127,7 @@ export const projects = [
   },
   {
     id: "debby-art-prints",
+    caseStudy: "/work/debby-arts",
     title: "Scoping a creative request",
     image: "/images/landing/moments/voice-mic.svg",
     width: 62,
@@ -148,6 +150,7 @@ export const projects = [
   },
   {
     id: "pay4me",
+    caseStudy: "/work/pay4me-withradius",
     title: "Making payments clearer",
     image: "/images/landing/moments/success.svg",
     width: 86,
@@ -192,6 +195,7 @@ export const projects = [
   },
   {
     id: "email-pa",
+    caseStudy: "/work/email-pa",
     title: "Turning emails into next actions",
     image: "/images/landing/moments/food.svg",
     width: 72,
@@ -214,6 +218,7 @@ export const projects = [
   },
   {
     id: "across-the-horizon",
+    caseStudy: "/work/across-the-horizon",
     title: "Helping students explore options",
     image: "/images/landing/moments/building.svg",
     width: 72,

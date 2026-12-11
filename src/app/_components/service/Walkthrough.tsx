@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState, type ReactNode } from "react";
-import { Button } from "@/app/_components/ui/Button";
 
 export type WalkthroughMedia = {
   video: string;
@@ -12,14 +11,12 @@ export type WalkthroughMedia = {
 export function Walkthrough({
   media,
   label,
-  transcript,
   children,
   defaultCaptions,
 }: {
   media: WalkthroughMedia | null;
   label: string;
-  transcript?: ReactNode;
-  children: ReactNode;
+  children?: ReactNode;
   defaultCaptions?: boolean;
 }) {
   const [revealed, setRevealed] = useState(false);
@@ -45,7 +42,7 @@ export function Walkthrough({
           controls
           playsInline
           preload={media.poster ? "none" : "metadata"}
-          onEnded={reveal}
+          onEnded={children ? reveal : undefined}
           onError={() => setUnavailable(true)}
         >
           <track
@@ -61,15 +58,11 @@ export function Walkthrough({
           {unavailable ? "The video is unavailable." : "Video coming soon"}
         </div>
       )}
-      {transcript}
-      {transcript && !revealed && (
-        <Button className="home-action" onClick={reveal}>
-          Continue to booking
-        </Button>
+      {children && (
+        <div className={revealed ? "service-booking" : undefined} ref={booking} tabIndex={-1}>
+          {revealed && children}
+        </div>
       )}
-      <div className={revealed ? "service-booking" : undefined} ref={booking} tabIndex={-1}>
-        {revealed && children}
-      </div>
     </div>
   );
 }

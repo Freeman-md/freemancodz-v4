@@ -31,13 +31,25 @@ export class GoogleCalendarClient {
   }
 
   async getEvent(id: string): Promise<CalendarEvent | null> {
+    const lookup = await this.inspectEvent(id);
+
+    return lookup.status === "found" ? lookup.event : null;
+  }
+
+  async inspectEvent(id: string) {
     const response = await this.call(this.eventPath(id), {}, [404, 410]);
 
-    if (response.status === 404 || response.status === 410) {
-      return null;
+    if (response.status === 404) {
+      return { status: "missing" } as const;
     }
 
-    return parseEventLookup(await response.json());
+    if (response.status === 410) {
+      return { status: "cancelled" } as const;
+    }
+
+    const event = parseEventLookup(await response.json());
+
+    return event ? ({ status: "found", event } as const) : ({ status: "cancelled" } as const);
   }
 
   async createEvent(input: {

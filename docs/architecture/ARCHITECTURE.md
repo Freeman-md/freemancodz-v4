@@ -20,7 +20,7 @@ On 27 November 2026 Freeman requested retirement of the portfolio assistant. The
 
 [ADR-0005](adr/0005-study-abroad-call-booking.md) adds UUID-authorised booking actions to that route. Study Abroad owns booking policy and Airtable record mapping. The Google Calendar infrastructure client owns OAuth and provider requests, and its service calculates availability from the schedule Study Abroad supplies. Calendar owns availability and invitations. Airtable stores the prospect-linked booking.
 
-[ADR-0007](adr/0007-shared-service-layout-and-walkthrough-booking.md) adds the shared service frame and Calendar booking module. Shopping Assistant owns the public booking guard and request binding. Study Abroad keeps UUID validation and Airtable persistence before invitation. Public demo media uses a separate store from the private Study Abroad assets.
+[ADR-0007](adr/0007-shared-service-layout-and-walkthrough-booking.md) adds the shared service frame and Calendar booking module. Shopping Assistant owns the public booking guard and request binding. Study Abroad keeps UUID validation and Airtable persistence before invitation. Public demo media uses a separate store from the private Study Abroad assets. [ADR-0008](adr/0008-hosted-paid-shopping-appointments.md) adds configurable Stripe Checkout, signature-verified fulfilment and Stripe-owned refunds to Shopping Assistant.
 
 Study Abroad, Contact, Notification and Portfolio expose named server-only `index.ts` entrypoints. Composition imports their constructors and wires the configured services. App routes and maintenance entrypoints use composition for configured services. A barrel re-export preserves the same import restrictions as the source file.
 

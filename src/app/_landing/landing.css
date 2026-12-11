@@ -23,56 +23,15 @@
   background-image: linear-gradient(90deg, var(--accent), var(--accent));
 }
 
-.studio-landing header > div.studio-nav {
-  background-color: color-mix(
-    in srgb,
-    var(--nav) calc(38% + var(--nav-scroll, 0) * 62%),
-    transparent
-  );
-  border-color: color-mix(in srgb, var(--line) 70%, transparent);
-}
-.studio-landing .studio-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.studio-landing .studio-wordmark {
-  position: relative;
-}
-.studio-landing .studio-wordmark img {
-  opacity: 0;
-}
-.studio-landing .studio-wordmark::after {
-  position: absolute;
-  inset: 0;
-  background: var(--ink);
-  content: "";
-  mask: url("/images/landing/wordmark.svg") center / contain no-repeat;
-}
 .studio-landing a:focus-visible,
 .studio-landing button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
-@media (max-width: 390px) {
-  .studio-landing .studio-nav {
-    gap: 8px;
-  }
-  .studio-landing .studio-actions {
-    gap: 6px;
-  }
-  .studio-landing .studio-actions a {
-    min-width: 84px !important;
-    padding-inline: 12px;
-  }
-}
-
-.studio-landing .studio-actions a.bg-brand-blue,
 .studio-landing main section a.bg-black {
   background-color: var(--button);
   color: var(--button-ink);
 }
-.studio-landing .studio-actions a.bg-brand-blue:hover,
 .studio-landing main section a.bg-black:hover {
   background-color: var(--button-hover);
 }
@@ -219,27 +178,6 @@ html:has(.studio-landing) {
   height: 100%;
 }
 
-.studio-landing .studio-contact {
-  height: 40px;
-  padding-inline: 20px;
-  font-size: 14px;
-  line-height: 1.1;
-}
-
-.studio-landing .landing-skip {
-  position: absolute;
-  z-index: 60;
-  top: 8px;
-  left: 8px;
-  padding: 8px 16px;
-  background: var(--panel);
-  transform: translateY(-200%);
-}
-
-.studio-landing .landing-skip:focus {
-  transform: translateY(0);
-}
-
 .studio-landing .landing-anchor {
   position: absolute;
   top: 0;
@@ -282,4 +220,76 @@ html:has(.studio-landing) {
 
 .studio-landing .testimonials-marquee-track:focus-within {
   animation-play-state: paused;
+}
+
+.studio-landing .landing-services-mobile {
+  display: none;
+  align-items: center;
+  min-height: 44px;
+  gap: 8px;
+  margin-top: 8px;
+  color: var(--accent);
+  font-size: 14px;
+  text-underline-offset: 4px;
+  text-decoration: underline;
+}
+
+.studio-landing .landing-offers {
+  padding: clamp(64px, 9vw, 112px) var(--page-gutter);
+  background: var(--canvas);
+}
+
+.studio-landing .landing-offers h2 {
+  max-width: 16ch;
+  text-wrap: balance;
+}
+
+.studio-landing .landing-offer-list {
+  display: grid;
+  gap: 24px;
+  margin-top: clamp(24px, 5vw, 48px);
+}
+
+.studio-landing .landing-offer {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  gap: clamp(20px, 4vw, 56px);
+  align-items: center;
+  padding: clamp(20px, 3vw, 36px);
+  border: 1px solid var(--line);
+  border-radius: var(--panel-radius);
+  background: var(--chip);
+}
+
+.studio-landing .landing-offer-copy {
+  display: grid;
+  gap: 16px;
+  color: var(--muted);
+}
+
+.studio-landing .landing-offer-poster {
+  width: 100%;
+  border-radius: 16px;
+  background: var(--panel);
+}
+
+.studio-landing .landing-offer-link {
+  display: inline-flex;
+  width: fit-content;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 767px) {
+  .studio-landing .landing-services-mobile {
+    display: inline-flex;
+  }
+
+  .studio-landing .landing-offer {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

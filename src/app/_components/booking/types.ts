@@ -14,6 +14,7 @@ export type BookingAvailability =
 export type BookingConfirmation = { status: "confirmed" | "invitation_pending"; startsAt: string };
 
 export type BookingResult =
+  | { status: "checkout"; url: string }
   | BookingConfirmation
   | { status: "slot_taken" }
   | { status: "booking_pending"; message?: string }
@@ -21,5 +22,5 @@ export type BookingResult =
 
 export type BookingActions = {
   loadSlots: () => Promise<BookingAvailability>;
-  submitBooking: (request: BookingRequest) => Promise<BookingResult>;
+  submitBooking: (request: BookingRequest, attemptStartedAt: number) => Promise<BookingResult>;
 };

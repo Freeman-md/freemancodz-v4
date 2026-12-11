@@ -28,6 +28,22 @@ The [retirement notes](assistant-retirement.md) describe assistant/provider remo
 
 [ADR-0007](architecture/adr/0007-shared-service-layout-and-walkthrough-booking.md) uses the configured Google Calendar. Public booking requires Vercel ingress, matching HTTPS origin, the Vercel client IP header and working Prisma access to the existing rate limits with `RATE_LIMIT_HMAC_SECRET`. Keep that secret stable for accepted-attempt recovery. A private event without a guest is an organiser-visible hold. Verify the contact details and provider state before resolving it manually.
 
-The Shopping Assistant uses the separate public store `freemancodz-v4-public-media`. Keep the prior matching set under `shopping-assistant/archive/<version>/`. Upload the approved PNG poster to `shopping-assistant/current/poster.png` and English WebVTT to `shopping-assistant/current/captions.vtt` first. Upload the landscape MP4 to `shopping-assistant/current/walkthrough.mp4` last. The page checks the MP4 URL to decide when to show the player.
+### Price, Stripe and Calendar
+
+- Set `SHOPPING_ASSISTANT_PRICE_PENCE` to a GBP amount in pence. The default is `500`. Set `0` for free booking through the same Calendar. A positive price without Stripe configuration shows the contact email. Keep Stripe configuration and the endpoint in place until in-flight Checkouts settle.
+- Set `STRIPE_SECRET_KEY` to a server-only restricted key that can create and read Checkout Sessions, read and update Payment Intents, and read charges and create refunds. Preview accepts test keys only. Production accepts live keys only.
+- Register `POST /api/stripe/walkthrough` on the deployment’s public HTTPS origin as a Stripe webhook for `checkout.session.completed`, `checkout.session.async_payment_succeeded` and `refund.failed`. Set its own signing secret as `STRIPE_WEBHOOK_SECRET`. Confirm dashboard delivery. Stripe cannot reach a Preview behind Vercel Authentication unless the webhook is separately reachable.
+- For a hosted test, set `SHOPPING_ASSISTANT_TEST_CALENDAR_ID` in Preview to a sandbox Calendar writable through the existing Google OAuth grant and capable of creating Meet links. Use the production Calendar’s concrete ID in `GOOGLE_CALENDAR_ID` for the comparison instead of `primary`. Verify in Google Calendar that the sandbox ID belongs to a different calendar. Use a test-mode Stripe key and a separate test endpoint secret. Set the Preview and Production values separately.
+- Run an authorised test payment, check that the guest gets the Google invite with Meet, then refund before the session. The app receives no card details. Enable Stripe receipts in the Dashboard if desired.
+
+### Recovery and cancellation
+
+Stripe webhook failures return a retryable status. Match a Checkout to the Calendar using the submitted email and time shown in the Stripe Session metadata. Check the Calendar guest list and Meet link before resending the signed event from Stripe. If the selected time is gone before an event is reserved, the app requests one full refund. Watch Stripe events for pending or failed refunds and check the payment before resolving them manually.
+
+For a cancellation requested before the scheduled start, confirm its timestamp, refund the original payment in Stripe, verify Stripe accepted it, then cancel the matching Calendar event and send the calendar update. If Meet or invitation delivery is still unresolved at the appointment time, use the same reconciliation and refund process. Continue watching any pending refund to settlement. An uninvited event with uncertain state remains visible to the organiser. A Calendar ID conflict with an inconclusive read-back requires operator reconciliation in Stripe and Calendar. Do not create a second Calendar event or collect another payment before reconciling the original.
+
+### Demo media
+
+The Shopping Assistant uses the separate public store `freemancodz-v4-public-media`. Keep the prior matching set under `shopping-assistant/archive/<version>/`. Upload the approved PNG poster to `shopping-assistant/current/poster.png` and English WebVTT to `shopping-assistant/current/captions.vtt` first. Upload the landscape MP4 to `shopping-assistant/current/walkthrough.mp4` last. The booking section remains available if video playback fails.
 
 Use `cacheControlMaxAge: 60` (Vercel’s [minimum cache duration](https://vercel.com/docs/vercel-blob/public-storage#configuring-cache-duration)). Allow 60 seconds for propagation before checking the matching assets at their fixed URLs in a fresh browser session. After upload, verify MIME types, byte ranges, caption playback and the booking handoff on the existing deployment. Study Abroad keeps its independent private store and credential.

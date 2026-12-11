@@ -6,7 +6,11 @@ import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { setTimeout as delay } from "node:timers/promises";
 import { requirePassingTap, withDisposablePostgres } from "../integration/disposable-postgres.ts";
-import { startStudyAbroadProviders, TEST_INVITE } from "./study-abroad-providers.mjs";
+import {
+  STRIPE_FIXTURE_SIGNING_SECRET,
+  startStudyAbroadProviders,
+  TEST_INVITE,
+} from "./study-abroad-providers.mjs";
 
 async function freePort() {
   const socket = createServer();
@@ -148,6 +152,8 @@ export async function runStagedPortfolio(fixture, mode = "all") {
           GOOGLE_REFRESH_TOKEN: "fixture",
           GOOGLE_CALENDAR_ID: "primary",
           VERCEL: "1",
+          STRIPE_SECRET_KEY: "sk_test_disposable_fixture_only",
+          STRIPE_WEBHOOK_SECRET: STRIPE_FIXTURE_SIGNING_SECRET,
           RATE_LIMIT_HMAC_SECRET: "disposable-shopping-assistant-fixture",
         },
         stdio: ["ignore", "pipe", "pipe"],

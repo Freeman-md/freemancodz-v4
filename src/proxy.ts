@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { publishedOffers, shoppingAssistantOffer } from "@/app/_config/offers";
 
 const allowedGeneratedRoutes = new Set(["/opengraph-image", "/robots.txt", "/sitemap.xml"]);
 
@@ -26,10 +27,15 @@ export async function proxy(req: NextRequest) {
     return new NextResponse("Not found", { status: 404 });
   }
 
-  if (normalizedPath === "/workflows/study-abroad") {
+  const privateInvite = normalizedPath === "/workflows/study-abroad";
+
+  const checkoutReturn =
+    normalizedPath === shoppingAssistantOffer.path && req.nextUrl.searchParams.has("session_id");
+
+  if (privateInvite || checkoutReturn) {
     const response = NextResponse.next();
 
-    response.headers.set("Referrer-Policy", "no-referrer");
+    response.headers.set("Referrer-Policy", privateInvite ? "no-referrer" : "strict-origin");
 
     return response;
   }
@@ -37,7 +43,7 @@ export async function proxy(req: NextRequest) {
   const isAllowedRoute =
     normalizedPath === "/" ||
     normalizedPath === "/work" ||
-    normalizedPath === "/services/shopping-assistant" ||
+    publishedOffers.some(({ path }) => path === normalizedPath) ||
     /^\/work\/[^/]+$/.test(normalizedPath) ||
     allowedGeneratedRoutes.has(path);
 

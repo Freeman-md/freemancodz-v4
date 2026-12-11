@@ -48,8 +48,6 @@
 }
 
 .public-site {
-  --site-header-top: max(16px, env(safe-area-inset-top));
-  --site-nav-height: 58px;
   --service-nav-clearance: 48px;
 }
 
@@ -112,11 +110,5 @@
 @media (max-width: 700px), (max-height: 530px) and (orientation: landscape) {
   .public-site {
     --service-nav-clearance: 32px;
-  }
-}
-
-@media (max-height: 530px) and (orientation: landscape) {
-  .public-site {
-    --site-header-top: max(24px, env(safe-area-inset-top));
   }
 }
