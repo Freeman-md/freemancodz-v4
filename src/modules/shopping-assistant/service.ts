@@ -13,6 +13,8 @@ import type { StripeCheckoutClient } from "@/infrastructure/stripe/client";
 import type { RateLimitService } from "@/modules/rate-limit/service";
 import type { WalkthroughBookingService } from "@/modules/walkthrough-booking";
 
+import type { ShoppingWalkthroughEmailDelivery } from "./email-delivery";
+
 const minute = 60_000;
 
 const title = "Shopping Assistant walkthrough call";
@@ -35,6 +37,10 @@ export class ShoppingAssistantBookingService {
     >,
     private readonly calendar: Pick<GoogleCalendarClient, "inspectEvent">,
     private readonly now = () => Date.now(),
+    private readonly brandedEmail?: {
+      enabled: () => boolean;
+      delivery: Pick<ShoppingWalkthroughEmailDelivery, "payment" | "booking">;
+    },
   ) {}
 
   async getSlots(ip: string, paid: boolean): Promise<ShoppingAvailability> {
@@ -119,6 +125,8 @@ export class ShoppingAssistantBookingService {
       return { status: "denied" };
     }
 
+    const delivery = this.brandedEmail?.enabled() ? "resend-v1" : undefined;
+
     const url = await this.stripe.create({
       attemptId: details.attemptId,
       amount,
@@ -130,7 +138,8 @@ export class ShoppingAssistantBookingService {
         purpose: "shopping_walkthrough",
         amount: String(amount),
         eventId: slot.id,
-        proof: this.checkoutProof(details, amount, slot.id),
+        ...(delivery && { delivery }),
+        proof: this.checkoutProof(details, amount, slot.id, delivery),
       },
     });
 
@@ -197,13 +206,52 @@ export class ShoppingAssistantBookingService {
       return;
     }
 
+    const branded = details.delivery ? this.brandedEmail?.delivery : undefined;
+
+    if (details.delivery && !branded) {
+      throw new Error("Branded walkthrough delivery is unavailable.");
+    }
+
+    const paymentEmail = {
+      intent: payment.paymentIntent,
+      createdAt: payment.paymentCreatedAt,
+      emails: payment.emails,
+    };
+
+    const paymentEmailReady =
+      !branded ||
+      (await branded.payment(paymentEmail, details, payment.receiptUrl).then(
+        () => true,
+        () => false,
+      ));
+
     const result = await this.reserveAndInvite(details, {
       sessionId: payment.id,
       eventId: details.eventId,
+      branded: Boolean(branded),
     });
 
     switch (result.status) {
       case "confirmed":
+        if (branded && !payment.emails.booking.sent) {
+          if (!paymentEmailReady) {
+            throw new Error("The walkthrough payment email is pending.");
+          }
+
+          const lookup = await this.calendar.inspectEvent(details.eventId);
+
+          if (
+            lookup.status !== "found" ||
+            Date.parse(result.startsAt) <= this.now() ||
+            lookup.event.startsAt !== result.startsAt ||
+            lookup.event.bookingKey !== this.reservationProof(details.eventId, details, payment.id)
+          ) {
+            throw new Error("The walkthrough event changed before the booking email.");
+          }
+
+          await branded.booking(paymentEmail, details, lookup.event);
+        }
+
         await this.stripe.markFulfilled(payment.paymentIntent);
 
         return;
@@ -220,7 +268,10 @@ export class ShoppingAssistantBookingService {
   private verifyCheckout(payment: Awaited<ReturnType<StripeCheckoutClient["readPayment"]>>) {
     const details = shoppingCheckoutMetadataSchema.parse(payment.metadata);
 
-    if (this.checkoutProof(details, details.amount, details.eventId) !== details.proof) {
+    if (
+      this.checkoutProof(details, details.amount, details.eventId, details.delivery) !==
+      details.proof
+    ) {
       throw new Error("The walkthrough checkout cannot be verified.");
     }
 
@@ -233,7 +284,7 @@ export class ShoppingAssistantBookingService {
 
   private async reserveAndInvite(
     { attemptId, name, email, startsAt }: ShoppingBookingInput,
-    checkout: { sessionId: string; eventId: string } | null,
+    checkout: { sessionId: string; eventId: string; branded: boolean } | null,
     beforeInsert?: () => Promise<boolean>,
   ) {
     const details = { attemptId, name, email, startsAt };
@@ -291,6 +342,7 @@ export class ShoppingAssistantBookingService {
       reservation,
       email,
       () => !checkout || Date.parse(startsAt) > this.now(),
+      !checkout?.branded,
     );
   }
 
@@ -338,6 +390,7 @@ export class ShoppingAssistantBookingService {
     { attemptId, startsAt, name, email }: ShoppingBookingInput,
     amount: number,
     eventId: string,
+    delivery?: "resend-v1",
   ) {
     return createHmac("sha256", this.getSecret())
       .update(
@@ -350,6 +403,7 @@ export class ShoppingAssistantBookingService {
           email,
           amount,
           "gbp",
+          ...(delivery ? [delivery] : []),
         ]),
       )
       .digest("hex");

@@ -9,6 +9,7 @@ import {
   getResendConfig,
   getRateLimitHmacSecret,
   getStripeConfig,
+  isBrandedWalkthroughEmailEnabled,
   getShoppingAssistantCalendarConfig,
 } from "@/infrastructure/config/env";
 import { createPrismaClient, prisma } from "@/infrastructure/database/prisma";
@@ -20,6 +21,7 @@ import { StripeCheckoutClient } from "@/infrastructure/stripe/client";
 import { VercelBlobClient } from "@/infrastructure/vercel/blob-client";
 import { ContactRequestRepository, ContactService } from "./contact";
 import { NotificationService } from "./notification";
+import { walkthroughBookingEmail, walkthroughPaymentEmail } from "./notification/email/walkthrough";
 import {
   PortfolioSeedService,
   PrismaPortfolioSeedRepository,
@@ -29,11 +31,14 @@ import {
 import { RateLimitRepository } from "./rate-limit/repository";
 import { RateLimitService } from "./rate-limit/service";
 import { ShoppingAssistantBookingService } from "./shopping-assistant";
+import { ShoppingWalkthroughEmailDelivery } from "./shopping-assistant/email-delivery";
 import { BOOKING_SCHEDULE, WalkthroughBookingService } from "./walkthrough-booking";
 import { OUTREACH_BASE_ID, StudyAbroadRepository, StudyAbroadService } from "./study-abroad";
 
+const resend = new ResendClient(getResendConfig);
+
 const notificationService = new NotificationService(
-  new ResendClient(getResendConfig),
+  resend,
   () => ({ adminEmail: getNotificationOwnerEmail(), fromEmail: getResendConfig().fromEmail }),
   logger,
 );
@@ -75,6 +80,17 @@ export const shoppingAssistantBooking = new ShoppingAssistantBookingService(
   getRateLimitHmacSecret,
   stripeCheckout,
   shoppingGoogle,
+  undefined,
+  {
+    enabled: isBrandedWalkthroughEmailEnabled,
+    delivery: new ShoppingWalkthroughEmailDelivery(
+      resend,
+      stripeCheckout,
+      () => ({ from: getResendConfig().fromEmail, replyTo: getNotificationOwnerEmail() }),
+      { payment: walkthroughPaymentEmail, booking: walkthroughBookingEmail },
+      logger,
+    ),
+  },
 );
 
 export const studyAbroadService = new StudyAbroadService(

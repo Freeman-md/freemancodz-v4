@@ -16,6 +16,7 @@ if (fixtureOrigin) {
   const origins = new Map([
     ["https://api.airtable.com", "/airtable"],
     ["https://api.stripe.com", "/stripe"],
+    ["https://api.resend.com", "/resend"],
     ["https://www.googleapis.com", "/google"],
     ["https://oauth2.googleapis.com", "/google"],
   ]);
@@ -60,6 +61,12 @@ export async function startStudyAbroadProviders() {
   const calls = new Map();
 
   const writes = [];
+
+  const messages = new Map();
+
+  let emailMetadata = {};
+
+  let loseEmailMarkerAcknowledgement = false;
 
   let checkout;
 
@@ -106,6 +113,9 @@ export async function startStudyAbroadProviders() {
         events.clear();
         calls.clear();
         writes.length = 0;
+        messages.clear();
+        emailMetadata = {};
+        loseEmailMarkerAcknowledgement = false;
         airtableRequests = 0;
         busy = [];
         meetReady = true;
@@ -118,6 +128,8 @@ export async function startStudyAbroadProviders() {
       }
 
       paid = input.paid ?? paid;
+      loseEmailMarkerAcknowledgement =
+        input.loseEmailMarkerAcknowledgement ?? loseEmailMarkerAcknowledgement;
       busy = input.busy ?? busy;
       meetReady = input.meetReady ?? meetReady;
       meetReadsRemaining = input.meetReadsRemaining ?? meetReadsRemaining;
@@ -144,7 +156,22 @@ export async function startStudyAbroadProviders() {
         calls: [...calls.values()],
         checkout,
         refunds,
+        messages: [...messages.values()],
       });
+    }
+
+    if (pathname === "/resend/emails" && request.method === "POST") {
+      const message = await requestJson(request);
+
+      const key = request.headers["idempotency-key"];
+
+      if (messages.has(key)) {
+        assert.deepEqual(messages.get(key), message);
+      } else {
+        messages.set(key, message);
+      }
+
+      return respond(response, { id: "fixture-message-" + messages.size });
     }
 
     if (pathname === "/stripe/v1/checkout/sessions" && request.method === "POST") {
@@ -168,6 +195,7 @@ export async function startStudyAbroadProviders() {
         amount: Number(params.get("line_items[0][price_data][unit_amount]")),
         currency: params.get("line_items[0][price_data][currency]"),
         successUrl: params.get("success_url"),
+        created: Math.floor(Date.now() / 1000),
         metadata,
       };
 
@@ -186,13 +214,22 @@ export async function startStudyAbroadProviders() {
         livemode: false,
         payment_intent: {
           id: "pi_fixture",
+          created: checkout.created,
           metadata: {
+            ...emailMetadata,
             walkthrough_refund: refundRequested ? "requested" : "",
             walkthrough_fulfilled: fulfilled ? "true" : "",
           },
-          latest_charge: { amount_refunded: refunds ? checkout.amount : 0 },
+          latest_charge: {
+            amount_refunded: refunds ? checkout.amount : 0,
+            receipt_url: "https://pay.stripe.com/receipts/fixture",
+          },
         },
       });
+    }
+
+    if (pathname === "/stripe/v1/payment_intents/pi_fixture" && request.method === "GET") {
+      return respond(response, { id: "pi_fixture", metadata: emailMetadata });
     }
 
     if (pathname === "/stripe/v1/payment_intents/pi_fixture" && request.method === "POST") {
@@ -200,6 +237,20 @@ export async function startStudyAbroadProviders() {
 
       refundRequested ||= params.get("metadata[walkthrough_refund]") === "requested";
       fulfilled ||= params.get("metadata[walkthrough_fulfilled]") === "true";
+      for (const [name, value] of params) {
+        const field = /^metadata\[(walkthrough_(?:payment|booking)_email_\w+)\]$/.exec(name)?.[1];
+
+        if (field) {
+          emailMetadata[field] = value;
+        }
+      }
+
+      if (
+        loseEmailMarkerAcknowledgement &&
+        params.has("metadata[walkthrough_payment_email_attempt]")
+      ) {
+        return respond(response, { error: { message: "Lost metadata acknowledgement" } }, 500);
+      }
 
       return respond(response, { id: "pi_fixture" });
     }
@@ -300,7 +351,14 @@ export async function startStudyAbroadProviders() {
         }
 
         writes.push("create");
-        events.set(event.id, { ...event, etag: '"calendar-v1"' });
+        events.set(event.id, {
+          ...event,
+          etag: '"calendar-v1"',
+          iCalUID: event.id + "@google.com",
+          organizer: { email: "calendar@example.test" },
+          sequence: 0,
+          updated: new Date().toISOString(),
+        });
         if (loseCalendarAcknowledgement) {
           loseCalendarAcknowledgement = false;
           hideReadback = true;
@@ -336,7 +394,9 @@ export async function startStudyAbroadProviders() {
       if (request.method === "PATCH") {
         const { attendees } = await requestJson(request);
 
-        assert.equal(url.searchParams.get("sendUpdates"), "all");
+        const notify = event.summary === "Study Abroad walkthrough call";
+
+        assert.equal(url.searchParams.get("sendUpdates"), notify ? "all" : "none");
         assert.equal(meetReady, true);
         if (guestVersionConflict) {
           guestVersionConflict = false;
@@ -354,7 +414,7 @@ export async function startStudyAbroadProviders() {
           assert.deepEqual(attendees, [{ email: calls.get(event.id).Email }]);
         }
 
-        writes.push("invite");
+        writes.push(notify ? "invite" : "add-guest-without-email");
         event.attendees = attendees;
         event.etag = '"calendar-v2"';
       }

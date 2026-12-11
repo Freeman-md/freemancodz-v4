@@ -5,7 +5,14 @@ import { shoppingBookingSchema } from "@/contracts/shopping-assistant-booking.co
 import { getShoppingAssistantPrice } from "@/infrastructure/config/env";
 import { CalendarAvailabilityService } from "@/infrastructure/google-calendar/service";
 import type { CalendarEvent } from "@/infrastructure/google-calendar/types";
+import type { ResendEmailInput } from "@/infrastructure/resend/client";
+import type { WalkthroughEmailKind, WalkthroughEmailState } from "@/infrastructure/stripe/client";
+import {
+  walkthroughBookingEmail,
+  walkthroughPaymentEmail,
+} from "@/modules/notification/email/walkthrough";
 import { ShoppingAssistantBookingService } from "@/modules/shopping-assistant";
+import { ShoppingWalkthroughEmailDelivery } from "@/modules/shopping-assistant/email-delivery";
 import { WalkthroughBookingService } from "@/modules/walkthrough-booking";
 
 const input = {
@@ -23,7 +30,7 @@ const CHECKOUT_LINK = "https://checkout.stripe.com/c/pay/fixture";
 
 const STRIPE_PAYMENT = "pi_fixture";
 
-function fixture() {
+function fixture(branded = false) {
   const events = new Map<string, CalendarEvent>();
 
   const cancelled = new Set<string>();
@@ -53,6 +60,47 @@ function fixture() {
 
   const counts = new Map<string, number>();
 
+  const emails: Record<WalkthroughEmailKind, WalkthroughEmailState> = {
+    payment: { attempt: undefined, sent: false },
+    booking: { attempt: undefined, sent: false },
+  };
+
+  const messages = new Map<string, ResendEmailInput>();
+
+  const paymentCreatedAt = now / 1000;
+
+  const emailDelivery = new ShoppingWalkthroughEmailDelivery(
+    {
+      async send(message) {
+        const sent = messages.get(message.idempotencyKey);
+
+        if (sent) {
+          assert.deepEqual(sent, message);
+        } else {
+          messages.set(message.idempotencyKey, message);
+        }
+
+        if (faults.losePaymentEmail && message.idempotencyKey.endsWith("/payment")) {
+          faults.losePaymentEmail = false;
+          throw new Error("Lost Resend acknowledgement");
+        }
+      },
+    },
+    {
+      async recordWalkthroughEmail(_intent, kind, update) {
+        if ("attempt" in update) {
+          assert.ok(!emails[kind].attempt || emails[kind].attempt === update.attempt);
+        }
+
+        Object.assign(emails[kind], update);
+      },
+    },
+    () => ({ from: "test@example.test", replyTo: "test@example.test" }),
+    { payment: walkthroughPaymentEmail, booking: walkthroughBookingEmail },
+    { error: (event, context) => diagnostics.push({ event, context }) },
+    () => now,
+  );
+
   const faults = {
     guardUnavailable: false,
     lostInsert: false,
@@ -65,6 +113,7 @@ function fixture() {
     transientUpdate: false,
     transientRead: false,
     alwaysTransient: false,
+    losePaymentEmail: false,
   };
 
   const calendar = new WalkthroughBookingService(
@@ -103,6 +152,14 @@ function fixture() {
           startsAt: request.start.toISOString(),
           guests: [],
           meetReady: !faults.delayedMeet,
+          invitation: {
+            meetUrl: "https://meet.google.com/abc-defg-hij",
+            endsAt: request.end.toISOString(),
+            uid: request.id + "@google.com",
+            organizer: "organizer@example.test",
+            sequence: 0,
+            timestamp: "2026-12-09T09:00:00Z",
+          },
         };
 
         events.set(request.id, event);
@@ -113,7 +170,7 @@ function fixture() {
 
         return event;
       },
-      async inviteGuest(event, email) {
+      async inviteGuest(event, email, notifyGuest = true) {
         attempts.push(event.etag);
         if (faults.versionConflict) {
           faults.versionConflict = false;
@@ -138,7 +195,7 @@ function fixture() {
         const invited = { ...event, guests: [email], etag: "v2" };
 
         events.set(event.id, invited);
-        writes.push("invite");
+        writes.push(notifyGuest ? "invite" : "add-guest-without-email");
         if (faults.lostInvite) {
           if (faults.removeGuestAfterInvite) {
             events.set(event.id, { ...invited, guests: [], etag: "organiser-version" });
@@ -193,6 +250,9 @@ function fixture() {
           ...payment,
           matchesMode: true,
           expired: false,
+          emails: structuredClone(emails),
+          paymentCreatedAt,
+          receiptUrl: "https://pay.stripe.com/receipts/fixture",
           id,
           metadata: sessions[id.endsWith("next") ? 1 : 0]?.metadata ?? null,
           paymentIntent: id.endsWith("next") ? STRIPE_PAYMENT + "_next" : STRIPE_PAYMENT,
@@ -224,6 +284,7 @@ function fixture() {
       },
     },
     () => now,
+    { enabled: () => branded, delivery: emailDelivery },
   );
 
   return {
@@ -238,6 +299,8 @@ function fixture() {
     cancelled,
     refunds,
     payment,
+    messages,
+    emails,
     setNow(value: string) {
       now = Date.parse(value);
     },
@@ -618,4 +681,105 @@ test("the return page can verify payment and invitation without doing any fulfil
   counts.set(`shopping-assistant:checkout-status:${ip}`, 30);
   assert.equal(await service.getCheckoutStatus("cs_fixture", ip), "unavailable");
   assert.deepEqual(writes, ["reserve", "invite"]);
+});
+
+test("branded checkout sends one receipt and one invitation when concurrent webhooks replay", async () => {
+  const { service, writes, sessions, payment, messages, emails } = fixture(true);
+
+  await service.book(input, ip, 500, returnUrl);
+  assert.equal(sessions[0].metadata.delivery, "resend-v1");
+  await service.completeCheckout("cs_fixture");
+  assert.equal(messages.size, 0);
+
+  payment.paid = true;
+  await Promise.all([
+    service.completeCheckout("cs_fixture"),
+    service.completeCheckout("cs_fixture"),
+  ]);
+  await service.completeCheckout("cs_fixture");
+
+  assert.deepEqual(writes, ["reserve", "add-guest-without-email"]);
+  assert.equal(messages.size, 2);
+  const [receipt, booking] = [...messages.values()];
+
+  assert.equal(receipt.to, input.email);
+  assert.equal(booking.to, input.email);
+  assert.match(receipt.text, /£5\.00/);
+  assert.match(receipt.html ?? "", /View your receipt/);
+  assert.equal(receipt.attachments, undefined);
+  assert.match(booking.html ?? "", /Join on Google Meet/);
+  assert.match(booking.html ?? "", /logo-dark\.png/);
+  assert.equal(booking.attachments?.length, 1);
+  const invite = booking.attachments[0];
+
+  assert.equal(invite.content_type, "text/calendar; method=REQUEST; charset=UTF-8");
+  const calendarText = Buffer.from(invite.content, "base64").toString().replaceAll("\r\n ", "");
+
+  assert.ok(calendarText.includes("UID:" + sessions[0].metadata.eventId + "@google.com"));
+  assert.match(calendarText, /ATTENDEE.*mailto:visitor@example\.test/);
+  assert.match(calendarText, /DTSTART:20261209T120000Z/);
+  assert.match(calendarText, /https:\/\/meet\.google\.com\/abc-defg-hij/);
+  assert.ok(emails.payment.sent && emails.booking.sent);
+  assert.equal(await service.getCheckoutStatus("cs_fixture", ip), "confirmed");
+});
+
+test("a lost receipt acknowledgement keeps the reservation and retries the same email", async () => {
+  const { service, writes, payment, messages, faults, emails } = fixture(true);
+
+  await service.book(input, ip, 500, returnUrl);
+  payment.paid = true;
+  faults.losePaymentEmail = true;
+  await assert.rejects(service.completeCheckout("cs_fixture"), /payment email is pending/);
+  assert.deepEqual(writes, ["reserve", "add-guest-without-email"]);
+  assert.equal(messages.size, 1);
+  assert.equal(emails.payment.sent, false);
+  assert.ok(emails.payment.attempt?.startsWith("resend-v1:"));
+  assert.equal(await service.getCheckoutStatus("cs_fixture", ip), "payment_received");
+
+  await service.completeCheckout("cs_fixture");
+  assert.equal(messages.size, 2);
+  assert.equal(await service.getCheckoutStatus("cs_fixture", ip), "confirmed");
+});
+
+test("an expired ambiguous receipt is never resent and leaves the reservation available to reconcile", async () => {
+  const { service, writes, payment, messages, faults, diagnostics, setNow } = fixture(true);
+
+  await service.book(input, ip, 500, returnUrl);
+  payment.paid = true;
+  faults.losePaymentEmail = true;
+  await assert.rejects(service.completeCheckout("cs_fixture"), /payment email is pending/);
+
+  setNow("2026-12-10T09:00:00Z");
+  await assert.rejects(service.completeCheckout("cs_fixture"), /payment email is pending/);
+  assert.deepEqual(writes, ["reserve", "add-guest-without-email"]);
+  assert.equal(messages.size, 1);
+  assert.deepEqual(diagnostics.at(-1), {
+    event: "shopping_assistant.email_needs_attention",
+    context: { kind: "payment", reason: "send_window_expired" },
+  });
+});
+
+test("missing Meet details delay the branded booking email and a taken slot sends no invite", async () => {
+  const first = fixture(true);
+
+  await first.service.book(input, ip, 500, returnUrl);
+  first.payment.paid = true;
+  first.faults.delayedMeet = true;
+  await assert.rejects(first.service.completeCheckout("cs_fixture"), /has not settled/);
+  assert.deepEqual(first.writes, ["reserve"]);
+  assert.equal(first.messages.size, 1);
+
+  first.faults.delayedMeet = false;
+  await first.service.completeCheckout("cs_fixture");
+  assert.equal(first.messages.size, 2);
+
+  const second = fixture(true);
+
+  await second.service.book(input, ip, 500, returnUrl);
+  second.payment.paid = true;
+  second.faults.staleSlot = true;
+  await second.service.completeCheckout("cs_fixture");
+  assert.equal(second.messages.size, 1);
+  assert.deepEqual(second.refunds, [STRIPE_PAYMENT]);
+  assert.deepEqual(second.writes, []);
 });

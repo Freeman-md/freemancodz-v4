@@ -7,6 +7,7 @@ export const shoppingCheckoutMetadataSchema = shoppingBookingSchema.extend({
   eventId: z.string().regex(/^[a-f0-9]{64}$/),
   proof: z.string().regex(/^[a-f0-9]{64}$/),
   purpose: z.literal("shopping_walkthrough"),
+  delivery: z.literal("resend-v1").optional(),
   amount: z
     .string()
     .regex(/^[1-9]\d{1,5}$/)

@@ -2,6 +2,8 @@
 
 **ACCEPTED** · v2 · 2026-12-11
 
+For new paid Checkouts that opt in to branded delivery, [ADR-0009](0009-shopping-walkthrough-email-delivery.md) supersedes the initial invitation sender. The rest of this decision remains authoritative.
+
 ## Problem
 
 The approved offer is a £5, 25-minute working session with a three-bullet email follow-up within one working day. The business Google Calendar showed an upgrade prompt for native paid appointment schedules. The owner directed us to integrate Stripe and make the price and paywall configurable.

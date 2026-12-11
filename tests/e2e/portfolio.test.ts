@@ -452,7 +452,10 @@ for (const engine of ["chromium", "webkit"] as const) {
             true,
           );
 
-          await setShoppingFixture({ paid: true });
+          await setShoppingFixture({
+            paid: true,
+            loseEmailMarkerAcknowledgement: engine === "chromium",
+          });
           await page.getByRole("heading", { name: "Payment received" }).waitFor();
           assert.deepEqual((await readFixture()).writes, []);
           if (engine === "webkit") {
@@ -473,7 +476,15 @@ for (const engine of ["chromium", "webkit"] as const) {
 
           const settled = await readFixture();
 
-          assert.deepEqual(settled.writes, engine === "chromium" ? ["create", "invite"] : []);
+          assert.deepEqual(
+            settled.writes,
+            engine === "chromium" ? ["create", "add-guest-without-email"] : [],
+          );
+          assert.equal(settled.messages.length, engine === "chromium" ? 2 : 1);
+          assert.match(settled.messages[0].subject, /^Payment received/);
+          assert.deepEqual(settled.messages[0].to, [`${engine}@example.test`]);
+          assert.match(settled.messages[0].html, /logo-dark\.png/);
+          assert.equal(settled.messages[0].attachments, undefined);
           assert.equal(settled.refunds, engine === "chromium" ? 0 : 1);
           assert.equal(settled.airtableRequests, 0);
 
@@ -483,6 +494,17 @@ for (const engine of ["chromium", "webkit"] as const) {
             assert.equal(event.visibility, "private");
             assert.deepEqual(event.attendees, [{ email: "chromium@example.test" }]);
             assert.equal(event.hangoutLink, "https://meet.google.com/fixture");
+            assert.match(settled.messages[1].subject, /^Booking confirmed/);
+            assert.deepEqual(settled.messages[1].to, ["chromium@example.test"]);
+            const [attachment] = settled.messages[1].attachments;
+
+            assert.equal(attachment.content_type, "text/calendar; method=REQUEST; charset=UTF-8");
+            const ics = Buffer.from(attachment.content, "base64")
+              .toString()
+              .replaceAll("\r\n ", "");
+
+            assert.ok(ics.includes("UID:" + event.iCalUID));
+            assert.ok(ics.includes(event.hangoutLink));
             assert.equal(
               Date.parse(event.end.dateTime) - Date.parse(event.start.dateTime),
               25 * 60_000,

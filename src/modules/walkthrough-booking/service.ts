@@ -121,6 +121,7 @@ export class WalkthroughBookingService {
     reservation: Reservation,
     email: string,
     canInvite = () => true,
+    notifyGuest = true,
   ) {
     const pending = { status: "invitation_pending", startsAt: reservation.startsAt } as const;
 
@@ -167,7 +168,7 @@ export class WalkthroughBookingService {
       }
 
       const outcome = await this.calendar
-        .inviteGuest(current, email)
+        .inviteGuest(current, email, notifyGuest)
         .catch(() => ({ status: "update_unconfirmed" }) as const);
 
       if (outcome.status === "updated") {
