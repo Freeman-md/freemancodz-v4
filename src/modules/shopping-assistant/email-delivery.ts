@@ -88,7 +88,19 @@ export class ShoppingWalkthroughEmailDelivery {
       return;
     }
 
-    const payload = { ...this.senderConfig(), to, ...message };
+    let sender: ReturnType<typeof this.senderConfig>;
+
+    try {
+      sender = this.senderConfig();
+    } catch {
+      this.logger.error("shopping_assistant.email_needs_attention", {
+        kind,
+        reason: "sender_unavailable",
+      });
+      throw new Error("The walkthrough email sender is unavailable.");
+    }
+
+    const payload = { ...sender, to, ...message };
 
     const fingerprint = createHash("sha256").update(JSON.stringify(payload)).digest("hex");
 
@@ -126,7 +138,10 @@ export class ShoppingWalkthroughEmailDelivery {
       });
       await this.stripe.recordWalkthroughEmail(payment.intent, kind, { sent: true });
     } catch {
-      this.logger.error("shopping_assistant.email_delivery_unconfirmed", { kind });
+      this.logger.error("shopping_assistant.email_needs_attention", {
+        kind,
+        reason: "delivery_unconfirmed",
+      });
       throw new Error("The walkthrough email delivery is unconfirmed.");
     }
   }

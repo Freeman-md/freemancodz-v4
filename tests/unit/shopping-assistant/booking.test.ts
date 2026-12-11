@@ -95,7 +95,13 @@ function fixture(branded = false) {
         Object.assign(emails[kind], update);
       },
     },
-    () => ({ from: "test@example.test", replyTo: "test@example.test" }),
+    () => {
+      if (faults.senderUnavailable) {
+        throw new Error("Missing email configuration");
+      }
+
+      return { from: "test@example.test", replyTo: "test@example.test" };
+    },
     { payment: walkthroughPaymentEmail, booking: walkthroughBookingEmail },
     { error: (event, context) => diagnostics.push({ event, context }) },
     () => now,
@@ -114,6 +120,7 @@ function fixture(branded = false) {
     transientRead: false,
     alwaysTransient: false,
     losePaymentEmail: false,
+    senderUnavailable: false,
   };
 
   const calendar = new WalkthroughBookingService(
@@ -782,4 +789,23 @@ test("missing Meet details delay the branded booking email and a taken slot send
   assert.equal(second.messages.size, 1);
   assert.deepEqual(second.refunds, [STRIPE_PAYMENT]);
   assert.deepEqual(second.writes, []);
+});
+
+test("a taken slot refunds even if email configuration is unavailable and records the failed receipt", async () => {
+  const { service, faults, payment, diagnostics, refunds, messages } = fixture(true);
+
+  await service.book(input, ip, 500, returnUrl);
+  payment.paid = true;
+  faults.staleSlot = true;
+  faults.senderUnavailable = true;
+  await service.completeCheckout("cs_fixture");
+
+  assert.deepEqual(refunds, [STRIPE_PAYMENT]);
+  assert.equal(messages.size, 0);
+  assert.deepEqual(diagnostics, [
+    {
+      event: "shopping_assistant.email_needs_attention",
+      context: { kind: "payment", reason: "sender_unavailable" },
+    },
+  ]);
 });
