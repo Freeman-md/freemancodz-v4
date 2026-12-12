@@ -10,6 +10,10 @@ const checkoutEvents = new Set([
   "checkout.session.async_payment_succeeded",
 ]);
 
+export type WalkthroughEmailKind = "payment" | "booking";
+
+export type WalkthroughEmailState = { attempt: string | undefined; sent: boolean };
+
 type CheckoutRequest = {
   attemptId: string;
   amount: number;
@@ -97,6 +101,8 @@ export class StripeCheckoutClient {
 
     const charge = typeof intent === "object" ? intent?.latest_charge : null;
 
+    const intentMetadata = typeof intent === "object" ? intent?.metadata : null;
+
     return {
       id: session.id,
       amount: session.amount_total,
@@ -111,9 +117,20 @@ export class StripeCheckoutClient {
         session.livemode === config.live,
       paymentIntent: typeof intent === "object" ? (intent?.id ?? null) : intent,
       refunded: typeof charge === "object" && !!charge && charge.amount_refunded > 0,
-      fulfilled: typeof intent === "object" && intent?.metadata?.walkthrough_fulfilled === "true",
-      refundRequested:
-        typeof intent === "object" && intent?.metadata?.walkthrough_refund === "requested",
+      fulfilled: intentMetadata?.walkthrough_fulfilled === "true",
+      refundRequested: intentMetadata?.walkthrough_refund === "requested",
+      receiptUrl: typeof charge === "object" ? (charge?.receipt_url ?? undefined) : undefined,
+      paymentCreatedAt: typeof intent === "object" ? intent?.created : undefined,
+      emails: {
+        payment: {
+          attempt: intentMetadata?.walkthrough_payment_email_attempt,
+          sent: intentMetadata?.walkthrough_payment_email_sent === "true",
+        },
+        booking: {
+          attempt: intentMetadata?.walkthrough_booking_email_attempt,
+          sent: intentMetadata?.walkthrough_booking_email_sent === "true",
+        },
+      } satisfies Record<WalkthroughEmailKind, WalkthroughEmailState>,
     };
   }
 
@@ -139,6 +156,41 @@ export class StripeCheckoutClient {
     }
 
     return refunded + pending >= amount ? "pending" : null;
+  }
+
+  async recordWalkthroughEmail(
+    paymentIntent: string,
+    kind: WalkthroughEmailKind,
+    update: { attempt: string } | { sent: true },
+  ) {
+    const { client } = this.connect();
+
+    const key = `walkthrough_${kind}_email`;
+
+    if ("attempt" in update) {
+      const field = key + "_attempt";
+
+      try {
+        await client.paymentIntents.update(
+          paymentIntent,
+          { metadata: { [field]: update.attempt } },
+          { idempotencyKey: `walkthrough-email/${paymentIntent}/${kind}/attempt` },
+        );
+      } catch {
+        // Stripe can replay a cached error even when the initial marker write succeeded.
+        const saved = await client.paymentIntents.retrieve(paymentIntent);
+
+        if (saved.metadata[field] !== update.attempt) {
+          throw new Error("The walkthrough email attempt was not recorded.");
+        }
+      }
+
+      return;
+    }
+
+    await client.paymentIntents.update(paymentIntent, {
+      metadata: { [key + "_sent"]: "true" },
+    });
   }
 
   async markFulfilled(paymentIntent: string) {

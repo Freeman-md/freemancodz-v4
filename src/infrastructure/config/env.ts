@@ -65,6 +65,10 @@ export function getShoppingAssistantPrice(configured = process.env.SHOPPING_ASSI
     : null;
 }
 
+export function isBrandedWalkthroughEmailEnabled() {
+  return process.env.SHOPPING_ASSISTANT_BRANDED_EMAILS === "true";
+}
+
 export function getStripeConfig() {
   const apiKey = process.env.STRIPE_SECRET_KEY?.trim();
 
@@ -116,6 +120,12 @@ export function isShoppingBookingReady(amount: number | null) {
 
   if (process.env.VERCEL_ENV === "preview" && !getShoppingAssistantCalendarId()) {
     return false;
+  }
+
+  if (amount > 0 && isBrandedWalkthroughEmailEnabled()) {
+    if (!process.env.RESEND_API_KEY?.trim() || !process.env.RESEND_FROM_EMAIL?.trim()) {
+      return false;
+    }
   }
 
   return amount === 0 || getStripeConfig() !== null;

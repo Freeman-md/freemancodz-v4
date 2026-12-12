@@ -94,9 +94,9 @@ export class GoogleCalendarClient {
     return parseEvent(await response.json());
   }
 
-  async inviteGuest(event: CalendarEvent, email: string) {
+  async inviteGuest(event: CalendarEvent, email: string, notifyGuest = true) {
     const response = await this.call(
-      `${this.eventPath(event.id)}?conferenceDataVersion=1&sendUpdates=all`,
+      `${this.eventPath(event.id)}?conferenceDataVersion=1&sendUpdates=${notifyGuest ? "all" : "none"}`,
       {
         method: "PATCH",
         headers: { "If-Match": event.etag },

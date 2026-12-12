@@ -6,6 +6,8 @@ export type ResendEmailInput = {
   replyTo: string;
   subject: string;
   text: string;
+  html?: string;
+  attachments?: { filename: string; content: string; content_type: string }[];
   idempotencyKey: string;
 };
 
@@ -46,6 +48,8 @@ export class ResendClient {
           reply_to: input.replyTo,
           subject: input.subject,
           text: input.text,
+          html: input.html,
+          attachments: input.attachments,
         }),
         signal: AbortSignal.timeout(this.timeoutMs),
       });
@@ -61,7 +65,7 @@ export class ResendClient {
 
 export class ResendClientError extends Error {
   constructor(readonly category: "configuration" | "network" | "provider") {
-    super("Owner notification could not be sent.");
+    super("Email could not be sent.");
     this.name = "ResendClientError";
   }
 }

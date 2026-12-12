@@ -21,6 +21,12 @@ const eventSchema = z.object({
   id: z.string().min(1),
   etag: z.string().min(1),
   start: z.object({ dateTime: timestampSchema }),
+  end: z.object({ dateTime: timestampSchema }).optional(),
+  iCalUID: z.string().min(1).optional(),
+  organizer: z.object({ email: z.email().optional() }).optional(),
+  sequence: z.number().int().nonnegative().default(0),
+  created: timestampSchema.optional(),
+  updated: timestampSchema.optional(),
   extendedProperties: z
     .object({ private: z.object({ bookingKey: z.string().optional() }).optional() })
     .optional(),
@@ -40,12 +46,38 @@ const cancelledEventSchema = z.object({ status: z.literal("cancelled") });
 export function parseEvent(body: unknown) {
   const event = eventSchema.parse(body);
 
+  const meetUrl = [
+    event.hangoutLink,
+    ...(event.conferenceData?.entryPoints
+      ?.filter(({ entryPointType }) => entryPointType === "video")
+      .map(({ uri }) => uri) ?? []),
+  ].find((value) => {
+    const url = value && URL.parse(value);
+
+    return url && url.origin === "https://meet.google.com";
+  });
+
+  const timestamp = event.updated ?? event.created;
+
+  const invitation =
+    meetUrl && event.iCalUID && event.organizer?.email && event.end && timestamp
+      ? {
+          meetUrl,
+          uid: event.iCalUID,
+          organizer: event.organizer.email,
+          endsAt: new Date(event.end.dateTime).toISOString(),
+          sequence: event.sequence,
+          timestamp,
+        }
+      : null;
+
   return {
     id: event.id,
     etag: event.etag,
     startsAt: new Date(event.start.dateTime).toISOString(),
     bookingKey: event.extendedProperties?.private?.bookingKey,
     guests: event.attendees.filter(({ organizer }) => !organizer).map(({ email }) => email),
+    ...(invitation && { invitation }),
     meetReady: Boolean(
       event.hangoutLink ||
       event.conferenceData?.entryPoints?.some(({ entryPointType }) => entryPointType === "video"),
