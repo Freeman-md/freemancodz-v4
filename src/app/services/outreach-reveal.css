@@ -1,0 +1,514 @@
+.outreach-metrics-scroll,
+.outreach-system-scroll {
+  background: var(--stage);
+}
+
+.outreach-metrics-sticky,
+.outreach-introduction-sticky {
+  position: sticky;
+  inset-block-start: 0;
+  display: grid;
+  min-inline-size: 0;
+  block-size: 100svh;
+  overflow: clip;
+  padding-inline: 16px;
+  place-items: center;
+}
+
+.outreach-system-scroll {
+  --outreach-reveal-size: clamp(38px, 8.2vw, 118px);
+  --outreach-title-tail: var(--outreach-reveal-size);
+  --outreach-title-offset: 0px;
+}
+
+.outreach-system-scroll > .outreach-walkthrough {
+  /* Use the empty space below the title without extending its sticky range. */
+  position: relative;
+  margin-block-start: min(
+    0px,
+    calc(var(--outreach-title-tail) + var(--outreach-title-offset) + 30px - 50svh)
+  );
+}
+
+.outreach-metrics {
+  display: grid;
+  inline-size: min(calc(100% - 4vw), 1190px);
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(24px, 6vw, 112px);
+  padding-block-end: 27px;
+}
+
+.outreach-metric-copy {
+  min-inline-size: 0;
+}
+
+.outreach-metric-label {
+  max-inline-size: 19ch;
+  margin: 0 0 14px;
+  font-size: clamp(26px, 3.2vw, 48px);
+  font-weight: 400;
+  letter-spacing: -0.045em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.outreach-metric-reading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px clamp(8px, 1.4vw, 18px);
+  margin: 0;
+}
+
+.outreach-metric-number {
+  color: var(--ink);
+  font-size: clamp(66px, 9vw, 145px);
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+  letter-spacing: -0.095em;
+  line-height: 0.94;
+  white-space: nowrap;
+}
+
+.outreach-metric-approximation {
+  margin-inline-end: 0.14em;
+  color: var(--muted);
+  font-size: 0.49em;
+  letter-spacing: 0;
+}
+
+.outreach-metric-unit {
+  color: var(--accent);
+  font-size: clamp(15px, 1.6vw, 23px);
+}
+
+.outreach-metric-reading[data-metric="annualValue"] .outreach-metric-unit {
+  flex-basis: 100%;
+}
+
+.outreach-metric-context {
+  max-inline-size: 39ch;
+  margin: 23px 0 0;
+  color: var(--muted);
+  font-size: clamp(12px, 1.1vw, 15px);
+  line-height: 1.5;
+}
+
+.outreach-impact-fields {
+  display: grid;
+  inline-size: min(100%, 328px);
+  min-inline-size: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+  margin: 15px 0 0;
+  padding: 0;
+  border: 0;
+  pointer-events: auto;
+}
+
+.outreach-impact-fields[data-field-count="3"] {
+  inline-size: min(100%, 460px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.outreach-impact-fields[data-field-count="3"] .outreach-impact-label {
+  min-block-size: 2.5em;
+}
+
+.outreach-impact-field {
+  display: grid;
+  min-inline-size: 0;
+  align-content: start;
+  gap: 5px;
+}
+
+.outreach-impact-label {
+  display: inline-flex;
+  min-block-size: 16px;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.25;
+  cursor: text;
+}
+
+.outreach-impact-label svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.outreach-impact-entry {
+  display: flex;
+  min-block-size: 42px;
+  align-items: center;
+  gap: 6px;
+  padding-inline: 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.outreach-impact-entry:focus-within {
+  border-color: var(--accent);
+  outline: 1px solid var(--accent);
+}
+
+.outreach-impact-entry[data-invalid] {
+  border-color: var(--outreach-coral);
+}
+
+.outreach-impact-entry input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 40px;
+  flex: 1;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.outreach-impact-hint {
+  margin: 4px 0 0;
+  color: var(--outreach-coral);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.outreach-metric-dial {
+  --outreach-dial-ticks-colour: #9fcbdb4d;
+  --outreach-dial-guide-colour: #83b9ce2a;
+  --outreach-dial-sweep: 0deg;
+  --outreach-dial-trace: 30deg;
+  --outreach-dial-tip: 0;
+  --outreach-dial-rings: 0;
+  position: relative;
+  isolation: isolate;
+  inline-size: min(43vw, 62svh, 555px);
+  aspect-ratio: 1;
+}
+
+[data-theme="light"] .outreach-metric-dial {
+  --outreach-dial-ticks-colour: color-mix(in srgb, var(--ink) 28%, transparent);
+  --outreach-dial-guide-colour: color-mix(in srgb, var(--ink) 20%, transparent);
+}
+
+.outreach-metric-dial > div {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.outreach-dial-ticks {
+  inset: 1%;
+  background: repeating-conic-gradient(
+    transparent 0deg 4.5deg,
+    var(--outreach-dial-ticks-colour) 4.5deg 5deg
+  );
+  mask-image: radial-gradient(farthest-side, transparent 95.7%, #000 96% 99.7%, transparent 100%);
+}
+
+.outreach-dial-guide {
+  border: 1px solid var(--outreach-dial-guide-colour);
+}
+
+.outreach-dial-guide-outer {
+  inset: 9%;
+}
+
+.outreach-dial-guide-middle {
+  inset: 21%;
+}
+
+.outreach-dial-guide-inner {
+  inset: 34%;
+}
+
+.outreach-dial-path {
+  inset: 13%;
+  border: 1px solid color-mix(in srgb, var(--accent) 21%, transparent);
+}
+
+.outreach-dial-sweep {
+  inset: 13%;
+  background: conic-gradient(
+    var(--accent) 0deg var(--outreach-dial-sweep),
+    transparent var(--outreach-dial-sweep)
+  );
+  mask-image: radial-gradient(
+    farthest-side,
+    transparent calc(100% - clamp(3px, 0.55vw, 7px)),
+    #000 calc(100% - clamp(2px, 0.46vw, 6px)) 99.5%,
+    transparent 100%
+  );
+}
+
+.outreach-dial-trace {
+  inset: 19%;
+  background: conic-gradient(
+    transparent 0deg 30deg,
+    color-mix(in srgb, var(--accent) 50%, transparent) 30deg var(--outreach-dial-trace),
+    transparent var(--outreach-dial-trace)
+  );
+  mask-image: radial-gradient(
+    farthest-side,
+    transparent calc(100% - 2px),
+    #000 calc(100% - 1px) 99.5%,
+    transparent 100%
+  );
+}
+
+.outreach-dial-tip {
+  inset: 13%;
+  opacity: var(--outreach-dial-tip);
+  rotate: var(--outreach-dial-sweep);
+}
+
+.outreach-dial-tip::before {
+  position: absolute;
+  inset: 0 auto auto 50%;
+  inline-size: clamp(7px, 0.84vw, 12px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--accent);
+  content: "";
+  translate: -50% -8%;
+}
+
+.outreach-dial-centre {
+  inset: 49%;
+  background: var(--accent);
+  opacity: 0.65;
+}
+
+.outreach-dial-wave {
+  inset: 23%;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  opacity: var(--outreach-dial-rings);
+  scale: calc(0.38 + var(--outreach-dial-rings) * 0.93);
+}
+
+.outreach-dial-wave-inner {
+  inset: 29%;
+  border-color: color-mix(in srgb, var(--accent) 34%, transparent);
+  scale: calc(0.53 + var(--outreach-dial-rings) * 1.1);
+}
+
+.outreach-introducing {
+  position: absolute;
+  inset-block-end: clamp(64px, 8.5svh, 96px);
+  inset-inline-start: 0;
+  margin: 0;
+  color: var(--ink);
+  font-size: 46svh;
+  font-weight: 400;
+  letter-spacing: -0.079em;
+  line-height: 0.77;
+  white-space: nowrap;
+}
+
+.outreach-system-title {
+  position: relative;
+  max-inline-size: 14ch;
+  margin: 0;
+  color: var(--accent);
+  font-size: clamp(38px, 8.2vw, 118px);
+  font-weight: 400;
+  letter-spacing: -0.075em;
+  line-height: 1;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.outreach-system-title-prefix {
+  display: block;
+  color: #fff;
+}
+
+.outreach-introduction-sticky .outreach-system-title {
+  font-size: var(--outreach-reveal-size);
+}
+
+.outreach-introduction-sticky .outreach-system-title-prefix {
+  position: absolute;
+  inset-block-end: 100%;
+  inset-inline: 0;
+}
+
+[data-theme="light"] .outreach-system-title-prefix {
+  color: var(--ink);
+}
+
+.outreach-reveal-stacked {
+  padding-inline: var(--page-gutter);
+  background: var(--stage);
+}
+
+.outreach-reveal-stacked .outreach-metrics {
+  min-block-size: min(75svh, 620px);
+  margin-inline: auto;
+  padding-block: clamp(28px, 8vw, 72px);
+}
+
+.outreach-system-stacked {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  padding-block: clamp(72px, 13vw, 145px) clamp(30px, 8vw, 58px);
+}
+
+.outreach-system-stacked p {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(24px, 5vw, 65px);
+  letter-spacing: -0.045em;
+}
+
+@media (max-width: 750px), (max-height: 560px) and (orientation: landscape) and (pointer: coarse) {
+  .outreach-metrics {
+    inline-size: min(100%, 475px);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "dial"
+      "copy";
+    align-content: center;
+    justify-items: center;
+    gap: clamp(20px, 4.8svh, 42px);
+    padding-block-end: 30px;
+  }
+
+  .outreach-metric-copy {
+    grid-area: copy;
+    inline-size: 100%;
+    align-self: center;
+    text-align: center;
+  }
+
+  .outreach-metric-label {
+    margin-block-end: 11px;
+    margin-inline: auto;
+  }
+
+  .outreach-metric-reading {
+    justify-content: center;
+  }
+
+  .outreach-metric-number {
+    font-size: clamp(51px, 15vw, 88px);
+  }
+
+  .outreach-metric-context {
+    margin-block-start: 14px;
+    margin-inline: auto;
+  }
+
+  .outreach-impact-fields {
+    margin-inline: auto;
+  }
+
+  .outreach-metric-dial {
+    grid-area: dial;
+    inline-size: min(71vw, 33svh, 285px);
+  }
+
+  .outreach-system-title {
+    max-inline-size: 13ch;
+  }
+}
+
+@media (max-height: 600px) and (orientation: portrait) {
+  .outreach-metrics-sticky .outreach-metrics {
+    gap: clamp(12px, 3svh, 20px);
+    padding-block: var(--outreach-sticky-top) 14px;
+  }
+
+  .outreach-metrics-sticky .outreach-metric-dial {
+    inline-size: min(68vw, 29svh, 285px);
+  }
+}
+
+@media (max-height: 660px) {
+  .outreach-system-scroll {
+    --outreach-reveal-size: clamp(38px, min(8.2vw, 22svh), 118px);
+    --outreach-title-tail: calc(var(--outreach-reveal-size) * 1.5);
+  }
+
+  .outreach-introduction-sticky .outreach-system-title-prefix {
+    position: static;
+  }
+}
+
+@media (max-height: 560px) and (orientation: landscape) {
+  .outreach-system-scroll {
+    --outreach-title-offset: calc(var(--outreach-sticky-top) / 2);
+  }
+
+  .outreach-metrics-sticky,
+  .outreach-introduction-sticky {
+    padding-block-start: var(--outreach-sticky-top);
+  }
+
+  .outreach-metrics {
+    inline-size: min(100%, 730px);
+    gap: 19px;
+    padding-block-end: 33px;
+  }
+
+  .outreach-metric-number {
+    font-size: clamp(55px, 10svh, 85px);
+  }
+
+  .outreach-metric-context {
+    margin-block-start: 12px;
+  }
+
+  .outreach-impact-fields {
+    margin-block-start: 9px;
+  }
+
+  .outreach-metric-dial {
+    inline-size: min(40vw, 61svh, 295px);
+  }
+}
+
+@media (max-width: 750px) and (max-height: 560px) and (orientation: landscape),
+  (max-height: 560px) and (orientation: landscape) and (pointer: coarse) {
+  .outreach-metrics-sticky .outreach-metrics {
+    gap: 11px;
+    padding-block-end: 13px;
+  }
+
+  .outreach-metric-label {
+    margin-block-end: 5px;
+    font-size: clamp(19px, 5.5svh, 29px);
+  }
+
+  .outreach-metric-number {
+    font-size: clamp(40px, 11.5svh, 62px);
+  }
+
+  .outreach-metric-reading[data-metric="annualValue"] {
+    flex-wrap: nowrap;
+  }
+
+  .outreach-metric-reading[data-metric="annualValue"] .outreach-metric-unit {
+    flex: none;
+  }
+
+  .outreach-metric-context {
+    margin-block-start: 7px;
+  }
+
+  .outreach-metric-dial {
+    inline-size: min(24svh, 135px);
+  }
+}

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
+import { WORKFLOW_ASSESSMENT_SECTION } from "@/contracts/workflow-assessment.contract";
 import { footerLinks, topics } from "./content";
 import { ExperienceDisclosure } from "./ExperienceDisclosure";
 
@@ -36,7 +37,7 @@ export function LandingFooter({ experience }: { experience: ReactNode }) {
         >
           {[
             ...topics,
-            { label: "Shopping Assistant", href: "/services/shopping-assistant" },
+            { label: "Workflow assessment", href: WORKFLOW_ASSESSMENT_SECTION },
             { label: "Experience", href: "#experience" },
           ].map(({ label, href }, index) => (
             <Fragment key={label}>

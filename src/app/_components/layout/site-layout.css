@@ -3,12 +3,29 @@
 }
 
 .home-section,
-.service-page,
+.site-content,
 .case-study {
   width: min(100%, calc(var(--page-max-width) + var(--page-gutter) * 2));
   margin-inline: auto;
   padding-inline: max(var(--page-gutter), env(safe-area-inset-left))
     max(var(--page-gutter), env(safe-area-inset-right));
+}
+
+.site-sections {
+  --site-outer-margin: max(0px, calc((100% - var(--page-max-width)) / 2 - var(--page-gutter)));
+  display: grid;
+  grid-template-columns:
+    [full-start] calc(var(--site-outer-margin) + max(var(--page-gutter), env(safe-area-inset-left)))
+    [content-start] minmax(0, 1fr) [content-end]
+    calc(var(--site-outer-margin) + max(var(--page-gutter), env(safe-area-inset-right))) [full-end];
+}
+
+.site-sections > * {
+  grid-column: content;
+}
+
+.site-sections > .site-full-bleed {
+  grid-column: full;
 }
 
 .site-page-section,
@@ -52,9 +69,7 @@
 }
 
 .service-page {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: clamp(32px, 5vw, 72px);
+  row-gap: clamp(32px, 5vw, 72px);
 }
 
 .service-intro {

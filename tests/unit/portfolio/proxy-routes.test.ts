@@ -6,9 +6,10 @@ import { proxy } from "@/proxy";
 test("proxy allows the homepage and working system routes", async () => {
   for (const path of [
     "/",
+    "/services",
+    "/services/assessment/book",
     "/work",
     "/work/jpscents",
-    "/services/shopping-assistant",
     "/work/missing-project",
     "/api/unknown",
     "/images/logo.svg",
@@ -23,6 +24,48 @@ test("proxy allows the homepage and working system routes", async () => {
 
     assert.equal(response.headers.get("x-middleware-next"), "1", path);
   }
+});
+
+test("the retired Shopping Assistant offer redirects to the assessment section", async () => {
+  for (const query of ["", "?checkout=cancelled", "?checkout=returned&session_id=invalid"]) {
+    const response = await proxy(
+      new NextRequest(`https://freeman.dev/services/shopping-assistant${query}`),
+    );
+
+    assert.equal(response.status, 303, query);
+    assert.equal(
+      response.headers.get("location"),
+      "https://freeman.dev/services#workflow-assessment",
+    );
+  }
+});
+
+test("a previously issued Shopping Assistant Checkout returns to the private booking status", async () => {
+  const response = await proxy(
+    new NextRequest(
+      "https://freeman.dev/services/shopping-assistant?checkout=returned&session_id=cs_test_checkout123&extra=ignored",
+    ),
+  );
+
+  assert.equal(response.status, 303);
+  assert.equal(
+    response.headers.get("location"),
+    "https://freeman.dev/services/assessment/book?checkout=returned&session_id=cs_test_checkout123&legacy=1#booking-status",
+  );
+  assert.equal(response.headers.get("referrer-policy"), "no-referrer");
+  assert.equal(response.headers.get("cache-control"), "private, no-store");
+});
+
+test("the assessment booking route keeps Checkout tokens out of referrers and caches", async () => {
+  const response = await proxy(
+    new NextRequest(
+      "https://freeman.dev/services/assessment/book?checkout=returned&session_id=cs_test_checkout123",
+    ),
+  );
+
+  assert.equal(response.headers.get("x-middleware-next"), "1");
+  assert.equal(response.headers.get("referrer-policy"), "strict-origin");
+  assert.equal(response.headers.get("cache-control"), "private, no-store");
 });
 
 test("proxy redirects every other public page to the homepage", async () => {

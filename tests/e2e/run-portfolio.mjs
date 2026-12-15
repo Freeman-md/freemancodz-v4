@@ -7,6 +7,7 @@ import { pathToFileURL } from "node:url";
 import { setTimeout as delay } from "node:timers/promises";
 import { requirePassingTap, withDisposablePostgres } from "../integration/disposable-postgres.ts";
 import {
+  BOOKING_FIXTURE_PROOF,
   STRIPE_FIXTURE_SIGNING_SECRET,
   startStudyAbroadProviders,
   TEST_INVITE,
@@ -60,7 +61,11 @@ export async function runStagedPortfolio(fixture, mode = "all") {
     };
 
     const command = async (label, binary, args, cwd = app, env = environment) => {
-      const result = await fixture.run(binary, args, { cwd, env, timeout: 300_000 });
+      const result = await fixture.run(binary, args, {
+        cwd,
+        env,
+        timeout: 300_000,
+      });
 
       process.stdout.write(result.output);
       console.log(`${label}: exit ${result.code}`);
@@ -150,14 +155,14 @@ export async function runStagedPortfolio(fixture, mode = "all") {
           GOOGLE_CLIENT_ID: "fixture",
           GOOGLE_CLIENT_SECRET: "fixture",
           GOOGLE_REFRESH_TOKEN: "fixture",
-          GOOGLE_CALENDAR_ID: "primary",
+          GOOGLE_CALENDAR_ID: "fixture-main",
+          SHOPPING_ASSISTANT_TEST_CALENDAR_ID: "fixture-assessment",
           VERCEL: "1",
           STRIPE_SECRET_KEY: "sk_test_disposable_fixture_only",
           STRIPE_WEBHOOK_SECRET: STRIPE_FIXTURE_SIGNING_SECRET,
           RESEND_API_KEY: "disposable-resend-fixture",
           RESEND_FROM_EMAIL: "Freemancodz <sender@example.test>",
-          SHOPPING_ASSISTANT_BRANDED_EMAILS: "true",
-          RATE_LIMIT_HMAC_SECRET: "disposable-shopping-assistant-fixture",
+          RATE_LIMIT_HMAC_SECRET: BOOKING_FIXTURE_PROOF,
         },
         stdio: ["ignore", "pipe", "pipe"],
       },

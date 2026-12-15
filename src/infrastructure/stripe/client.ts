@@ -1,6 +1,7 @@
 import "server-only";
 
 import Stripe from "stripe";
+import { WORKFLOW_ASSESSMENT_TITLE } from "@/contracts/workflow-assessment.contract";
 import type { getStripeConfig } from "@/infrastructure/config/env";
 
 const refundPurpose = "walkthrough_slot_unavailable";
@@ -29,11 +30,13 @@ export class StripeCheckoutClient {
   async create(input: CheckoutRequest) {
     const { client } = this.connect();
 
+    const assessment = input.metadata.purpose === "workflow_assessment";
+
     const session = await client.checkout.sessions.create(
       {
         mode: "payment",
         allowed_payment_method_types: ["card"],
-        integration_identifier: "shopping-walkthrough-w7cf9mqs",
+        ...(!assessment && { integration_identifier: "shopping-walkthrough-w7cf9mqs" }),
         customer_email: input.email,
         expires_at: input.expiresAt,
         line_items: [
@@ -42,7 +45,11 @@ export class StripeCheckoutClient {
             price_data: {
               currency: "gbp",
               unit_amount: input.amount,
-              product_data: { name: "Shopping Assistant walkthrough · 25 minutes" },
+              product_data: {
+                name: assessment
+                  ? WORKFLOW_ASSESSMENT_TITLE
+                  : "Shopping Assistant walkthrough · 25 minutes",
+              },
             },
           },
         ],
@@ -50,9 +57,15 @@ export class StripeCheckoutClient {
         adaptive_pricing: { enabled: false },
         success_url:
           input.returnUrl + "?checkout=returned&session_id={CHECKOUT_SESSION_ID}#booking-status",
-        cancel_url: input.returnUrl + "?checkout=cancelled#store-walkthrough",
+        cancel_url:
+          input.returnUrl +
+          (assessment
+            ? "?checkout=cancelled#assessment-booking"
+            : "?checkout=cancelled#store-walkthrough"),
       },
-      { idempotencyKey: "shopping-walkthrough:" + input.attemptId },
+      {
+        idempotencyKey: `${assessment ? "workflow-assessment" : "shopping-walkthrough"}:${input.attemptId}`,
+      },
     );
 
     const url = session.url && URL.parse(session.url);
@@ -103,6 +116,11 @@ export class StripeCheckoutClient {
 
     const intentMetadata = typeof intent === "object" ? intent?.metadata : null;
 
+    const fulfilledStartsAt =
+      intentMetadata?.booking_purpose === "workflow_assessment"
+        ? intentMetadata.booking_starts_at
+        : undefined;
+
     return {
       id: session.id,
       amount: session.amount_total,
@@ -118,6 +136,7 @@ export class StripeCheckoutClient {
       paymentIntent: typeof intent === "object" ? (intent?.id ?? null) : intent,
       refunded: typeof charge === "object" && !!charge && charge.amount_refunded > 0,
       fulfilled: intentMetadata?.walkthrough_fulfilled === "true",
+      ...(fulfilledStartsAt && { fulfilledStartsAt }),
       refundRequested: intentMetadata?.walkthrough_refund === "requested",
       receiptUrl: typeof charge === "object" ? (charge?.receipt_url ?? undefined) : undefined,
       paymentCreatedAt: typeof intent === "object" ? intent?.created : undefined,
@@ -193,11 +212,17 @@ export class StripeCheckoutClient {
     });
   }
 
-  async markFulfilled(paymentIntent: string) {
+  async markFulfilled(paymentIntent: string, assessmentStartsAt?: string) {
     const { client } = this.connect();
 
     await client.paymentIntents.update(paymentIntent, {
-      metadata: { walkthrough_fulfilled: "true" },
+      metadata: {
+        walkthrough_fulfilled: "true",
+        ...(assessmentStartsAt && {
+          booking_purpose: "workflow_assessment",
+          booking_starts_at: assessmentStartsAt,
+        }),
+      },
     });
   }
 

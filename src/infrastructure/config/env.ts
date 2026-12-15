@@ -55,16 +55,6 @@ export function isVercelRuntime() {
   return process.env.VERCEL === "1";
 }
 
-export function getShoppingAssistantPrice(configured = process.env.SHOPPING_ASSISTANT_PRICE_PENCE) {
-  const value = configured?.trim() || "500";
-
-  const amount = Number(value);
-
-  return /^\d+$/.test(value) && (amount === 0 || (amount >= 30 && amount <= 100_000))
-    ? amount
-    : null;
-}
-
 export function isBrandedWalkthroughEmailEnabled() {
   return process.env.SHOPPING_ASSISTANT_BRANDED_EMAILS === "true";
 }
@@ -87,8 +77,8 @@ export function getStripeConfig() {
   return { apiKey, webhookSecret, live: requiredMode === "live" };
 }
 
-function getShoppingAssistantCalendarId() {
-  const id = process.env.SHOPPING_ASSISTANT_TEST_CALENDAR_ID?.trim().toLowerCase();
+function getSeparateTestCalendarId(value: string | undefined) {
+  const id = value?.trim().toLowerCase();
 
   const defaultId = process.env.GOOGLE_CALENDAR_ID?.trim().toLowerCase();
 
@@ -97,36 +87,38 @@ function getShoppingAssistantCalendarId() {
     : null;
 }
 
-export function getShoppingAssistantCalendarConfig() {
+export function getPaidBookingCalendarConfig() {
   const config = getGoogleCalendarConfig();
 
-  if (process.env.VERCEL_ENV !== "preview") {
+  if (process.env.VERCEL_ENV === "production") {
     return config;
   }
 
-  const calendarId = getShoppingAssistantCalendarId();
+  const calendarId = getSeparateTestCalendarId(process.env.SHOPPING_ASSISTANT_TEST_CALENDAR_ID);
 
   if (!calendarId) {
-    throw new Error("Shopping Assistant preview requires a separate Calendar.");
+    throw new Error("Paid booking tests require a separate Calendar.");
   }
 
   return { ...config, calendarId };
 }
 
-export function isShoppingBookingReady(amount: number | null) {
-  if (amount === null) {
+export function getShoppingAssistantCalendarConfig() {
+  return process.env.VERCEL_ENV === "preview"
+    ? getPaidBookingCalendarConfig()
+    : getGoogleCalendarConfig();
+}
+
+export function isAssessmentBookingReady() {
+  if (!isVercelRuntime() || !getStripeConfig()) {
     return false;
   }
 
-  if (process.env.VERCEL_ENV === "preview" && !getShoppingAssistantCalendarId()) {
+  try {
+    getPaidBookingCalendarConfig();
+
+    return true;
+  } catch {
     return false;
   }
-
-  if (amount > 0 && isBrandedWalkthroughEmailEnabled()) {
-    if (!process.env.RESEND_API_KEY?.trim() || !process.env.RESEND_FROM_EMAIL?.trim()) {
-      return false;
-    }
-  }
-
-  return amount === 0 || getStripeConfig() !== null;
 }

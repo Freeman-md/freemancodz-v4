@@ -1,8 +1,13 @@
 import assert from "node:assert/strict";
+import { createHash, createHmac } from "node:crypto";
 import test from "node:test";
-import { publicBookingIdentity } from "@/app/services/shopping-assistant/_lib/request-identity";
+import { publicBookingIdentity } from "@/app/services/_lib/public-booking-identity";
 import { shoppingBookingSchema } from "@/contracts/shopping-assistant-booking.contract";
-import { getShoppingAssistantPrice } from "@/infrastructure/config/env";
+import {
+  WORKFLOW_ASSESSMENT_PRICE_PENCE,
+  WORKFLOW_ASSESSMENT_TITLE,
+  workflowAssessmentBookingSchema,
+} from "@/contracts/workflow-assessment.contract";
 import { CalendarAvailabilityService } from "@/infrastructure/google-calendar/service";
 import type { CalendarEvent } from "@/infrastructure/google-calendar/types";
 import type { ResendEmailInput } from "@/infrastructure/resend/client";
@@ -11,9 +16,9 @@ import {
   walkthroughBookingEmail,
   walkthroughPaymentEmail,
 } from "@/modules/notification/email/walkthrough";
-import { ShoppingAssistantBookingService } from "@/modules/shopping-assistant";
 import { ShoppingWalkthroughEmailDelivery } from "@/modules/shopping-assistant/email-delivery";
-import { WalkthroughBookingService } from "@/modules/walkthrough-booking";
+import { BOOKING_SCHEDULE, WalkthroughBookingService } from "@/modules/walkthrough-booking";
+import { CalendarCheckoutBookingService } from "@/modules/walkthrough-booking/checkout-service";
 
 const input = {
   attemptId: "00000000-0000-4000-8000-000000000001",
@@ -30,7 +35,23 @@ const CHECKOUT_LINK = "https://checkout.stripe.com/c/pay/fixture";
 
 const STRIPE_PAYMENT = "pi_fixture";
 
-function fixture(branded = false) {
+const CHECKOUT_PROOF_FIXTURE = "test-only-proof-key";
+
+const assessmentInput = workflowAssessmentBookingSchema.parse({
+  ...input,
+  businessName: "Fixture business",
+  website: "https://fixture.example.test",
+  industry: "Design",
+  businessDescription: "A design studio with a small operations team.",
+  challenge: "Client briefs arrive in different places.",
+});
+
+const assessmentReturnUrl = "https://portfolio.example.test/services/assessment/book";
+
+function fixture(
+  purpose: "shopping_walkthrough" | "workflow_assessment" = "shopping_walkthrough",
+  branded = false,
+) {
   const events = new Map<string, CalendarEvent>();
 
   const cancelled = new Set<string>();
@@ -41,7 +62,11 @@ function fixture(branded = false) {
 
   const attempts: string[] = [];
 
-  const sessions: { attemptId: string; amount: number; metadata: Record<string, string> }[] = [];
+  const sessions: {
+    attemptId: string;
+    amount: number;
+    metadata: Record<string, string>;
+  }[] = [];
 
   const refunds: string[] = [];
 
@@ -52,7 +77,7 @@ function fixture(branded = false) {
     refunded: false,
     fullRefundPending: false,
     refundRequested: false,
-    amount: 500,
+    amount: purpose === "workflow_assessment" ? WORKFLOW_ASSESSMENT_PRICE_PENCE : 500,
     currency: "gbp",
   };
 
@@ -128,7 +153,12 @@ function fixture(branded = false) {
       {
         async getBusyPeriods() {
           return faults.staleSlot
-            ? [{ start: new Date(input.startsAt), end: new Date("2026-12-09T12:30:00Z") }]
+            ? [
+                {
+                  start: new Date(input.startsAt),
+                  end: new Date("2026-12-09T12:30:00Z"),
+                },
+              ]
             : [];
         },
       },
@@ -150,8 +180,19 @@ function fixture(branded = false) {
           throw new Error("Already exists");
         }
 
-        assert.equal(request.title, "Shopping Assistant walkthrough call");
-        assert.match(request.privateDescription ?? "", /visitor@example.test/);
+        if (purpose === "workflow_assessment") {
+          assert.equal(request.title, WORKFLOW_ASSESSMENT_TITLE);
+          assert.match(request.privateDescription ?? "", /example of something you do repeatedly/);
+          assert.doesNotMatch(
+            request.privateDescription ?? "",
+            /visitor@example.test|Fixture business/,
+          );
+          assert.equal(request.end.getTime() - request.start.getTime(), 60 * 60_000);
+        } else {
+          assert.equal(request.title, "Shopping Assistant walkthrough call");
+          assert.match(request.privateDescription ?? "", /visitor@example.test/);
+        }
+
         const event = {
           id: request.id,
           etag: "v1",
@@ -205,7 +246,11 @@ function fixture(branded = false) {
         writes.push(notifyGuest ? "invite" : "add-guest-without-email");
         if (faults.lostInvite) {
           if (faults.removeGuestAfterInvite) {
-            events.set(event.id, { ...invited, guests: [], etag: "organiser-version" });
+            events.set(event.id, {
+              ...invited,
+              guests: [],
+              etag: "organiser-version",
+            });
           }
 
           throw new Error("Lost response");
@@ -216,9 +261,10 @@ function fixture(branded = false) {
     },
     { info: (event, context) => diagnostics.push({ event, context }) },
     async () => {},
+    purpose === "workflow_assessment" ? { ...BOOKING_SCHEDULE, durationMinutes: 60 } : undefined,
   );
 
-  const service = new ShoppingAssistantBookingService(
+  const service = new CalendarCheckoutBookingService(
     calendar,
     {
       async consumeTogether(checks) {
@@ -235,7 +281,12 @@ function fixture(branded = false) {
         const blocked = counters.find(({ count, limit }) => count >= limit);
 
         if (blocked) {
-          return { allowed: false, limit: blocked.limit, remaining: 0, resetAt: 1 };
+          return {
+            allowed: false,
+            limit: blocked.limit,
+            remaining: 0,
+            resetAt: 1,
+          };
         }
 
         for (const { key, count } of counters) {
@@ -245,7 +296,7 @@ function fixture(branded = false) {
         return { allowed: true };
       },
     },
-    () => "test-only-proof-key",
+    () => CHECKOUT_PROOF_FIXTURE,
     {
       async create(request) {
         sessions.push(request);
@@ -286,12 +337,16 @@ function fixture(branded = false) {
         const event = events.get(id);
 
         return event
-          ? { status: "found", event: { ...event, meetReady: !faults.delayedMeet } }
+          ? {
+              status: "found",
+              event: { ...event, meetReady: !faults.delayedMeet },
+            }
           : { status: "missing" };
       },
     },
     () => now,
-    { enabled: () => branded, delivery: emailDelivery },
+    purpose,
+    branded ? { enabled: () => true, delivery: emailDelivery } : undefined,
   );
 
   return {
@@ -321,7 +376,10 @@ test("public action requires an exact HTTPS origin and a single trusted Vercel I
     "x-vercel-forwarded-for": ip,
   });
 
-  assert.deepEqual(publicBookingIdentity(good, true), { origin: "https://example.test", ip });
+  assert.deepEqual(publicBookingIdentity(good, true), {
+    origin: "https://example.test",
+    ip,
+  });
   assert.equal(publicBookingIdentity(good, false), null);
   for (const changes of [
     { origin: "" },
@@ -501,6 +559,48 @@ test("paid checkout freezes the price and contact details without reserving the 
   assert.deepEqual(writes, ["reserve", "invite"]);
 });
 
+test("a Checkout issued before the Shopping Assistant retirement still settles", async () => {
+  const { service, writes, sessions, payment } = fixture();
+
+  const eventId = createHash("sha256")
+    .update(`shopping-assistant:paid:${input.startsAt}`)
+    .digest("hex");
+
+  const proof = createHmac("sha256", CHECKOUT_PROOF_FIXTURE)
+    .update(
+      JSON.stringify([
+        "shopping-walkthrough-checkout",
+        eventId,
+        input.attemptId,
+        input.startsAt,
+        input.name,
+        input.email,
+        500,
+        "gbp",
+      ]),
+    )
+    .digest("hex");
+
+  sessions.push({
+    attemptId: input.attemptId,
+    amount: 500,
+    metadata: {
+      ...input,
+      eventId,
+      proof,
+      purpose: "shopping_walkthrough",
+      amount: "500",
+    },
+  });
+  payment.paid = true;
+
+  await service.completeCheckout("cs_fixture");
+  assert.deepEqual(writes, ["reserve", "invite"]);
+  assert.deepEqual(await service.getReceipt("cs_fixture", ip), {
+    status: "confirmed",
+  });
+});
+
 test("an unbound Checkout cannot reserve or refund a booking", async () => {
   const { service, writes, sessions, payment, refunds } = fixture();
 
@@ -522,6 +622,83 @@ test("a mismatched payment amount cannot reserve or refund a booking", async () 
   await assert.rejects(service.completeCheckout("cs_fixture"), /payment does not match/);
   assert.deepEqual(writes, []);
   assert.deepEqual(refunds, []);
+});
+
+test("an assessment confirms a single £100 booking only after payment and invitation", async () => {
+  const { service, payment, sessions, writes, refunds } = fixture("workflow_assessment");
+
+  assert.deepEqual(await service.book(assessmentInput, ip, 500, assessmentReturnUrl), {
+    status: "invalid_details",
+  });
+  assert.equal(sessions.length, 0);
+  assert.deepEqual(
+    await service.book(assessmentInput, ip, WORKFLOW_ASSESSMENT_PRICE_PENCE, assessmentReturnUrl),
+    { status: "checkout", url: CHECKOUT_LINK },
+  );
+  assert.equal(sessions[0].amount, 10_000);
+  assert.equal(sessions[0].metadata.purpose, "workflow_assessment");
+  assert.equal(sessions[0].metadata.businessName, assessmentInput.businessName);
+  assert.deepEqual(await service.getReceipt("cs_fixture", ip), {
+    status: "checking",
+  });
+  await service.completeCheckout("cs_fixture");
+  assert.deepEqual(writes, []);
+
+  payment.paid = true;
+  assert.deepEqual(await service.getReceipt("cs_fixture", ip), {
+    status: "payment_received",
+  });
+  await service.completeCheckout("cs_fixture");
+  await service.completeCheckout("cs_fixture");
+  assert.deepEqual(writes, ["reserve", "invite"]);
+  assert.deepEqual(refunds, []);
+  assert.deepEqual(await service.getReceipt("cs_fixture", ip), {
+    status: "confirmed",
+    startsAt: input.startsAt,
+  });
+});
+
+test("assessment fulfilment verifies the purpose, currency, amount and business details", async () => {
+  const { service, payment, sessions, writes } = fixture("workflow_assessment");
+
+  await service.book(assessmentInput, ip, WORKFLOW_ASSESSMENT_PRICE_PENCE, assessmentReturnUrl);
+  payment.paid = true;
+  const { metadata } = sessions[0];
+
+  sessions[0].metadata = { ...metadata, purpose: "shopping_walkthrough" };
+  await service.completeCheckout("cs_fixture");
+  assert.deepEqual(await service.getReceipt("cs_fixture", ip), {
+    status: "unavailable",
+  });
+
+  sessions[0].metadata = {
+    ...metadata,
+    businessDescription: "A different brief.",
+  };
+  await assert.rejects(service.completeCheckout("cs_fixture"), /cannot be verified/);
+  sessions[0].metadata = metadata;
+
+  payment.amount = 500;
+  await assert.rejects(service.completeCheckout("cs_fixture"), /does not match/);
+  payment.amount = WORKFLOW_ASSESSMENT_PRICE_PENCE;
+  payment.currency = "usd";
+  await assert.rejects(service.completeCheckout("cs_fixture"), /does not match/);
+  assert.deepEqual(writes, []);
+});
+
+test("an assessment returns a full refund if another booking takes the selected hour", async () => {
+  const { service, faults, writes, payment, refunds } = fixture("workflow_assessment");
+
+  await service.book(assessmentInput, ip, WORKFLOW_ASSESSMENT_PRICE_PENCE, assessmentReturnUrl);
+  payment.paid = true;
+  faults.staleSlot = true;
+  await service.completeCheckout("cs_fixture");
+  await service.completeCheckout("cs_fixture");
+  assert.deepEqual(refunds, [STRIPE_PAYMENT]);
+  assert.deepEqual(writes, []);
+  assert.deepEqual(await service.getReceipt("cs_fixture", ip), {
+    status: "refunded",
+  });
 });
 
 test("a paid slot that has been taken is refunded once and cannot later book", async () => {
@@ -551,15 +728,6 @@ test("a paid booking retries the invitation on the same Calendar event", async (
   await service.completeCheckout("cs_fixture");
   assert.deepEqual(writes, ["reserve", "invite"]);
   assert.deepEqual(refunds, []);
-});
-
-test("the server price defaults to £5, can be changed or set to free, and rejects invalid values", () => {
-  assert.equal(getShoppingAssistantPrice(""), 500);
-  assert.equal(getShoppingAssistantPrice("700"), 700);
-  assert.equal(getShoppingAssistantPrice("0"), 0);
-  for (const value of ["-1", "0.5", "5", "500 pounds", "100001"]) {
-    assert.equal(getShoppingAssistantPrice(value), null);
-  }
 });
 
 test("a moved appointment can be replayed while a new visitor books the vacated time", async () => {
@@ -691,7 +859,10 @@ test("the return page can verify payment and invitation without doing any fulfil
 });
 
 test("branded checkout sends one receipt and one invitation when concurrent webhooks replay", async () => {
-  const { service, writes, sessions, payment, messages, emails } = fixture(true);
+  const { service, writes, sessions, payment, messages, emails } = fixture(
+    "shopping_walkthrough",
+    true,
+  );
 
   await service.book(input, ip, 500, returnUrl);
   assert.equal(sessions[0].metadata.delivery, "resend-v1");
@@ -731,7 +902,10 @@ test("branded checkout sends one receipt and one invitation when concurrent webh
 });
 
 test("a lost receipt acknowledgement keeps the reservation and retries the same email", async () => {
-  const { service, writes, payment, messages, faults, emails } = fixture(true);
+  const { service, writes, payment, messages, faults, emails } = fixture(
+    "shopping_walkthrough",
+    true,
+  );
 
   await service.book(input, ip, 500, returnUrl);
   payment.paid = true;
@@ -749,7 +923,10 @@ test("a lost receipt acknowledgement keeps the reservation and retries the same 
 });
 
 test("an expired ambiguous receipt is never resent and leaves the reservation available to reconcile", async () => {
-  const { service, writes, payment, messages, faults, diagnostics, setNow } = fixture(true);
+  const { service, writes, payment, messages, faults, diagnostics, setNow } = fixture(
+    "shopping_walkthrough",
+    true,
+  );
 
   await service.book(input, ip, 500, returnUrl);
   payment.paid = true;
@@ -767,7 +944,7 @@ test("an expired ambiguous receipt is never resent and leaves the reservation av
 });
 
 test("missing Meet details delay the branded booking email and a taken slot sends no invite", async () => {
-  const first = fixture(true);
+  const first = fixture("shopping_walkthrough", true);
 
   await first.service.book(input, ip, 500, returnUrl);
   first.payment.paid = true;
@@ -780,7 +957,7 @@ test("missing Meet details delay the branded booking email and a taken slot send
   await first.service.completeCheckout("cs_fixture");
   assert.equal(first.messages.size, 2);
 
-  const second = fixture(true);
+  const second = fixture("shopping_walkthrough", true);
 
   await second.service.book(input, ip, 500, returnUrl);
   second.payment.paid = true;
@@ -792,7 +969,10 @@ test("missing Meet details delay the branded booking email and a taken slot send
 });
 
 test("a taken slot refunds even if email configuration is unavailable and records the failed receipt", async () => {
-  const { service, faults, payment, diagnostics, refunds, messages } = fixture(true);
+  const { service, faults, payment, diagnostics, refunds, messages } = fixture(
+    "shopping_walkthrough",
+    true,
+  );
 
   await service.book(input, ip, 500, returnUrl);
   payment.paid = true;

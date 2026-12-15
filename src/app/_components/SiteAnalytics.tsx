@@ -2,6 +2,10 @@
 
 import { useSyncExternalStore } from "react";
 import { Analytics, type BeforeSend } from "@vercel/analytics/next";
+import {
+  LEGACY_SHOPPING_BOOKING_PATH,
+  WORKFLOW_ASSESSMENT_BOOKING_PATH,
+} from "@/contracts/workflow-assessment.contract";
 
 const subscribe = () => () => {};
 
@@ -12,14 +16,16 @@ const serverSnapshot = () => false;
 const excludePrivateVisits: BeforeSend = (event) => {
   const { pathname, searchParams } = new URL(event.url, window.location.origin);
 
+  const path = pathname.replace(/\/$/, "");
+
   if (
-    pathname.replace(/\/$/, "") === "/services/shopping-assistant" &&
+    (path === LEGACY_SHOPPING_BOOKING_PATH || path === WORKFLOW_ASSESSMENT_BOOKING_PATH) &&
     searchParams.has("session_id")
   ) {
     return null;
   }
 
-  return pathname.replace(/\/$/, "") === "/workflows/study-abroad" ? null : event;
+  return path === "/workflows/study-abroad" ? null : event;
 };
 
 export function SiteAnalytics() {
