@@ -1,8 +1,8 @@
 "use client";
 
 import { motion, useScroll, useTransform } from "framer-motion";
-import Image from "next/image";
 import Link from "next/link";
+import { SiteWordmark } from "./SiteWordmark";
 import { ThemeToggle } from "./ThemeToggle";
 import "./navbar.css";
 
@@ -34,16 +34,7 @@ export function Navbar() {
           WebkitBackdropFilter: blur,
         }}
       >
-        <Link href="/" aria-label="Freeman Madudili home" className="site-wordmark">
-          <Image
-            unoptimized
-            src="/images/landing/wordmark.svg"
-            alt=""
-            aria-hidden="true"
-            width={114}
-            height={28}
-          />
-        </Link>
+        <SiteWordmark />
         <nav aria-label="Primary" className="site-nav-links">
           {links.map(({ href, label }) => (
             <Link key={href} href={href}>

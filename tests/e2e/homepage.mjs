@@ -8,6 +8,25 @@ await assertDisposableApp(homepageUrl);
 
 const browsers = await import(playwrightModule);
 
+async function verifyFooter(page) {
+  const footer = page.getByRole("contentinfo");
+
+  await footer.getByRole("link", { name: "Freeman Madudili home" }).locator("img").waitFor();
+
+  const links = footer.getByRole("navigation", { name: "Footer" }).getByRole("link");
+
+  assert.deepEqual(await links.allTextContents(), [
+    "Portfolio",
+    "LinkedIn",
+    "GitHub",
+    "Contra",
+    "Email",
+  ]);
+  assert.equal(await links.locator("svg").count(), 5);
+  assert.equal(await footer.getByRole("link", { name: "Web apps" }).count(), 0);
+  assert.equal(await footer.getByRole("link", { name: "Mobile apps" }).count(), 0);
+}
+
 const artifacts = process.env.HOMEPAGE_ARTIFACTS;
 
 if (artifacts) {
@@ -39,6 +58,8 @@ for (const engine of ["chromium", "webkit"]) {
           .getByRole("img", { name: "Animated illustration of building software" })
           .locator("svg")
           .waitFor();
+
+        await verifyFooter(page);
 
         const themeToggle = page.getByRole("switch", { name: "Dark mode" });
 
@@ -75,11 +96,12 @@ for (const engine of ["chromium", "webkit"]) {
         await page.waitForFunction(() => document.querySelector("#experience").open);
         await page.getByRole("button", { name: /2022.*2023.*Pay4Me/ }).waitFor();
 
-        await page.getByRole("link", { name: "Workflow assessment", exact: true }).click();
+        await page.getByRole("link", { name: "Explore the assessment" }).click();
         await page.waitForURL("**/services#workflow-assessment");
         await page
           .getByRole("heading", { name: "What could this look like for your business?" })
           .waitFor();
+        await verifyFooter(page);
       } finally {
         await context.close();
       }

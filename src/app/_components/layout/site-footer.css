@@ -1,0 +1,72 @@
+.site-footer {
+  --footer-divider: color-mix(in srgb, var(--footer-ink) 16%, transparent);
+  padding-block: clamp(32px, 5vw, 56px) clamp(24px, 4vw, 40px);
+  background: var(--footer);
+  color: var(--footer-ink);
+}
+
+.site-footer-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 32px;
+}
+
+.site-footer-brand .site-wordmark {
+  --wordmark-color: var(--footer-ink);
+  min-block-size: 44px;
+  vertical-align: top;
+}
+
+.site-footer-brand p {
+  margin: 4px 0 0;
+  color: var(--footer-muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.site-footer-links ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer-links a {
+  display: flex;
+  min-block-size: 44px;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 13px;
+  border: 1px solid var(--footer-divider);
+  border-radius: 100vw;
+  color: var(--footer-muted);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.site-footer-links a:hover {
+  border-color: var(--brand-primary);
+  color: var(--footer-ink);
+}
+
+.site-footer-links svg {
+  flex: none;
+  color: var(--brand-primary);
+}
+
+.site-footer :is(.site-wordmark, .site-footer-links a):focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 3px;
+}
+
+.site-footer-copyright {
+  margin: clamp(20px, 4vw, 38px) 0 0;
+  padding-block-start: 16px;
+  border-block-start: 1px solid var(--footer-divider);
+  color: var(--footer-muted);
+  font-size: 13px;
+}

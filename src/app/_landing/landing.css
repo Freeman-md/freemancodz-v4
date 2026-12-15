@@ -115,19 +115,6 @@
 .studio-landing #moments .studio-project-stage {
   will-change: clip-path;
 }
-.studio-landing footer.bg-brand-blue {
-  background-color: var(--footer);
-  color: var(--footer-ink);
-}
-.studio-landing footer :is(.text-white, a:hover) {
-  color: var(--footer-ink);
-}
-.studio-landing footer :is(.text-white\/60, .text-white\/50) {
-  color: var(--footer-muted);
-}
-.studio-landing footer .bg-white {
-  background-color: var(--button);
-}
 
 @media (prefers-reduced-motion: reduce) {
   .studio-landing [data-landing-reveal] {

@@ -72,6 +72,10 @@
   row-gap: clamp(32px, 5vw, 72px);
 }
 
+.public-site[data-has-footer] > .service-page {
+  padding-block-end: 0;
+}
+
 .service-intro {
   display: grid;
   justify-items: start;
