@@ -48,18 +48,18 @@ async function run() {
     return;
   }
 
-  if (plan.deferRetirement) {
-    console.info(`Deferring production migration: ${deferredPortfolioRetirementMigration}`);
-    await deployWithRetirementDeferred((configPath) =>
-      deployMigrations(connection, label, configPath),
-    );
-  } else {
-    deployMigrations(connection, label);
+  if (!plan.deferRetirement) {
+    throw new PortfolioTargetError("The expected retirement migration is no longer pending.");
   }
+
+  console.info(`Deferring production migration: ${deferredPortfolioRetirementMigration}`);
+  await deployWithRetirementDeferred((configPath) =>
+    deployMigrations(connection, label, configPath),
+  );
 
   const finalPlan = await checkOutreachToolkitProductionMigration(connection);
 
-  if (finalPlan.applyToolkit || finalPlan.deferRetirement !== plan.deferRetirement) {
+  if (finalPlan.applyToolkit || !finalPlan.deferRetirement) {
     throw new PortfolioTargetError(
       "The production migration ledger does not match the approved plan.",
     );
