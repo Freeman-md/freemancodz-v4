@@ -1,0 +1,4 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "if [ -n \"$PORTFOLIO_RELEASE_MIGRATION\" ]; then [ \"$VERCEL_ENV\" = production ] && npm run prisma:migrate:production -- --from-environment --only \"$PORTFOLIO_RELEASE_MIGRATION\"; fi && npm run build"
+}

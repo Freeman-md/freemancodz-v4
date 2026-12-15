@@ -6,19 +6,41 @@ import {
   loadPortfolioTarget,
   PortfolioTargetError,
 } from "@/infrastructure/config/portfolio-database";
+import {
+  checkOutreachToolkitProductionMigration,
+  outreachToolkitProductionMigration,
+} from "@/infrastructure/database/production-migrations";
 
 async function run() {
   const args = process.argv.slice(2);
 
-  if (args.length > 1 || (args[0] !== undefined && args[0] !== "--from-environment")) {
+  const [mode, flag, name] = args;
+
+  const restricted =
+    args.length === 3 &&
+    mode === "--from-environment" &&
+    flag === "--only" &&
+    name === outreachToolkitProductionMigration;
+
+  if (args.length && !(restricted || (args.length === 1 && mode === "--from-environment"))) {
     throw new PortfolioTargetError(
-      "Use the production migration command with [--from-environment].",
+      "Use the production migration command with [--from-environment [--only <toolkit migration>]].",
     );
   }
 
   const { connection, label } = args.length
     ? getProductionPortfolioTargetFromEnvironment()
     : await loadPortfolioTarget("production");
+
+  if (restricted) {
+    if (!(await checkOutreachToolkitProductionMigration(connection))) {
+      console.info("The toolkit migration is already applied.");
+
+      return;
+    }
+
+    console.info(`Verified sole pending migration: ${outreachToolkitProductionMigration}`);
+  }
 
   const requireFromProject = createRequire(resolve("package.json"));
 
