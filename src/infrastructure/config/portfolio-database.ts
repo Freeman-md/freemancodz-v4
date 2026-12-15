@@ -96,6 +96,10 @@ export function verifyPortfolioTarget(
   return { connection: target.connection, label: environment };
 }
 
+export function getProductionPortfolioTargetFromEnvironment() {
+  return verifyPortfolioTarget("production", process.env, process.env);
+}
+
 export async function loadPortfolioTarget(environment: PortfolioEnvironment) {
   const { config } = await import("dotenv");
 

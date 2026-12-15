@@ -2,9 +2,9 @@ import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { dirname, resolve } from "node:path";
 import {
+  getProductionPortfolioTargetFromEnvironment,
   loadPortfolioTarget,
   PortfolioTargetError,
-  verifyPortfolioTarget,
 } from "@/infrastructure/config/portfolio-database";
 
 async function run() {
@@ -17,7 +17,7 @@ async function run() {
   }
 
   const { connection, label } = args.length
-    ? verifyPortfolioTarget("production", process.env, process.env)
+    ? getProductionPortfolioTargetFromEnvironment()
     : await loadPortfolioTarget("production");
 
   const requireFromProject = createRequire(resolve("package.json"));
