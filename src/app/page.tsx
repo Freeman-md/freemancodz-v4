@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { publicPortfolioService } from "@/modules/composition";
+import { SiteFooter } from "./_components/layout/SiteFooter";
+import { SiteLayout } from "./_components/layout/SiteLayout";
 import { siteConfig } from "./_config/site-metadata";
+import { ExperienceDisclosure } from "./_landing/ExperienceDisclosure";
 import { LandingOffers } from "./_landing/LandingOffers";
-import { LandingFooter } from "./_landing/LandingFooter";
 import { LandingHero } from "./_landing/LandingHero";
 import { Closing, Faq, Process, Projects, Results, TopicRail } from "./_landing/LandingSections";
 import { profiles } from "./_portfolio/components/Contact";
@@ -38,7 +40,19 @@ export default async function HomePage() {
           __html: JSON.stringify(person).replace(/</g, "\\u003c"),
         }}
       />
-      <main id="main-content" tabIndex={-1} className="flex-1 flex flex-col">
+      <SiteLayout
+        variant="landing"
+        footer={
+          <SiteFooter>
+            <ExperienceDisclosure>
+              <div className="landing-experience-content">
+                <p>{profile.philosophy}</p>
+                <ExperienceTimeline experienceStops={experience} />
+              </div>
+            </ExperienceDisclosure>
+          </SiteFooter>
+        }
+      >
         <LandingHero />
         <TopicRail />
         <Process />
@@ -47,15 +61,7 @@ export default async function HomePage() {
         <Results />
         <Faq />
         <Closing />
-        <LandingFooter
-          experience={
-            <div className="landing-experience-content">
-              <p>{profile.philosophy}</p>
-              <ExperienceTimeline experienceStops={experience} />
-            </div>
-          }
-        />
-      </main>
+      </SiteLayout>
     </div>
   );
 }

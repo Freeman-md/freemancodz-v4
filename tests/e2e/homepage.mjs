@@ -8,6 +8,46 @@ await assertDisposableApp(homepageUrl);
 
 const browsers = await import(playwrightModule);
 
+async function verifyFooter(page, wraps) {
+  const footer = page.getByRole("contentinfo");
+
+  await footer.getByRole("link", { name: "Freeman Madudili home" }).locator("img").waitFor();
+
+  const links = footer.getByRole("navigation", { name: "Footer" }).getByRole("link");
+
+  assert.deepEqual(await links.allTextContents(), [
+    "Portfolio",
+    "LinkedIn",
+    "GitHub",
+    "Contra",
+    "Email",
+  ]);
+  assert.equal(await links.locator("svg").count(), 5);
+  assert.equal(await footer.getByRole("link", { name: "Web apps" }).count(), 0);
+  assert.equal(await footer.getByRole("link", { name: "Mobile apps" }).count(), 0);
+
+  const positions = await links.evaluateAll((anchors) =>
+    anchors.map((link) => {
+      const { left, right, top } = link.getBoundingClientRect();
+
+      return { href: link.getAttribute("href"), left, right, top };
+    }),
+  );
+
+  assert.deepEqual(
+    positions.map(({ href }) => href),
+    [
+      "/",
+      "https://www.linkedin.com/in/freeman-madudili-9864101a2/",
+      "https://github.com/Freeman-md",
+      "https://contra.com/freeman_madudili_xs81lv56",
+      "mailto:freemanmadudili@gmail.com",
+    ],
+  );
+  assert.equal(new Set(positions.map(({ top }) => Math.round(top))).size > 1, wraps);
+  assert.ok(positions.every(({ left, right }) => left >= 0 && right <= page.viewportSize().width));
+}
+
 const artifacts = process.env.HOMEPAGE_ARTIFACTS;
 
 if (artifacts) {
@@ -39,6 +79,8 @@ for (const engine of ["chromium", "webkit"]) {
           .getByRole("img", { name: "Animated illustration of building software" })
           .locator("svg")
           .waitFor();
+
+        await verifyFooter(page, name === "mobile");
 
         const themeToggle = page.getByRole("switch", { name: "Dark mode" });
 
@@ -75,11 +117,12 @@ for (const engine of ["chromium", "webkit"]) {
         await page.waitForFunction(() => document.querySelector("#experience").open);
         await page.getByRole("button", { name: /2022.*2023.*Pay4Me/ }).waitFor();
 
-        await page.getByRole("link", { name: "Workflow assessment", exact: true }).click();
+        await page.getByRole("link", { name: "Explore the assessment" }).click();
         await page.waitForURL("**/services#workflow-assessment");
         await page
           .getByRole("heading", { name: "What could this look like for your business?" })
           .waitFor();
+        await verifyFooter(page, name === "mobile");
       } finally {
         await context.close();
       }

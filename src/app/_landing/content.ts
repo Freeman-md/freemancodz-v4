@@ -371,26 +371,3 @@ export const faqs = [
     ],
   },
 ];
-
-export const footerLinks = [
-  {
-    label: "Portfolio",
-    href: "/",
-  },
-  {
-    label: "LinkedIn",
-    href: "https://www.linkedin.com/in/freeman-madudili-9864101a2/",
-  },
-  {
-    label: "GitHub",
-    href: "https://github.com/Freeman-md",
-  },
-  {
-    label: "Contra",
-    href: "https://contra.com/freeman_madudili_xs81lv56",
-  },
-  {
-    label: "Email",
-    href: "mailto:freemanmadudili@gmail.com",
-  },
-];

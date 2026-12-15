@@ -44,27 +44,6 @@
   );
 }
 
-.site-wordmark {
-  position: relative;
-  flex-shrink: 0;
-  border-radius: 100vw;
-}
-
-.site-wordmark img {
-  display: block;
-  height: 28px;
-  width: auto;
-  opacity: 0;
-}
-
-.site-wordmark::after {
-  position: absolute;
-  inset: 0;
-  background: var(--ink);
-  content: "";
-  mask: url("/images/landing/wordmark.svg") center / contain no-repeat;
-}
-
 .site-nav-links {
   display: none;
   align-items: center;

@@ -1,0 +1,22 @@
+.site-wordmark {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  border-radius: 100vw;
+}
+
+.site-wordmark img {
+  display: block;
+  height: 28px;
+  width: auto;
+  opacity: 0;
+}
+
+.site-wordmark::after {
+  position: absolute;
+  inset: 0;
+  background: var(--wordmark-color, var(--ink));
+  content: "";
+  mask: url("/images/landing/wordmark.svg") center / contain no-repeat;
+}
