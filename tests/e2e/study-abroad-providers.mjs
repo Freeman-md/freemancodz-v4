@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
+import { createHash, createHmac } from "node:crypto";
 import { once } from "node:events";
 import { createServer } from "node:http";
 
+export const BOOKING_FIXTURE_PROOF = "disposable-paid-booking-fixture";
 export const STRIPE_FIXTURE_SIGNING_SECRET = "whsec_disposable_fixture_only";
 export const STRIPE_FIXTURE_CHECKOUT = "https://checkout.stripe.com/c/pay/disposable-fixture";
 export const TEST_INVITE = "00000000-0000-4000-8000-000000000021";
@@ -55,6 +57,54 @@ async function requestJson(request) {
   return JSON.parse(await requestText(request));
 }
 
+function legacyCheckout({ startsAt, email }) {
+  const attemptId = "00000000-0000-4000-8000-000000000023";
+
+  const name = "Legacy Test Shopper";
+
+  const amount = 500;
+
+  const currency = "gbp";
+
+  const delivery = "resend-v1";
+
+  const eventId = createHash("sha256").update(`shopping-assistant:paid:${startsAt}`).digest("hex");
+
+  const proof = createHmac("sha256", BOOKING_FIXTURE_PROOF)
+    .update(
+      JSON.stringify([
+        "shopping-walkthrough-checkout",
+        eventId,
+        attemptId,
+        startsAt,
+        name,
+        email,
+        amount,
+        currency,
+        delivery,
+      ]),
+    )
+    .digest("hex");
+
+  return {
+    id: "cs_test_disposable_fixture",
+    created: Math.floor(Date.now() / 1000),
+    amount,
+    currency,
+    metadata: {
+      attemptId,
+      startsAt,
+      name,
+      email,
+      amount: String(amount),
+      eventId,
+      purpose: "shopping_walkthrough",
+      delivery,
+      proof,
+    },
+  };
+}
+
 export async function startStudyAbroadProviders() {
   const events = new Map();
 
@@ -77,6 +127,10 @@ export async function startStudyAbroadProviders() {
   let refundRequested;
 
   let fulfilled;
+
+  let bookingPurpose;
+
+  let bookingStartsAt;
 
   let airtableRequests = 0;
 
@@ -110,6 +164,8 @@ export async function startStudyAbroadProviders() {
         refunds = 0;
         refundRequested = false;
         fulfilled = false;
+        bookingPurpose = undefined;
+        bookingStartsAt = undefined;
         events.clear();
         calls.clear();
         writes.length = 0;
@@ -125,6 +181,11 @@ export async function startStudyAbroadProviders() {
         hideReadback = false;
         guestVersionConflict = false;
         invitePreconditions = 0;
+      }
+
+      if (input.legacyCheckout) {
+        assert.equal(checkout, null);
+        checkout = legacyCheckout(input.legacyCheckout);
       }
 
       paid = input.paid ?? paid;
@@ -157,6 +218,7 @@ export async function startStudyAbroadProviders() {
         checkout,
         refunds,
         messages: [...messages.values()],
+        settlement: { fulfilled, bookingPurpose, bookingStartsAt },
       });
     }
 
@@ -196,6 +258,7 @@ export async function startStudyAbroadProviders() {
         currency: params.get("line_items[0][price_data][currency]"),
         successUrl: params.get("success_url"),
         created: Math.floor(Date.now() / 1000),
+        cancelUrl: params.get("cancel_url"),
         metadata,
       };
 
@@ -219,6 +282,8 @@ export async function startStudyAbroadProviders() {
             ...emailMetadata,
             walkthrough_refund: refundRequested ? "requested" : "",
             walkthrough_fulfilled: fulfilled ? "true" : "",
+            booking_purpose: bookingPurpose,
+            booking_starts_at: bookingStartsAt,
           },
           latest_charge: {
             amount_refunded: refunds ? checkout.amount : 0,
@@ -251,6 +316,9 @@ export async function startStudyAbroadProviders() {
       ) {
         return respond(response, { error: { message: "Lost metadata acknowledgement" } }, 500);
       }
+
+      bookingPurpose = params.get("metadata[booking_purpose]") ?? bookingPurpose;
+      bookingStartsAt = params.get("metadata[booking_starts_at]") ?? bookingStartsAt;
 
       return respond(response, { id: "pi_fixture" });
     }
@@ -295,7 +363,10 @@ export async function startStudyAbroadProviders() {
     }
 
     if (pathname === "/blob") {
-      return respond(response, { pathname: url.searchParams.get("url"), uploadedAt: new Date(0) });
+      return respond(response, {
+        pathname: url.searchParams.get("url"),
+        uploadedAt: new Date(0),
+      });
     }
 
     if (pathname === "/google/token") {
@@ -325,19 +396,23 @@ export async function startStudyAbroadProviders() {
     }
 
     const eventPath = pathname.match(
-      /^\/google\/calendar\/v3\/calendars\/primary\/events(?:\/([^/]+))?$/,
+      /^\/google\/calendar\/v3\/calendars\/(fixture-main|fixture-assessment)\/events(?:\/([^/]+))?$/,
     );
 
     if (eventPath) {
       if (request.method === "POST") {
         const event = await requestJson(request);
 
-        assert.ok(
-          ["Shopping Assistant walkthrough call", "Study Abroad walkthrough call"].includes(
-            event.summary,
-          ),
-        );
-        if (event.summary === "Shopping Assistant walkthrough call") {
+        if (event.summary === "Study Abroad walkthrough call") {
+          assert.equal(eventPath[1], "fixture-main");
+        } else {
+          if (event.summary === "Personalised Workflow Assessment") {
+            assert.equal(eventPath[1], "fixture-assessment");
+          } else {
+            assert.equal(event.summary, "Shopping Assistant walkthrough call");
+            assert.equal(eventPath[1], "fixture-main");
+          }
+
           assert.equal(event.visibility, "private");
           assert.equal(event.guestsCanInviteOthers, false);
           assert.equal(event.guestsCanSeeOtherGuests, false);
@@ -372,7 +447,7 @@ export async function startStudyAbroadProviders() {
         });
       }
 
-      const event = events.get(eventPath[1]);
+      const event = events.get(eventPath[2]);
 
       if (request.method === "GET" && hideReadback) {
         hideReadback = false;
@@ -394,7 +469,9 @@ export async function startStudyAbroadProviders() {
       if (request.method === "PATCH") {
         const { attendees } = await requestJson(request);
 
-        const notify = event.summary === "Study Abroad walkthrough call";
+        const notify =
+          event.summary !== "Shopping Assistant walkthrough call" ||
+          checkout?.metadata.delivery !== "resend-v1";
 
         assert.equal(url.searchParams.get("sendUpdates"), notify ? "all" : "none");
         assert.equal(meetReady, true);

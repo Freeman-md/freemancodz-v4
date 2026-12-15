@@ -33,4 +33,14 @@ Portfolio builds can read databases awaiting the retirement migration. Public re
 
 Preview uses the documented development target identifiers. Production migration and seed commands verify their configured target before connecting. The public pages use database access during the build.
 
+For the services launch, confirm the production database and check that `20261215090000_add_outreach_toolkit_registrations` is the only pending migration. Apply it before merging the release PR. The table is additive, so the prior application can keep running while Prisma applies it. Keep the table and its migration record if the app needs to be rolled back.
+
+Run the existing guarded command after the approved runtime has injected `DATABASE_URL`, `PORTFOLIO_SEED_ENVIRONMENT`, `PORTFOLIO_SEED_DATABASE` and `PORTFOLIO_SEED_USER`. The environment flag uses those bindings directly.
+
+```sh
+npm run prisma:migrate:production -- --from-environment
+```
+
+After the migration and hosted booking checks pass, merging the release PR into `main` triggers the existing Vercel production deployment. Check the deployed revision, the two homepage offer links, registration confirmation and booking availability. Keep the existing Stripe webhook pointed at the production domain. If an assessment Checkout has already started, reconcile its payment and invitation before switching the domain back to a release that handles only Shopping Assistant Checkouts.
+
 If disposable local data can be discarded, confirm the database is local before running Prisma reset and then reapplying the seed. If data must be kept, inspect migration status and preserve a backup before resolving migration failures.

@@ -610,7 +610,7 @@ test("suppression detection distinguishes JSX/template raw text from actual comm
 });
 
 test("service routes cannot import homepage-private styles or mount their own site shell", () => {
-  const page = "src/app/services/shopping-assistant/page.tsx";
+  const page = "src/app/services/assessment/book/page.tsx";
 
   const layout = "src/app/services/layout.tsx";
 
@@ -618,7 +618,7 @@ test("service routes cannot import homepage-private styles or mount their own si
 
   const shared = "src/app/_components/service/ServiceIntro.tsx";
 
-  rule({ [page]: 'import "../../_portfolio/homepage.css";' }, "ADR-0007");
+  rule({ [page]: 'import "../../../_portfolio/homepage.css";' }, "ADR-0007");
   rule(
     {
       [page]: 'import { SiteLayout } from "@/app/_components/layout/SiteLayout";',

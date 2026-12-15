@@ -40,7 +40,7 @@
 .home-service li::marker {
   color: var(--home-accent);
 }
-.home-service-pilot-link {
+.home-service-assessment-link {
   width: fit-content;
   color: var(--page-text);
   text-decoration: underline;

@@ -4,14 +4,21 @@ import { dirname, resolve } from "node:path";
 import {
   loadPortfolioTarget,
   PortfolioTargetError,
+  verifyPortfolioTarget,
 } from "@/infrastructure/config/portfolio-database";
 
 async function run() {
-  if (process.argv.length !== 2) {
-    throw new PortfolioTargetError("The production migration command takes no arguments.");
+  const args = process.argv.slice(2);
+
+  if (args.length > 1 || (args[0] !== undefined && args[0] !== "--from-environment")) {
+    throw new PortfolioTargetError(
+      "Use the production migration command with [--from-environment].",
+    );
   }
 
-  const { connection, label } = await loadPortfolioTarget("production");
+  const { connection, label } = args.length
+    ? verifyPortfolioTarget("production", process.env, process.env)
+    : await loadPortfolioTarget("production");
 
   const requireFromProject = createRequire(resolve("package.json"));
 

@@ -3,14 +3,15 @@ import "server-only";
 import { AirtableClient } from "@/infrastructure/airtable/client";
 import {
   getAirtableToken,
+  getPaidBookingCalendarConfig,
   getBlobReadWriteToken,
   getGoogleCalendarConfig,
   getNotificationOwnerEmail,
   getResendConfig,
   getRateLimitHmacSecret,
+  getShoppingAssistantCalendarConfig,
   getStripeConfig,
   isBrandedWalkthroughEmailEnabled,
-  getShoppingAssistantCalendarConfig,
 } from "@/infrastructure/config/env";
 import { createPrismaClient, prisma } from "@/infrastructure/database/prisma";
 import { GoogleCalendarClient } from "@/infrastructure/google-calendar/client";
@@ -22,6 +23,8 @@ import { VercelBlobClient } from "@/infrastructure/vercel/blob-client";
 import { ContactRequestRepository, ContactService } from "./contact";
 import { NotificationService } from "./notification";
 import { walkthroughBookingEmail, walkthroughPaymentEmail } from "./notification/email/walkthrough";
+import { OutreachToolkitRepository } from "./outreach-toolkit/repository";
+import { OutreachToolkitService } from "./outreach-toolkit/service";
 import {
   PortfolioSeedService,
   PrismaPortfolioSeedRepository,
@@ -30,9 +33,9 @@ import {
 } from "./portfolio";
 import { RateLimitRepository } from "./rate-limit/repository";
 import { RateLimitService } from "./rate-limit/service";
-import { ShoppingAssistantBookingService } from "./shopping-assistant";
 import { ShoppingWalkthroughEmailDelivery } from "./shopping-assistant/email-delivery";
 import { BOOKING_SCHEDULE, WalkthroughBookingService } from "./walkthrough-booking";
+import { CalendarCheckoutBookingService } from "./walkthrough-booking/checkout-service";
 import { OUTREACH_BASE_ID, StudyAbroadRepository, StudyAbroadService } from "./study-abroad";
 
 const resend = new ResendClient(getResendConfig);
@@ -64,6 +67,13 @@ const walkthroughBooking = new WalkthroughBookingService(
 
 export const stripeCheckout = new StripeCheckoutClient(getStripeConfig);
 
+const rateLimits = new RateLimitService(new RateLimitRepository(prisma), getRateLimitHmacSecret);
+
+export const outreachToolkit = new OutreachToolkitService(
+  new OutreachToolkitRepository(prisma),
+  rateLimits,
+);
+
 const shoppingGoogle = new GoogleCalendarClient(getShoppingAssistantCalendarConfig);
 
 const shoppingCalendar = new WalkthroughBookingService(
@@ -74,13 +84,17 @@ const shoppingCalendar = new WalkthroughBookingService(
   { ...BOOKING_SCHEDULE, durationMinutes: 25, stepMinutes: BOOKING_SCHEDULE.durationMinutes },
 );
 
-export const shoppingAssistantBooking = new ShoppingAssistantBookingService(
+export const legacyShoppingBooking: Pick<
+  CalendarCheckoutBookingService,
+  "completeCheckout" | "getReceipt"
+> = new CalendarCheckoutBookingService(
   shoppingCalendar,
-  new RateLimitService(new RateLimitRepository(prisma), getRateLimitHmacSecret),
+  rateLimits,
   getRateLimitHmacSecret,
   stripeCheckout,
   shoppingGoogle,
   undefined,
+  "shopping_walkthrough",
   {
     enabled: isBrandedWalkthroughEmailEnabled,
     delivery: new ShoppingWalkthroughEmailDelivery(
@@ -91,6 +105,26 @@ export const shoppingAssistantBooking = new ShoppingAssistantBookingService(
       logger,
     ),
   },
+);
+
+const paidGoogle = new GoogleCalendarClient(getPaidBookingCalendarConfig);
+
+const assessmentCalendar = new WalkthroughBookingService(
+  new CalendarAvailabilityService(paidGoogle),
+  paidGoogle,
+  logger,
+  undefined,
+  { ...BOOKING_SCHEDULE, durationMinutes: 60 },
+);
+
+export const assessmentBooking = new CalendarCheckoutBookingService(
+  assessmentCalendar,
+  rateLimits,
+  getRateLimitHmacSecret,
+  stripeCheckout,
+  paidGoogle,
+  undefined,
+  "workflow_assessment",
 );
 
 export const studyAbroadService = new StudyAbroadService(

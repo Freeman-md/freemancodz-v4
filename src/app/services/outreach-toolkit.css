@@ -1,0 +1,135 @@
+.outreach-toolkit-signup {
+  display: grid;
+  min-block-size: min(72svh, 650px);
+  padding-block: clamp(36px, 7svh, 72px);
+  background: var(--stage);
+  place-items: center;
+  scroll-margin-block-start: var(--outreach-sticky-top);
+}
+
+.outreach-toolkit-content {
+  display: grid;
+  justify-items: center;
+  gap: clamp(12px, 2svh, 20px);
+  text-align: center;
+}
+
+.outreach-toolkit-content h2 {
+  max-inline-size: 17ch;
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(34px, 6vw, 82px);
+  font-weight: 400;
+  letter-spacing: -0.065em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+.outreach-toolkit-free {
+  display: inline-block;
+  padding-inline: 0.14em 0.18em;
+  border-radius: 0.15em;
+  background: color-mix(in srgb, var(--accent) 17%, var(--stage));
+  color: var(--accent);
+  font-weight: 550;
+  transform: rotate(-5deg);
+}
+
+.outreach-toolkit-description {
+  max-inline-size: 46ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: clamp(15px, 1.55vw, 19px);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.outreach-toolkit-offer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.outreach-toolkit-badge {
+  --toolkit-badge-accent: var(--outreach-gold);
+  display: inline-flex;
+  min-block-size: 29px;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding-inline: 10px;
+  border: 1px solid color-mix(in srgb, var(--toolkit-badge-accent) 40%, var(--line));
+  border-radius: 100vw;
+  background: color-mix(in srgb, var(--toolkit-badge-accent) 8%, var(--stage));
+  color: var(--toolkit-badge-accent);
+  font-size: 12px;
+}
+
+.outreach-toolkit-signups {
+  --toolkit-badge-accent: var(--outreach-blue);
+}
+
+.outreach-toolkit-form {
+  display: grid;
+  inline-size: min(100%, 380px);
+  gap: 9px;
+}
+
+.outreach-toolkit-email {
+  inline-size: 100%;
+  min-block-size: 49px;
+  padding: 0 15px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 16px;
+  text-align: center;
+}
+
+.outreach-toolkit-email::placeholder {
+  color: var(--muted);
+}
+
+.outreach-toolkit-email:focus-visible,
+.outreach-toolkit-submit:focus-visible {
+  outline: 2px solid var(--page-focus);
+  outline-offset: 3px;
+}
+
+.outreach-toolkit-email[aria-invalid="true"] {
+  border-color: var(--outreach-coral);
+}
+
+.outreach-toolkit-submit {
+  min-block-size: 49px;
+  border-radius: 10px;
+  background: var(--button);
+  color: var(--button-ink);
+}
+
+.outreach-toolkit-submit:hover {
+  background: var(--button-hover);
+}
+
+.outreach-toolkit-feedback {
+  min-block-size: 3em;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.outreach-toolkit-feedback[data-status="registered"] {
+  color: var(--outreach-green);
+}
+
+.outreach-toolkit-feedback:is(
+  [data-status="invalid_email"],
+  [data-status="rate_limited"],
+  [data-status="unavailable"]
+) {
+  color: var(--outreach-coral);
+}

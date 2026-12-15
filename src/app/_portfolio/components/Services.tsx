@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { WORKFLOW_ASSESSMENT_SECTION } from "@/contracts/workflow-assessment.contract";
 import { SectionHeading } from "./SectionHeading";
 import { SectionReveal } from "./SectionReveal";
 import "./services.css";
@@ -29,8 +30,8 @@ export function Services({ services }: { services: readonly ServiceCard[] }) {
               ))}
             </ul>
             {service.key === "automation-ai" && (
-              <Link className="home-service-pilot-link" href="/services/shopping-assistant">
-                See the shopping assistant pilot
+              <Link className="home-service-assessment-link" href={WORKFLOW_ASSESSMENT_SECTION}>
+                Explore the workflow assessment
               </Link>
             )}
           </article>

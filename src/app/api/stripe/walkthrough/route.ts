@@ -1,5 +1,5 @@
 import { logger } from "@/infrastructure/logging/logger";
-import { shoppingAssistantBooking, stripeCheckout } from "@/modules/composition";
+import { assessmentBooking, legacyShoppingBooking, stripeCheckout } from "@/modules/composition";
 
 const MAX_WEBHOOK_BYTES = 128 * 1024;
 
@@ -50,16 +50,22 @@ export async function POST(request: Request) {
     }
 
     if (event.status === "checkout") {
-      await shoppingAssistantBooking.completeCheckout(event.id);
+      const payment = await stripeCheckout.readPayment(event.id);
+
+      if (payment.metadata?.purpose === "workflow_assessment") {
+        await assessmentBooking.completeCheckout(event.id, payment);
+      } else if (payment.metadata?.purpose === "shopping_walkthrough") {
+        await legacyShoppingBooking.completeCheckout(event.id, payment);
+      }
     }
 
     if (event.status === "refund_failed") {
-      logger.error("shopping_assistant.refund_needs_attention");
+      logger.error("paid_booking.refund_needs_attention");
     }
 
     return new Response(null, { status: 204 });
   } catch {
-    logger.error("shopping_assistant.payment_fulfillment_pending");
+    logger.error("paid_booking.payment_fulfillment_pending");
 
     return new Response(null, { status: 503 });
   }

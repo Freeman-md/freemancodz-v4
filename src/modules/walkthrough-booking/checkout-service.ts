@@ -1,6 +1,6 @@
 import "server-only";
 
-import { createHash, createHmac } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import {
   shoppingCheckoutMetadataSchema,
   type ShoppingAvailability,
@@ -8,22 +8,46 @@ import {
   type ShoppingBookingResult,
   type ShoppingCheckoutStatus,
 } from "@/contracts/shopping-assistant-booking.contract";
+import {
+  WORKFLOW_ASSESSMENT_PRICE_PENCE,
+  WORKFLOW_ASSESSMENT_TITLE,
+  workflowAssessmentBookingSchema,
+  workflowAssessmentCheckoutMetadataSchema,
+  type WorkflowAssessmentBookingInput,
+  type WorkflowAssessmentReceipt,
+} from "@/contracts/workflow-assessment.contract";
 import type { GoogleCalendarClient } from "@/infrastructure/google-calendar/client";
 import type { StripeCheckoutClient } from "@/infrastructure/stripe/client";
 import type { RateLimitService } from "@/modules/rate-limit/service";
-import type { WalkthroughBookingService } from "@/modules/walkthrough-booking";
-
-import type { ShoppingWalkthroughEmailDelivery } from "./email-delivery";
+import type { ShoppingWalkthroughEmailDelivery } from "@/modules/shopping-assistant/email-delivery";
+import type { WalkthroughBookingService } from "./service";
 
 const minute = 60_000;
 
-const title = "Shopping Assistant walkthrough call";
+const offers = {
+  shopping_walkthrough: {
+    scope: "shopping-assistant",
+    checkoutProofScope: "shopping-walkthrough-checkout",
+    title: "Shopping Assistant walkthrough call",
+  },
+  workflow_assessment: {
+    scope: "workflow-assessment",
+    checkoutProofScope: "workflow-assessment-checkout",
+    title: WORKFLOW_ASSESSMENT_TITLE,
+  },
+} as const;
 
-function limitRule(id: string, identifier: string, limit: number, windowMs: number) {
-  return { scope: `shopping-assistant:${id}`, identifier, rules: [{ id, limit, windowMs }] };
-}
+type BookingPurpose = keyof typeof offers;
+type CheckoutBookingInput = ShoppingBookingInput | WorkflowAssessmentBookingInput;
+type CheckoutPayment = Awaited<ReturnType<StripeCheckoutClient["readPayment"]>>;
 
-export class ShoppingAssistantBookingService {
+const assessmentPrep = [
+  "Up to 60 minutes with Freeman to talk through how your business works and where things get held up.",
+  "If you’d like to prepare, bring one example of something you do repeatedly. I’ll guide the session either way.",
+  "Your three prioritised opportunities and tailored implementation toolkits follow within 24–48 hours after the session.",
+].join("\n\n");
+
+export class CalendarCheckoutBookingService {
   constructor(
     private readonly booking: Pick<
       WalkthroughBookingService,
@@ -37,14 +61,19 @@ export class ShoppingAssistantBookingService {
     >,
     private readonly calendar: Pick<GoogleCalendarClient, "inspectEvent">,
     private readonly now = () => Date.now(),
+    private readonly purpose: BookingPurpose = "shopping_walkthrough",
     private readonly brandedEmail?: {
       enabled: () => boolean;
       delivery: Pick<ShoppingWalkthroughEmailDelivery, "payment" | "booking">;
     },
   ) {}
 
+  private get offer() {
+    return offers[this.purpose];
+  }
+
   async getSlots(ip: string, paid: boolean): Promise<ShoppingAvailability> {
-    const allowed = await this.allow(limitRule("availability", ip, 20, 10 * minute)).catch(
+    const allowed = await this.allow(this.limitRule("availability", ip, 20, 10 * minute)).catch(
       () => null,
     );
 
@@ -54,7 +83,7 @@ export class ShoppingAssistantBookingService {
 
     const slots = await this.booking.getSlots();
 
-    if (!paid) {
+    if (!paid && this.purpose === "shopping_walkthrough") {
       return slots;
     }
 
@@ -71,13 +100,22 @@ export class ShoppingAssistantBookingService {
   }
 
   async book(
-    input: ShoppingBookingInput,
+    input: CheckoutBookingInput,
     ip: string,
     amount: number,
     returnUrl: string,
     attemptStartedAt = this.now(),
   ): Promise<ShoppingBookingResult> {
-    const allowed = await this.allow(limitRule("submission", ip, 5, 15 * minute)).catch(() => null);
+    if (
+      this.purpose === "workflow_assessment" &&
+      (amount !== WORKFLOW_ASSESSMENT_PRICE_PENCE || !("businessName" in input))
+    ) {
+      return { status: "invalid_details" };
+    }
+
+    const allowed = await this.allow(this.limitRule("submission", ip, 5, 15 * minute)).catch(
+      () => null,
+    );
 
     if (!allowed) {
       return { status: allowed === null ? "unavailable" : "denied" };
@@ -92,8 +130,8 @@ export class ShoppingAssistantBookingService {
 
     const allowNewBooking = () =>
       this.allow(
-        limitRule("recipient", details.email, 2, 24 * 60 * minute),
-        limitRule("global", "public", 4, 60 * minute),
+        this.limitRule("recipient", details.email, 2, 24 * 60 * minute),
+        this.limitRule("global", "public", 4, 60 * minute),
       );
 
     if (amount === 0) {
@@ -125,7 +163,10 @@ export class ShoppingAssistantBookingService {
       return { status: "denied" };
     }
 
-    const delivery = this.brandedEmail?.enabled() ? "resend-v1" : undefined;
+    const delivery =
+      this.purpose === "shopping_walkthrough" && this.brandedEmail?.enabled()
+        ? "resend-v1"
+        : undefined;
 
     const url = await this.stripe.create({
       attemptId: details.attemptId,
@@ -135,7 +176,7 @@ export class ShoppingAssistantBookingService {
       expiresAt: Math.floor(checkoutCutoff / 1000),
       metadata: {
         ...details,
-        purpose: "shopping_walkthrough",
+        purpose: this.purpose,
         amount: String(amount),
         eventId: slot.id,
         ...(delivery && { delivery }),
@@ -147,24 +188,24 @@ export class ShoppingAssistantBookingService {
   }
 
   async getCheckoutStatus(id: string, ip: string): Promise<ShoppingCheckoutStatus> {
-    if (!(await this.allow(limitRule("checkout-status", ip, 30, minute)))) {
-      return "unavailable";
+    return (await this.getReceipt(id, ip)).status;
+  }
+
+  async getReceipt(id: string, ip: string): Promise<WorkflowAssessmentReceipt> {
+    if (!(await this.allow(this.limitRule("checkout-status", ip, 30, minute)))) {
+      return { status: "unavailable" };
     }
 
     const payment = await this.stripe.readPayment(id);
 
-    if (
-      payment.metadata?.purpose !== "shopping_walkthrough" ||
-      !payment.matchesMode ||
-      payment.expired
-    ) {
-      return "unavailable";
+    if (payment.metadata?.purpose !== this.purpose || !payment.matchesMode || payment.expired) {
+      return { status: "unavailable" };
     }
 
     const details = this.verifyCheckout(payment);
 
     if (!payment.paid || !payment.paymentIntent) {
-      return "checking";
+      return { status: "checking" };
     }
 
     if (payment.fulfilled || payment.refunded || payment.refundRequested) {
@@ -172,21 +213,42 @@ export class ShoppingAssistantBookingService {
       const refund = await this.stripe.readFullRefundStatus(payment.paymentIntent, details.amount);
 
       if (refund === "succeeded") {
-        return "refunded";
+        return { status: "refunded" };
       }
 
       if (refund === "pending" || payment.refundRequested) {
-        return "refund_pending";
+        return { status: "refund_pending" };
       }
     }
 
-    return payment.fulfilled ? "confirmed" : "payment_received";
+    if (!payment.fulfilled) {
+      return { status: "payment_received" };
+    }
+
+    if (this.purpose === "shopping_walkthrough") {
+      return { status: "confirmed" };
+    }
+
+    const bookedTime = workflowAssessmentBookingSchema.shape.startsAt.safeParse(
+      payment.fulfilledStartsAt,
+    );
+
+    return {
+      status: "confirmed",
+      startsAt: bookedTime.success ? bookedTime.data : details.startsAt,
+    };
   }
 
-  async completeCheckout(id: string) {
-    const payment = await this.stripe.readPayment(id);
+  async completeCheckout(id: string, verifiedPayment?: CheckoutPayment) {
+    const payment = verifiedPayment ?? (await this.stripe.readPayment(id));
 
-    if (payment.metadata?.purpose !== "shopping_walkthrough" || !payment.paid || payment.refunded) {
+    if (
+      payment.id !== id ||
+      payment.metadata?.purpose !== this.purpose ||
+      !payment.matchesMode ||
+      !payment.paid ||
+      payment.refunded
+    ) {
       return;
     }
 
@@ -206,9 +268,11 @@ export class ShoppingAssistantBookingService {
       return;
     }
 
-    const branded = details.delivery ? this.brandedEmail?.delivery : undefined;
+    const delivery = "delivery" in details ? details.delivery : undefined;
 
-    if (details.delivery && !branded) {
+    const branded = delivery ? this.brandedEmail?.delivery : undefined;
+
+    if (delivery && !branded) {
       throw new Error("Branded walkthrough delivery is unavailable.");
     }
 
@@ -252,7 +316,10 @@ export class ShoppingAssistantBookingService {
           await branded.booking(paymentEmail, details, lookup.event);
         }
 
-        await this.stripe.markFulfilled(payment.paymentIntent);
+        await this.stripe.markFulfilled(
+          payment.paymentIntent,
+          this.purpose === "workflow_assessment" ? result.startsAt : undefined,
+        );
 
         return;
       case "slot_taken":
@@ -265,13 +332,22 @@ export class ShoppingAssistantBookingService {
     }
   }
 
-  private verifyCheckout(payment: Awaited<ReturnType<StripeCheckoutClient["readPayment"]>>) {
-    const details = shoppingCheckoutMetadataSchema.parse(payment.metadata);
+  private verifyCheckout(payment: CheckoutPayment) {
+    const schema =
+      this.purpose === "workflow_assessment"
+        ? workflowAssessmentCheckoutMetadataSchema
+        : shoppingCheckoutMetadataSchema;
 
-    if (
-      this.checkoutProof(details, details.amount, details.eventId, details.delivery) !==
-      details.proof
-    ) {
+    const details = schema.parse(payment.metadata);
+
+    const proof = this.checkoutProof(
+      details,
+      details.amount,
+      details.eventId,
+      "delivery" in details ? details.delivery : undefined,
+    );
+
+    if (!timingSafeEqual(Buffer.from(proof, "hex"), Buffer.from(details.proof, "hex"))) {
       throw new Error("The walkthrough checkout cannot be verified.");
     }
 
@@ -283,7 +359,7 @@ export class ShoppingAssistantBookingService {
   }
 
   private async reserveAndInvite(
-    { attemptId, name, email, startsAt }: ShoppingBookingInput,
+    { attemptId, name, email, startsAt }: CheckoutBookingInput,
     checkout: { sessionId: string; eventId: string; branded: boolean } | null,
     beforeInsert?: () => Promise<boolean>,
   ) {
@@ -291,7 +367,7 @@ export class ShoppingAssistantBookingService {
 
     const eventId =
       checkout?.eventId ??
-      createHash("sha256").update(`shopping-assistant:${attemptId}`).digest("hex");
+      createHash("sha256").update(`${this.offer.scope}:${attemptId}`).digest("hex");
 
     const proof = this.reservationProof(eventId, details, checkout?.sessionId ?? null);
 
@@ -320,8 +396,11 @@ export class ShoppingAssistantBookingService {
       const result = await this.booking.reserve(
         reservation,
         {
-          title,
-          privateDescription: `Name: ${name}\nEmail: ${email}`,
+          title: this.offer.title,
+          privateDescription:
+            this.purpose === "workflow_assessment"
+              ? assessmentPrep
+              : `Name: ${name}\nEmail: ${email}`,
         },
         beforeInsert,
       );
@@ -346,11 +425,11 @@ export class ShoppingAssistantBookingService {
     );
   }
 
-  private async findPaidSlot(details: ShoppingBookingInput) {
+  private async findPaidSlot(details: CheckoutBookingInput) {
     // Use the next identity only after Calendar proves the previous event was cancelled or moved.
     for (let sequence = 0; sequence < 5; sequence++) {
       const id = createHash("sha256")
-        .update(`shopping-assistant:paid:${details.startsAt}` + (sequence ? `:${sequence}` : ""))
+        .update(`${this.offer.scope}:paid:${details.startsAt}` + (sequence ? `:${sequence}` : ""))
         .digest("hex");
 
       const lookup = await this.calendar.inspectEvent(id);
@@ -375,7 +454,7 @@ export class ShoppingAssistantBookingService {
     return createHmac("sha256", this.getSecret())
       .update(
         JSON.stringify([
-          "shopping-assistant",
+          this.offer.scope,
           eventId,
           startsAt,
           name,
@@ -387,15 +466,28 @@ export class ShoppingAssistantBookingService {
   }
 
   private checkoutProof(
-    { attemptId, startsAt, name, email }: ShoppingBookingInput,
+    details: CheckoutBookingInput,
     amount: number,
     eventId: string,
     delivery?: "resend-v1",
   ) {
+    const { attemptId, startsAt, name, email } = details;
+
+    const business =
+      "businessName" in details
+        ? [
+            details.businessName,
+            details.website,
+            details.industry,
+            details.businessDescription,
+            details.challenge,
+          ]
+        : [];
+
     return createHmac("sha256", this.getSecret())
       .update(
         JSON.stringify([
-          "shopping-walkthrough-checkout",
+          this.offer.checkoutProofScope,
           eventId,
           attemptId,
           startsAt,
@@ -403,13 +495,18 @@ export class ShoppingAssistantBookingService {
           email,
           amount,
           "gbp",
+          ...business,
           ...(delivery ? [delivery] : []),
         ]),
       )
       .digest("hex");
   }
 
-  private async allow(...checks: ReturnType<typeof limitRule>[]) {
+  private limitRule(id: string, identifier: string, limit: number, windowMs: number) {
+    return { scope: `${this.offer.scope}:${id}`, identifier, rules: [{ id, limit, windowMs }] };
+  }
+
+  private async allow(...checks: Parameters<RateLimitService["consumeTogether"]>[0]) {
     const decision = await this.limits.consumeTogether(checks);
 
     return decision.allowed;

@@ -184,7 +184,7 @@ async function journey(browser, phone) {
       ]);
       await click(nav.getByRole("link", { name: "Services" }));
       await page.waitForURL("**/#services", documentReady);
-      await page.getByRole("heading", { name: "Shopping Assistant" }).waitFor();
+      await page.getByRole("heading", { name: "Personalised Workflow Assessment" }).waitFor();
     }
 
     await click(page.getByRole("link", { name: "Experience", exact: true }));
@@ -204,6 +204,21 @@ async function journey(browser, phone) {
 
     await click(experience.getByRole("button", { name: "Close experience detail" }));
     await experience.waitFor({ state: "hidden" });
+    const offers = page.locator("#services");
+
+    assert.equal(
+      await offers.getByRole("link", { name: "Explore my workflow services" }).getAttribute("href"),
+      "/services",
+    );
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await click(offers.getByRole("link", { name: "Sign up for the toolkit" }));
+    await page.waitForURL("**/services#outreach-toolkit", documentReady);
+    await page.waitForFunction(() => {
+      const offer = document.querySelector("#outreach-toolkit")?.getBoundingClientRect();
+      const nav = document.querySelector(".site-nav")?.getBoundingClientRect();
+
+      return Boolean(offer && nav && offer.top >= nav.bottom - 1 && offer.top < innerHeight / 2);
+    });
     assert.deepEqual(errors, []);
 
     console.log(

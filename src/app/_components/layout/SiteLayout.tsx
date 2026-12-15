@@ -12,7 +12,7 @@ export function SiteLayout({
     <div className="public-site">
       <main
         id="main-content"
-        className={variant === "service" ? "homepage service-page" : "homepage"}
+        className={variant === "service" ? "homepage service-page site-sections" : "homepage"}
         tabIndex={-1}
       >
         {children}

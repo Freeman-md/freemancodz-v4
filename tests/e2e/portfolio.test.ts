@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { assertDisposableApp } from "../integration/disposable-target";
 import { browserExecutables, homepageUrl, playwrightModule } from "./browser.config";
@@ -40,7 +39,9 @@ for (const engine of ["chromium", "webkit"] as const) {
         try {
           await page.goto(homepageUrl);
           await page
-            .getByRole("heading", { name: "From first click. To a job well done." })
+            .getByRole("heading", {
+              name: "From first click. To a job well done.",
+            })
             .waitFor();
           assert.equal(await page.getByRole("button", { name: "Open portfolio chat" }).count(), 0);
           assert.equal(await page.getByRole("button", { name: "Request services" }).count(), 0);
@@ -70,7 +71,10 @@ for (const engine of ["chromium", "webkit"] as const) {
           );
           assert.equal(
             await page
-              .getByRole("link", { name: "Contact Freeman Madudili", exact: true })
+              .getByRole("link", {
+                name: "Contact Freeman Madudili",
+                exact: true,
+              })
               .getAttribute("href"),
             "mailto:freemanmadudili@gmail.com",
           );
@@ -127,7 +131,11 @@ for (const engine of ["chromium", "webkit"] as const) {
             assert.equal(response.status(), 404, path);
             if (path.startsWith("/api/")) {
               assert.equal(
-                (await context.request.post(`${homepageUrl}${path}`, { data: {} })).status(),
+                (
+                  await context.request.post(`${homepageUrl}${path}`, {
+                    data: {},
+                  })
+                ).status(),
                 404,
                 path,
               );
@@ -167,45 +175,39 @@ test("an invalid study abroad invite has no video player", async () => {
 
 const STRIPE_FIXTURE_CHECKOUT = "https://checkout.stripe.com/c/pay/disposable-fixture";
 
-const shoppingPath = "/services/shopping-assistant";
+const bookingPath = "/services/assessment/book";
 
-const shoppingTitle = "Turn product enquiries into sales.";
+const assessmentPath = "/services#workflow-assessment";
 
-const shoppingMediaPath =
-  "https://qemzlk2cly0enwgj.public.blob.vercel-storage.com/shopping-assistant/current";
+const legacyPath = "/services/shopping-assistant";
 
-type FixtureRoute = {
-  request(): { method(): string; headers(): Record<string, string>; url(): string };
-  continue(options?: { headers: Record<string, string> }): Promise<void>;
+type BookingRoute = {
+  request(): { method(): string; headers(): Record<string, string> };
+  continue(): Promise<void>;
   fetch(options: { headers: Record<string, string>; maxRedirects: number }): Promise<unknown>;
-  fulfill(
-    options:
-      | {
-          body?: Buffer | string;
-          status?: number;
-          contentType?: string;
-          headers?: Record<string, string>;
-        }
-      | { response: unknown },
-  ): Promise<void>;
-  abort(): Promise<void>;
+  fulfill(options: { body: string; contentType: string } | { response: unknown }): Promise<void>;
 };
 
 function bookingFixtureControl() {
   const target = new URL("/control", process.env.STUDY_ABROAD_FIXTURE_ORIGIN);
 
+  assert.equal(target.protocol, "http:");
   assert.equal(target.hostname, "127.0.0.1");
 
   return target;
 }
 
-async function setShoppingFixture(body: object) {
+async function changeBookingFixture(body: object) {
   const response = await fetch(bookingFixtureControl(), {
     method: "POST",
     body: JSON.stringify(body),
   });
 
   assert.equal(response.status, 200);
+}
+
+async function readBookingFixture() {
+  return (await fetch(bookingFixtureControl())).json();
 }
 
 function deliverCheckout(valid = true) {
@@ -223,67 +225,58 @@ function deliverCheckout(valid = true) {
 
   return fetch(new URL("/api/stripe/walkthrough", homepageUrl), {
     method: "POST",
-    headers: { "Stripe-Signature": `t=${time},v1=${valid ? signature : "fixture-invalid"}` },
+    headers: {
+      "Stripe-Signature": `t=${time},v1=${valid ? signature : "fixture-invalid"}`,
+    },
     body,
   });
 }
 
+function inFixture(url: URL) {
+  return homepageUrl + url.pathname + url.search + url.hash;
+}
+
 for (const engine of ["chromium", "webkit"] as const) {
-  test(`${engine}: service layout and hosted Stripe booking`, { timeout: 90_000 }, async () => {
-    await assertDisposableApp(homepageUrl);
-    const browsers = await import(playwrightModule);
+  test(
+    `${engine}: assessment sales, Stripe Checkout and booking status`,
+    { timeout: 90_000 },
+    async () => {
+      await assertDisposableApp(homepageUrl);
+      const browsers = await import(playwrightModule);
 
-    const clipBytes = await readFile(new URL("./fixtures/portfolio-clip.webm", import.meta.url));
+      const phone = engine === "webkit";
 
-    const browser = await browsers[engine].launch({ executablePath: browserExecutables[engine] });
+      const browser = await browsers[engine].launch({
+        executablePath: browserExecutables[engine],
+      });
 
-    try {
-      for (const [width, height] of [
-        [1440, 900],
-        [390, 844],
-        [320, 720],
-        [844, 390],
-      ]) {
+      try {
         const page = await browser.newPage({
-          viewport: { width, height },
-          isMobile: width < 700,
-          hasTouch: width < 700,
-          reducedMotion: "reduce",
+          viewport: phone ? { width: 390, height: 844 } : { width: 1440, height: 900 },
+          isMobile: phone,
+          hasTouch: phone,
+          reducedMotion: phone ? "reduce" : "no-preference",
         });
 
-        await page.route(`${shoppingMediaPath}/**`, (route: FixtureRoute) => {
-          const name = new URL(route.request().url()).pathname.split("/").at(-1);
-
-          const headers = { "access-control-allow-origin": "*" };
-
-          if (name === "walkthrough.mp4") {
-            return route.fulfill({ body: clipBytes, contentType: "video/webm", headers });
-          }
-
-          if (name === "captions.vtt") {
-            return route.fulfill({
-              body: "WEBVTT\n\n00:00:00.000 --> 00:00:01.000\nFixture shopper question.\n",
-              contentType: "text/vtt",
-              headers,
-            });
-          }
-
-          return route.fulfill({ status: 404, headers });
-        });
+        await changeBookingFixture({ reset: true });
 
         await page.route(
-          (url: URL) => url.origin === homepageUrl && url.pathname === shoppingPath,
-          async (route: FixtureRoute) => {
+          (url: URL) => url.origin === homepageUrl && url.pathname === bookingPath,
+          async (route: BookingRoute) => {
             if (route.request().method() !== "POST") {
               return route.continue();
             }
 
+            const headers = route.request().headers();
+
+            assert.equal(headers.origin, homepageUrl);
+
             const response = await route.fetch({
               maxRedirects: 0,
               headers: {
-                ...route.request().headers(),
+                ...headers,
                 origin: `https://${new URL(homepageUrl).host}`,
-                "x-vercel-forwarded-for": engine === "chromium" ? "192.0.2.12" : "192.0.2.13",
+                "x-vercel-forwarded-for": phone ? "192.0.2.13" : "192.0.2.12",
               },
             });
 
@@ -291,243 +284,276 @@ for (const engine of ["chromium", "webkit"] as const) {
           },
         );
 
-        try {
-          await page.goto(`${homepageUrl}/work`);
-          const work = await page.locator("#catalogue-results").boundingBox();
+        await page.route(STRIPE_FIXTURE_CHECKOUT, (route: BookingRoute) =>
+          route.fulfill({
+            body: "Stripe hosted Checkout fixture",
+            contentType: "text/html",
+          }),
+        );
 
-          await page.goto(
-            `${homepageUrl}/workflows/study-abroad?uuid=${process.env.STUDY_ABROAD_FIXTURE_INVITE}`,
+        await page.goto(homepageUrl + legacyPath);
+        await page.waitForURL(homepageUrl + assessmentPath);
+        await page.waitForFunction(() => {
+          const assessment = document
+            .querySelector("#workflow-assessment")
+            ?.getBoundingClientRect();
+
+          const header = document.querySelector(".site-nav")?.getBoundingClientRect();
+
+          return Boolean(
+            assessment &&
+            header &&
+            assessment.top >= header.bottom - 1 &&
+            assessment.top < innerHeight / 3,
           );
-          const study = await page.getByRole("heading", { level: 1 }).boundingBox();
+        });
 
-          const studyNav = await page.locator(".site-nav").boundingBox();
+        const assessment = page.locator("#workflow-assessment");
 
-          assert.ok(work && study && studyNav);
-          assert.ok(study.y - studyNav.y - studyNav.height >= (width === 1440 ? 47 : 31));
-          assert.ok(Math.abs(study.x - work.x) <= 1);
+        await assessment
+          .getByRole("heading", {
+            name: "What could this look like for your business?",
+          })
+          .waitFor();
+        await assessment.getByRole("link", { name: "Book your assessment" }).click();
+        await page.waitForURL(homepageUrl + bookingPath);
 
-          await page.goto(homepageUrl);
-          if (width < 700) {
-            await page.getByRole("link", { name: "Explore services" }).click();
-          }
+        await page
+          .getByRole("heading", {
+            name: "Personalised Workflow Assessment",
+            level: 1,
+          })
+          .waitFor();
+        assert.match(await page.getByRole("complementary").innerText(), /£100/);
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 
-          await page.getByRole("link", { name: "Shopping Assistant", exact: true }).click();
-          await page.waitForURL(`**${shoppingPath}`);
+        const availability = page.getByRole("button", {
+          name: "See available times",
+        });
 
-          const intro = page.getByRole("heading", { name: shoppingTitle, level: 1 });
+        await availability.click();
+        await page.getByText("Enter your name.").waitFor();
+        await page.getByText("Enter your email address.").waitFor();
 
-          const clip = page.getByLabel("Shopping assistant demo");
+        const address = `${engine}@example.org`;
 
-          await intro.waitFor();
-          await page
-            .getByRole("heading", { name: "See the journey from enquiry to checkout" })
-            .waitFor();
-          assert.equal(await page.getByText("Demo transcript").count(), 0);
-          assert.equal(await clip.getAttribute("poster"), `${shoppingMediaPath}/poster.png`);
-          assert.match(await page.locator(".shopping-price").innerText(), /£5.*25 minutes/);
-          assert.equal(
-            await page.locator(`link[rel="canonical"][href$="${shoppingPath}"]`).count(),
-            1,
-          );
+        await page.getByLabel("Full name").fill("Alex Test");
+        await page.getByLabel("Email address").fill(address);
+        await page.getByLabel("Business name").fill("Fixture Business");
+        await page.getByLabel("Website").fill("example.org");
+        await page.getByLabel("Industry").fill("Design");
+        await page.getByLabel("What does your business do?").fill("We design signs for shops.");
+        await page.getByLabel("What would you like to improve?").fill("Private fixture note");
+        await availability.click();
 
-          const [heading, frame, header] = await Promise.all([
-            intro.boundingBox(),
-            page.locator(".shopping-hero").boundingBox(),
-            page.locator(".site-nav").boundingBox(),
-          ]);
+        const times = page.getByRole("region", { name: "Choose a time" });
 
-          assert.ok(heading && frame && header);
-          assert.ok(heading.y - header.y - header.height >= (width === 1440 ? 47 : 31));
-          assert.ok(Math.abs(work.x - frame.x) <= 1);
-          assert.ok(Math.abs(work.width - frame.width) <= 1);
+        const slots = times.locator("[data-booking-slot]");
 
-          await page.keyboard.press("Tab");
-          await page.getByRole("link", { name: "Watch the demo" }).focus();
-          assert.equal(
-            await page
-              .getByRole("link", { name: "Watch the demo" })
-              .evaluate((link: Element) => link.matches(":focus-visible")),
-            true,
-          );
-          assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-          const theme = await page.locator("html").getAttribute("data-theme");
+        await slots.first().waitFor();
+        assert.ok(
+          (await slots.allTextContents()).every((time: string) => /^(12|13):00$/.test(time.trim())),
+        );
+        await slots.first().click();
+        await times.getByRole("button", { name: "Pay £100 with Stripe" }).click();
+        await page.waitForURL(STRIPE_FIXTURE_CHECKOUT);
 
-          await page.getByRole("switch", { name: "Dark mode" }).click();
-          assert.notEqual(await page.locator("html").getAttribute("data-theme"), theme);
+        const started = await readBookingFixture();
 
-          if (width !== (engine === "chromium" ? 1440 : 390)) {
-            continue;
-          }
+        assert.equal(started.checkout.amount, 10_000);
+        assert.equal(started.checkout.currency, "gbp");
+        assert.equal(started.checkout.metadata.purpose, "workflow_assessment");
+        assert.equal(started.checkout.metadata.businessName, "Fixture Business");
+        assert.equal(started.checkout.metadata.challenge, "Private fixture note");
+        assert.deepEqual(started.writes, []);
 
-          await setShoppingFixture({ reset: true });
-          if (engine === "chromium") {
-            await clip.evaluate((video: HTMLVideoElement) => {
-              video.textTracks[0].mode = "showing";
+        assert.equal((await deliverCheckout(false)).status, 400);
+        assert.equal((await deliverCheckout()).status, 204);
+        assert.deepEqual((await readBookingFixture()).writes, []);
 
-              return video.play();
-            });
-            await page.waitForFunction(
-              () => document.querySelector("video")?.textTracks[0].cues?.length === 1,
-            );
-          } else {
-            await clip.dispatchEvent("error");
-            await page.getByText("The video is unavailable.").waitFor();
-            await page.getByRole("link", { name: "Book a store walkthrough" }).click();
-          }
+        await page.goto(inFixture(new URL(started.checkout.cancelUrl)));
+        await page.getByText(/You left Stripe Checkout/).waitFor();
+        await availability.waitFor();
 
-          const booking = page.getByRole("region", { name: "Choose a time" });
+        const returned = new URL(
+          started.checkout.successUrl.replace("{CHECKOUT_SESSION_ID}", started.checkout.id),
+        );
 
-          const slots = booking.locator("[data-booking-slot]");
+        assert.equal(returned.searchParams.get("session_id"), started.checkout.id);
+        assert.equal(returned.pathname, bookingPath);
+        assert.equal(returned.hash, "#booking-status");
 
-          await slots.first().click();
-          await booking.getByRole("button", { name: "Book it" }).click();
-          const pay = booking.getByRole("button", { name: "Pay £5 via Stripe" });
+        const returnPage = await page.goto(inFixture(returned));
 
-          await pay.click();
-          await booking.getByText("Enter your name.").waitFor();
-          await booking.getByText("Enter your email address.").waitFor();
-          await booking.getByLabel("Name").fill("Test Shopper");
-          await booking.getByLabel("Email").fill(`${engine}@example.test`);
-          await page.route(STRIPE_FIXTURE_CHECKOUT, (route: FixtureRoute) =>
-            route.fulfill({ body: "Stripe hosted Checkout fixture", contentType: "text/html" }),
-          );
+        assert.equal(returnPage?.headers()["referrer-policy"], "strict-origin");
+        const receipt = page.locator("#booking-status");
 
-          await pay.click();
-          await page.waitForURL(STRIPE_FIXTURE_CHECKOUT);
-          assert.equal(await page.getByText("Stripe hosted Checkout fixture").isVisible(), true);
-          const readFixture = async () => (await fetch(bookingFixtureControl())).json();
+        await receipt
+          .getByRole("heading", {
+            name: /Checking your payment|Waiting for payment confirmation/,
+          })
+          .waitFor();
+        assert.equal(await receipt.getByRole("heading", { name: "Assessment booked" }).count(), 0);
+        assert.equal(await page.getByLabel("Business name").count(), 0);
 
-          const started = await readFixture();
+        await changeBookingFixture({ paid: true });
+        await receipt.getByRole("heading", { name: "Payment received" }).waitFor();
+        assert.deepEqual((await readBookingFixture()).writes, []);
 
-          assert.equal(started.checkout.amount, 500);
-          assert.equal(started.checkout.currency, "gbp");
-          assert.deepEqual(started.writes, []);
-          assert.equal((await deliverCheckout(false)).status, 400);
-          assert.equal((await deliverCheckout()).status, 204);
-          assert.deepEqual((await readFixture()).writes, []);
+        const { startsAt } = started.checkout.metadata;
 
-          const returned = new URL(
-            started.checkout.successUrl.replace("{CHECKOUT_SESSION_ID}", started.checkout.id),
-          );
-
-          assert.equal(returned.searchParams.get("session_id"), started.checkout.id);
-          assert.equal(returned.hash, "#booking-status");
-
-          const returnPage = await page.goto(
-            homepageUrl + returned.pathname + returned.search + returned.hash,
-          );
-
-          assert.equal(returnPage?.headers()["referrer-policy"], "strict-origin");
-          const statusPanel = page.locator("#booking-status");
-
-          await statusPanel
-            .getByRole("heading", { name: "Confirming your payment…", level: 2 })
-            .waitFor();
-          assert.ok(await intro.isVisible());
-          assert.ok(await clip.isVisible());
-          assert.ok(
-            await page.getByRole("heading", { name: "A walkthrough for your store." }).isVisible(),
-          );
-          assert.equal(
-            await page.getByRole("link", { name: "View booking status" }).getAttribute("href"),
-            "#booking-status",
-          );
-          assert.equal(await page.getByRole("region", { name: "Choose a time" }).count(), 0);
-
-          await page.waitForFunction(() => {
-            const panel = document.querySelector("#booking-status")?.getBoundingClientRect();
-
-            const nav = document.querySelector(".site-nav")?.getBoundingClientRect();
-
-            return !!(panel && nav && panel.top >= nav.bottom && panel.top < innerHeight);
+        if (phone) {
+          await changeBookingFixture({
+            busy: [
+              {
+                start: startsAt,
+                end: new Date(Date.parse(startsAt) + 60 * 60_000).toISOString(),
+              },
+            ],
           });
-
-          assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-          assert.equal(
-            await statusPanel.getByRole("heading", { name: "Booking confirmed" }).count(),
-            0,
-          );
-          assert.equal(
-            await page.getByRole("link", { name: "Contact me for help" }).isVisible(),
-            true,
-          );
-
-          await setShoppingFixture({
-            paid: true,
-            loseEmailMarkerAcknowledgement: engine === "chromium",
-          });
-          await page.getByRole("heading", { name: "Payment received" }).waitFor();
-          assert.deepEqual((await readFixture()).writes, []);
-          if (engine === "webkit") {
-            const { startsAt } = started.checkout.metadata;
-
-            await setShoppingFixture({
-              busy: [
-                {
-                  start: startsAt,
-                  end: new Date(Date.parse(startsAt) + 25 * 60_000).toISOString(),
-                },
-              ],
-            });
-          }
-
-          assert.equal((await deliverCheckout()).status, 204);
-          assert.equal((await deliverCheckout()).status, 204);
-
-          const settled = await readFixture();
-
-          assert.deepEqual(
-            settled.writes,
-            engine === "chromium" ? ["create", "add-guest-without-email"] : [],
-          );
-          assert.equal(settled.messages.length, engine === "chromium" ? 2 : 1);
-          assert.match(settled.messages[0].subject, /^Payment received/);
-          assert.deepEqual(settled.messages[0].to, [`${engine}@example.test`]);
-          assert.match(settled.messages[0].html, /logo-dark\.png/);
-          assert.equal(settled.messages[0].attachments, undefined);
-          assert.equal(settled.refunds, engine === "chromium" ? 0 : 1);
-          assert.equal(settled.airtableRequests, 0);
-
-          if (engine === "chromium") {
-            const [event] = settled.events;
-
-            assert.equal(event.visibility, "private");
-            assert.deepEqual(event.attendees, [{ email: "chromium@example.test" }]);
-            assert.equal(event.hangoutLink, "https://meet.google.com/fixture");
-            assert.match(settled.messages[1].subject, /^Booking confirmed/);
-            assert.deepEqual(settled.messages[1].to, ["chromium@example.test"]);
-            const [attachment] = settled.messages[1].attachments;
-
-            assert.equal(attachment.content_type, "text/calendar; method=REQUEST; charset=UTF-8");
-            const ics = Buffer.from(attachment.content, "base64")
-              .toString()
-              .replaceAll("\r\n ", "");
-
-            assert.ok(ics.includes("UID:" + event.iCalUID));
-            assert.ok(ics.includes(event.hangoutLink));
-            assert.equal(
-              Date.parse(event.end.dateTime) - Date.parse(event.start.dateTime),
-              25 * 60_000,
-            );
-          }
-
-          await statusPanel
-            .getByRole("heading", {
-              name: engine === "chromium" ? "Booking confirmed" : "Payment refunded",
-            })
-            .waitFor();
-          assert.equal(await page.getByRole("button", { name: "Retry invitation" }).count(), 0);
-          assert.equal(await page.getByRole("region", { name: "Choose a time" }).count(), 0);
-
-          await page.goto(`${homepageUrl}${shoppingPath}?checkout=returned&session_id=invalid`);
-          await page.getByRole("heading", { name: "We couldn’t check your booking" }).waitFor();
-          assert.equal(await page.getByRole("heading", { name: "Booking confirmed" }).count(), 0);
-        } finally {
-          await page.close();
         }
+
+        assert.equal((await deliverCheckout()).status, 204);
+        assert.equal((await deliverCheckout()).status, 204);
+
+        const settled = await readBookingFixture();
+
+        assert.deepEqual(settled.writes, phone ? [] : ["create", "invite"]);
+        assert.equal(settled.refunds, phone ? 1 : 0);
+        assert.equal(settled.airtableRequests, 0);
+        assert.deepEqual(settled.messages, []);
+
+        if (!phone) {
+          const [event] = settled.events;
+
+          assert.equal(event.visibility, "private");
+          assert.deepEqual(event.attendees, [{ email: address }]);
+          assert.equal(event.hangoutLink, "https://meet.google.com/fixture");
+          assert.equal(
+            Date.parse(event.end.dateTime) - Date.parse(event.start.dateTime),
+            60 * 60_000,
+          );
+          assert.doesNotMatch(event.description, /Private fixture note|Fixture Business/);
+          assert.deepEqual(settled.settlement, {
+            fulfilled: true,
+            bookingPurpose: "workflow_assessment",
+            bookingStartsAt: startsAt,
+          });
+        } else {
+          assert.equal(settled.settlement.fulfilled, false);
+        }
+
+        await receipt
+          .getByRole("heading", {
+            name: phone ? "Payment refunded" : "Assessment booked",
+          })
+          .waitFor();
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        await page.goto(`${homepageUrl}${bookingPath}?checkout=returned&session_id=invalid`);
+        await receipt.getByRole("heading", { name: "Booking status unavailable" }).waitFor();
+
+        const legacyEmail = `legacy-${engine}@example.test`;
+
+        await changeBookingFixture({
+          reset: true,
+          legacyCheckout: { startsAt, email: legacyEmail },
+        });
+        const legacyCheckout = (await readBookingFixture()).checkout;
+
+        const legacyReturn = new URL(legacyPath, homepageUrl);
+
+        legacyReturn.searchParams.set("checkout", "returned");
+        legacyReturn.searchParams.set("session_id", legacyCheckout.id);
+        legacyReturn.hash = "booking-status";
+
+        const redirect = await fetch(legacyReturn, { redirect: "manual" });
+
+        assert.equal(redirect.status, 303);
+        assert.equal(redirect.headers.get("referrer-policy"), "no-referrer");
+        const destination = new URL(redirect.headers.get("location") ?? "", homepageUrl);
+
+        assert.equal(destination.pathname, bookingPath);
+        assert.equal(destination.searchParams.get("session_id"), legacyCheckout.id);
+        assert.equal(destination.searchParams.get("legacy"), "1");
+        assert.equal(destination.hash, "#booking-status");
+
+        const legacyPage = await page.goto(legacyReturn.toString());
+
+        await page.waitForURL(destination.toString());
+        assert.equal(legacyPage?.headers()["referrer-policy"], "strict-origin");
+        await receipt
+          .getByRole("heading", {
+            name: /Checking your payment|Waiting for payment confirmation/,
+          })
+          .waitFor();
+        assert.equal(await availability.count(), 0);
+        assert.equal(await receipt.getByRole("heading", { name: "Booking confirmed" }).count(), 0);
+        assert.ok(await receipt.getByRole("link", { name: "Email me for help" }).isVisible());
+
+        await changeBookingFixture({
+          paid: true,
+          loseEmailMarkerAcknowledgement: !phone,
+          ...(phone && {
+            busy: [
+              {
+                start: startsAt,
+                end: new Date(Date.parse(startsAt) + 25 * 60_000).toISOString(),
+              },
+            ],
+          }),
+        });
+        await receipt.getByRole("heading", { name: "Payment received" }).waitFor();
+        assert.deepEqual((await readBookingFixture()).writes, []);
+        assert.equal((await deliverCheckout()).status, 204);
+        assert.equal((await deliverCheckout()).status, 204);
+
+        const legacySettlement = await readBookingFixture();
+
+        assert.deepEqual(
+          legacySettlement.writes,
+          phone ? [] : ["create", "add-guest-without-email"],
+        );
+        assert.equal(legacySettlement.messages.length, phone ? 1 : 2);
+        assert.equal(legacySettlement.refunds, phone ? 1 : 0);
+        assert.equal(legacySettlement.airtableRequests, 0);
+        assert.equal(legacySettlement.settlement.bookingPurpose, undefined);
+        const [legacyReceipt, legacyInvitation] = legacySettlement.messages;
+
+        assert.match(legacyReceipt.subject, /^Payment received/);
+        assert.deepEqual(legacyReceipt.to, [legacyEmail]);
+        assert.match(legacyReceipt.html, /logo-dark\.png/);
+        assert.equal(legacyReceipt.attachments, undefined);
+
+        if (!phone) {
+          const [event] = legacySettlement.events;
+
+          assert.equal(event.visibility, "private");
+          assert.deepEqual(event.attendees, [{ email: legacyEmail }]);
+          assert.equal(event.hangoutLink, "https://meet.google.com/fixture");
+          assert.equal(
+            Date.parse(event.end.dateTime) - Date.parse(event.start.dateTime),
+            25 * 60_000,
+          );
+          assert.match(legacyInvitation.subject, /^Booking confirmed/);
+          assert.deepEqual(legacyInvitation.to, [legacyEmail]);
+          const [attachment] = legacyInvitation.attachments;
+
+          assert.equal(attachment.content_type, "text/calendar; method=REQUEST; charset=UTF-8");
+          const ics = Buffer.from(attachment.content, "base64").toString().replaceAll("\r\n ", "");
+
+          assert.ok(ics.includes("UID:" + event.iCalUID));
+          assert.ok(ics.includes(event.hangoutLink));
+        }
+
+        await receipt
+          .getByRole("heading", {
+            name: phone ? "Payment refunded" : "Booking confirmed",
+          })
+          .waitFor();
+        assert.equal(await receipt.getByRole("heading", { name: "Assessment booked" }).count(), 0);
+      } finally {
+        await browser.close();
       }
-    } finally {
-      await browser.close();
-    }
-  });
+    },
+  );
 }

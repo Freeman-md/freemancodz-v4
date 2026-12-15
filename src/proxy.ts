@@ -1,7 +1,17 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { publishedOffers, shoppingAssistantOffer } from "@/app/_config/offers";
+import {
+  assessmentCheckoutIdSchema,
+  LEGACY_SHOPPING_BOOKING_PATH,
+  WORKFLOW_ASSESSMENT_BOOKING_PATH,
+  WORKFLOW_ASSESSMENT_SECTION,
+} from "@/contracts/workflow-assessment.contract";
 
 const allowedGeneratedRoutes = new Set(["/opengraph-image", "/robots.txt", "/sitemap.xml"]);
+
+const privateCheckoutHeaders = {
+  "Cache-Control": "private, no-store",
+  "Referrer-Policy": "no-referrer",
+};
 
 function normalizePagePath(path: string) {
   return path !== "/" ? path.replace(/\/$/, "") : path;
@@ -27,23 +37,43 @@ export async function proxy(req: NextRequest) {
     return new NextResponse("Not found", { status: 404 });
   }
 
-  const privateInvite = normalizedPath === "/workflows/study-abroad";
+  if (normalizedPath === LEGACY_SHOPPING_BOOKING_PATH) {
+    const { searchParams } = req.nextUrl;
 
-  const checkoutReturn =
-    normalizedPath === shoppingAssistantOffer.path && req.nextUrl.searchParams.has("session_id");
+    const sessionId = assessmentCheckoutIdSchema.safeParse(searchParams.get("session_id"));
 
-  if (privateInvite || checkoutReturn) {
-    const response = NextResponse.next();
+    const destination = new URL(WORKFLOW_ASSESSMENT_SECTION, req.url);
 
-    response.headers.set("Referrer-Policy", privateInvite ? "no-referrer" : "strict-origin");
+    if (searchParams.get("checkout") === "returned" && sessionId.success) {
+      destination.pathname = WORKFLOW_ASSESSMENT_BOOKING_PATH;
+      destination.searchParams.set("checkout", "returned");
+      destination.searchParams.set("session_id", sessionId.data);
+      destination.searchParams.set("legacy", "1");
+      destination.hash = "booking-status";
+    }
 
-    return response;
+    return NextResponse.redirect(destination, { status: 303, headers: privateCheckoutHeaders });
+  }
+
+  if (
+    normalizedPath === WORKFLOW_ASSESSMENT_BOOKING_PATH &&
+    req.nextUrl.searchParams.has("session_id")
+  ) {
+    // A same-origin Server Action still needs the browser's Origin header.
+    return NextResponse.next({
+      headers: { ...privateCheckoutHeaders, "Referrer-Policy": "strict-origin" },
+    });
+  }
+
+  if (normalizedPath === "/workflows/study-abroad") {
+    return NextResponse.next({ headers: { "Referrer-Policy": "no-referrer" } });
   }
 
   const isAllowedRoute =
     normalizedPath === "/" ||
+    normalizedPath === "/services" ||
     normalizedPath === "/work" ||
-    publishedOffers.some(({ path }) => path === normalizedPath) ||
+    normalizedPath === WORKFLOW_ASSESSMENT_BOOKING_PATH ||
     /^\/work\/[^/]+$/.test(normalizedPath) ||
     allowedGeneratedRoutes.has(path);
 
