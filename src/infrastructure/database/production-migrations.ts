@@ -1,15 +1,18 @@
 import "server-only";
-import { readdir } from "node:fs/promises";
-import { resolve } from "node:path";
+import { copyFile, mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import { Client } from "pg";
 import { PortfolioTargetError } from "../config/portfolio-database";
 
 export const outreachToolkitProductionMigration =
   "20261215090000_add_outreach_toolkit_registrations";
 
+export const deferredPortfolioRetirementMigration = "20261127120000_remove_portfolio_assistant";
+
 type MigrationRecord = { migrationName: string; finished: boolean; rolledBack: boolean };
 
-export function shouldApplyOutreachToolkitMigration(
+export function planOutreachToolkitMigration(
   migrations: readonly string[],
   records: readonly MigrationRecord[],
 ) {
@@ -17,6 +20,7 @@ export function shouldApplyOutreachToolkitMigration(
 
   if (
     !available.has(outreachToolkitProductionMigration) ||
+    !available.has(deferredPortfolioRetirementMigration) ||
     records.some(
       ({ migrationName, finished, rolledBack }) =>
         !available.has(migrationName) || (!finished && !rolledBack),
@@ -31,23 +35,32 @@ export function shouldApplyOutreachToolkitMigration(
 
   const pending = migrations.filter((name) => !applied.has(name));
 
-  if (pending.length === 0) {
-    return false;
+  if (
+    pending.some(
+      (name) =>
+        name !== outreachToolkitProductionMigration &&
+        name !== deferredPortfolioRetirementMigration,
+    )
+  ) {
+    throw new PortfolioTargetError(
+      "Production has other pending migrations. Review the Prisma history before publishing.",
+    );
   }
 
-  if (pending.length === 1 && pending[0] === outreachToolkitProductionMigration) {
-    return true;
-  }
+  return {
+    applyToolkit: pending.includes(outreachToolkitProductionMigration),
+    deferRetirement: pending.includes(deferredPortfolioRetirementMigration),
+  };
+}
 
-  throw new PortfolioTargetError(
-    "Production has other pending migrations. Review the Prisma history before publishing.",
-  );
+async function readMigrationDirectories() {
+  const entries = await readdir(resolve("prisma", "migrations"), { withFileTypes: true });
+
+  return entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name);
 }
 
 export async function checkOutreachToolkitProductionMigration(connection: string) {
-  const entries = await readdir(resolve("prisma", "migrations"), { withFileTypes: true });
-
-  const migrations = entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name);
+  const migrations = await readMigrationDirectories();
 
   const client = new Client({
     connectionString: connection,
@@ -70,5 +83,45 @@ export async function checkOutreachToolkitProductionMigration(connection: string
     await client.end();
   }
 
-  return shouldApplyOutreachToolkitMigration(migrations, history);
+  return planOutreachToolkitMigration(migrations, history);
+}
+
+export async function deployWithRetirementDeferred(deploy: (configPath: string) => void) {
+  const source = resolve("prisma", "migrations");
+
+  const migrations = (await readMigrationDirectories()).filter(
+    (name) => name !== deferredPortfolioRetirementMigration,
+  );
+
+  const directory = await mkdtemp(join(tmpdir(), "portfolio-prisma-release-"));
+
+  const scoped = join(directory, "migrations");
+
+  try {
+    await mkdir(scoped);
+    await copyFile(join(source, "migration_lock.toml"), join(scoped, "migration_lock.toml"));
+    await Promise.all(
+      migrations.map(async (name) => {
+        const target = join(scoped, name);
+
+        await mkdir(target);
+        await copyFile(join(source, name, "migration.sql"), join(target, "migration.sql"));
+      }),
+    );
+
+    const configPath = join(directory, "prisma.config.mjs");
+
+    const paths = {
+      schema: resolve("prisma", "schema.prisma"),
+      migrations: { path: scoped },
+    };
+
+    await writeFile(
+      configPath,
+      `export default { ...${JSON.stringify(paths)}, datasource: { url: process.env.DATABASE_URL } };\n`,
+    );
+    deploy(configPath);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
 }

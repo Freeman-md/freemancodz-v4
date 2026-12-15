@@ -8,6 +8,8 @@ import {
 } from "@/infrastructure/config/portfolio-database";
 import {
   checkOutreachToolkitProductionMigration,
+  deferredPortfolioRetirementMigration,
+  deployWithRetirementDeferred,
   outreachToolkitProductionMigration,
 } from "@/infrastructure/database/production-migrations";
 
@@ -32,30 +34,57 @@ async function run() {
     ? getProductionPortfolioTargetFromEnvironment()
     : await loadPortfolioTarget("production");
 
-  if (restricted) {
-    if (!(await checkOutreachToolkitProductionMigration(connection))) {
-      console.info("The toolkit migration is already applied.");
+  if (!restricted) {
+    deployMigrations(connection, label);
 
-      return;
-    }
-
-    console.info(`Verified sole pending migration: ${outreachToolkitProductionMigration}`);
+    return;
   }
 
+  const plan = await checkOutreachToolkitProductionMigration(connection);
+
+  if (!plan.applyToolkit) {
+    console.info("The toolkit migration is already applied.");
+
+    return;
+  }
+
+  if (!plan.deferRetirement) {
+    throw new PortfolioTargetError("The expected retirement migration is no longer pending.");
+  }
+
+  console.info(`Deferring production migration: ${deferredPortfolioRetirementMigration}`);
+  await deployWithRetirementDeferred((configPath) =>
+    deployMigrations(connection, label, configPath),
+  );
+
+  const finalPlan = await checkOutreachToolkitProductionMigration(connection);
+
+  if (finalPlan.applyToolkit || !finalPlan.deferRetirement) {
+    throw new PortfolioTargetError(
+      "The production migration ledger does not match the approved plan.",
+    );
+  }
+
+  console.info("Verified toolkit migration in the production Prisma ledger.");
+}
+
+function deployMigrations(connection: string, label: string, configPath?: string) {
   const requireFromProject = createRequire(resolve("package.json"));
 
   const prismaRoot = dirname(requireFromProject.resolve("prisma/package.json"));
 
   console.info(`Portfolio migration target: ${label}`);
-  const result = spawnSync(
-    process.execPath,
-    [resolve(prismaRoot, "build/index.js"), "migrate", "deploy"],
-    {
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "pipe"],
-      env: { ...process.env, DATABASE_URL: connection },
-    },
-  );
+  const args = [resolve(prismaRoot, "build/index.js"), "migrate", "deploy"];
+
+  if (configPath) {
+    args.push("--config", configPath);
+  }
+
+  const result = spawnSync(process.execPath, args, {
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
+    env: { ...process.env, DATABASE_URL: connection },
+  });
 
   if (result.status !== 0) {
     const code = result.stderr?.match(/\bP\d{4}\b/)?.[0];
