@@ -411,7 +411,7 @@ export function Projects() {
             </li>
           ))}
         </ul>
-        <a href="#experience" className="case-study-link mt-6">
+        <a href="#experience" className="case-study-link mt-6 text-ink">
           Experience <span aria-hidden="true">→</span>
         </a>
       </motion.div>
