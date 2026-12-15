@@ -215,6 +215,7 @@ async function journey(browser, phone) {
     await page.waitForURL("**/services#outreach-toolkit", documentReady);
     await page.waitForFunction(() => {
       const offer = document.querySelector("#outreach-toolkit")?.getBoundingClientRect();
+
       const nav = document.querySelector(".site-nav")?.getBoundingClientRect();
 
       return Boolean(offer && nav && offer.top >= nav.bottom - 1 && offer.top < innerHeight / 2);
