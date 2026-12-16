@@ -7,9 +7,11 @@ export async function exerciseWorkNavigation(page, phone, click) {
   await page.goto(`${base}/work/jpscents`, documentReady);
   const nav = page.getByRole("navigation", { name: "Primary" });
 
+  const home = page.getByRole("banner").getByRole("link", { name: "Freeman Madudili home" });
+
   if (phone) {
     assert.equal(await nav.count(), 0);
-    await click(page.getByRole("link", { name: "Freeman Madudili home" }));
+    await click(home);
     await page.waitForURL(base + "/", documentReady);
   } else {
     assert.deepEqual(await nav.getByRole("link").allTextContents(), [
@@ -22,7 +24,7 @@ export async function exerciseWorkNavigation(page, phone, click) {
     await click(nav.getByRole("link", { name: "Services" }));
     await page.waitForURL(base + "/services", documentReady);
     await page.getByRole("heading", { name: "One system for your prospects." }).waitFor();
-    await click(page.getByRole("banner").getByRole("link", { name: "Freeman Madudili home" }));
+    await click(home);
     await page.waitForURL(base + "/", documentReady);
   }
 
