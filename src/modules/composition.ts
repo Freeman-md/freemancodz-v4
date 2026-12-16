@@ -3,15 +3,12 @@ import "server-only";
 import { AirtableClient } from "@/infrastructure/airtable/client";
 import {
   getAirtableToken,
-  getPaidBookingCalendarConfig,
   getBlobReadWriteToken,
   getGoogleCalendarConfig,
   getNotificationOwnerEmail,
   getResendConfig,
   getRateLimitHmacSecret,
-  getShoppingAssistantCalendarConfig,
   getStripeConfig,
-  isBrandedWalkthroughEmailEnabled,
 } from "@/infrastructure/config/env";
 import { createPrismaClient, prisma } from "@/infrastructure/database/prisma";
 import { GoogleCalendarClient } from "@/infrastructure/google-calendar/client";
@@ -74,11 +71,9 @@ export const outreachToolkit = new OutreachToolkitService(
   rateLimits,
 );
 
-const shoppingGoogle = new GoogleCalendarClient(getShoppingAssistantCalendarConfig);
-
 const shoppingCalendar = new WalkthroughBookingService(
-  new CalendarAvailabilityService(shoppingGoogle),
-  shoppingGoogle,
+  calendarAvailability,
+  googleCalendar,
   logger,
   undefined,
   { ...BOOKING_SCHEDULE, durationMinutes: 25, stepMinutes: BOOKING_SCHEDULE.durationMinutes },
@@ -92,26 +87,21 @@ export const legacyShoppingBooking: Pick<
   rateLimits,
   getRateLimitHmacSecret,
   stripeCheckout,
-  shoppingGoogle,
+  googleCalendar,
   undefined,
   "shopping_walkthrough",
-  {
-    enabled: isBrandedWalkthroughEmailEnabled,
-    delivery: new ShoppingWalkthroughEmailDelivery(
-      resend,
-      stripeCheckout,
-      () => ({ from: getResendConfig().fromEmail, replyTo: getNotificationOwnerEmail() }),
-      { payment: walkthroughPaymentEmail, booking: walkthroughBookingEmail },
-      logger,
-    ),
-  },
+  new ShoppingWalkthroughEmailDelivery(
+    resend,
+    stripeCheckout,
+    () => ({ from: getResendConfig().fromEmail, replyTo: getNotificationOwnerEmail() }),
+    { payment: walkthroughPaymentEmail, booking: walkthroughBookingEmail },
+    logger,
+  ),
 );
 
-const paidGoogle = new GoogleCalendarClient(getPaidBookingCalendarConfig);
-
 const assessmentCalendar = new WalkthroughBookingService(
-  new CalendarAvailabilityService(paidGoogle),
-  paidGoogle,
+  calendarAvailability,
+  googleCalendar,
   logger,
   undefined,
   { ...BOOKING_SCHEDULE, durationMinutes: 60 },
@@ -122,7 +112,7 @@ export const assessmentBooking = new CalendarCheckoutBookingService(
   rateLimits,
   getRateLimitHmacSecret,
   stripeCheckout,
-  paidGoogle,
+  googleCalendar,
   undefined,
   "workflow_assessment",
 );

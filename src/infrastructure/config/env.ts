@@ -35,11 +35,17 @@ export function getAirtableToken() {
 }
 
 export function getGoogleCalendarConfig() {
+  const calendarId = requireEnv("GOOGLE_CALENDAR_ID", { trim: true });
+
+  if (process.env.VERCEL_ENV !== "production" && calendarId.toLowerCase() === "primary") {
+    throw new Error("Set an explicit sandbox GOOGLE_CALENDAR_ID outside production.");
+  }
+
   return {
     clientId: requireEnv("GOOGLE_CLIENT_ID", { trim: true }),
     clientSecret: requireEnv("GOOGLE_CLIENT_SECRET", { trim: true }),
     refreshToken: requireEnv("GOOGLE_REFRESH_TOKEN", { trim: true }),
-    calendarId: requireEnv("GOOGLE_CALENDAR_ID", { trim: true }),
+    calendarId,
   };
 }
 
@@ -53,10 +59,6 @@ export function getRateLimitHmacSecret() {
 
 export function isVercelRuntime() {
   return process.env.VERCEL === "1";
-}
-
-export function isBrandedWalkthroughEmailEnabled() {
-  return process.env.SHOPPING_ASSISTANT_BRANDED_EMAILS === "true";
 }
 
 export function getStripeConfig() {
@@ -77,45 +79,36 @@ export function getStripeConfig() {
   return { apiKey, webhookSecret, live: requiredMode === "live" };
 }
 
-function getSeparateTestCalendarId(value: string | undefined) {
-  const id = value?.trim().toLowerCase();
-
-  const defaultId = process.env.GOOGLE_CALENDAR_ID?.trim().toLowerCase();
-
-  return defaultId && defaultId !== "primary" && id && id !== "primary" && id !== defaultId
-    ? id
-    : null;
-}
-
-export function getPaidBookingCalendarConfig() {
-  const config = getGoogleCalendarConfig();
-
-  if (process.env.VERCEL_ENV === "production") {
-    return config;
+export function getLocalAssessmentOrigin() {
+  if (process.env.NODE_ENV !== "development" || isVercelRuntime() || process.env.VERCEL_ENV) {
+    return null;
   }
 
-  const calendarId = getSeparateTestCalendarId(process.env.SHOPPING_ASSISTANT_TEST_CALENDAR_ID);
+  const value = process.env.LOCAL_ASSESSMENT_ORIGIN;
 
-  if (!calendarId) {
-    throw new Error("Paid booking tests require a separate Calendar.");
+  const origin = value && URL.parse(value);
+
+  if (
+    !origin ||
+    origin.origin !== value ||
+    origin.protocol !== "https:" ||
+    origin.hostname !== "127.0.0.1" ||
+    Number(origin.port) < 1 ||
+    getStripeConfig()?.live !== false
+  ) {
+    return null;
   }
 
-  return { ...config, calendarId };
-}
-
-export function getShoppingAssistantCalendarConfig() {
-  return process.env.VERCEL_ENV === "preview"
-    ? getPaidBookingCalendarConfig()
-    : getGoogleCalendarConfig();
+  return origin;
 }
 
 export function isAssessmentBookingReady() {
-  if (!isVercelRuntime() || !getStripeConfig()) {
+  if (isVercelRuntime() ? !getStripeConfig() : !getLocalAssessmentOrigin()) {
     return false;
   }
 
   try {
-    getPaidBookingCalendarConfig();
+    getGoogleCalendarConfig();
 
     return true;
   } catch {

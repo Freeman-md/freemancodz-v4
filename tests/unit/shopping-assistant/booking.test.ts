@@ -8,6 +8,7 @@ import {
   WORKFLOW_ASSESSMENT_TITLE,
   workflowAssessmentBookingSchema,
 } from "@/contracts/workflow-assessment.contract";
+import { getLocalAssessmentOrigin } from "@/infrastructure/config/env";
 import { CalendarAvailabilityService } from "@/infrastructure/google-calendar/service";
 import type { CalendarEvent } from "@/infrastructure/google-calendar/types";
 import type { ResendEmailInput } from "@/infrastructure/resend/client";
@@ -48,6 +49,43 @@ const assessmentInput = workflowAssessmentBookingSchema.parse({
 
 const assessmentReturnUrl = "https://portfolio.example.test/services/assessment/book";
 
+function issuedShoppingCheckout(delivery?: "resend-v1") {
+  const amount = 500;
+
+  const eventId = createHash("sha256")
+    .update(`shopping-assistant:paid:${input.startsAt}`)
+    .digest("hex");
+
+  const proof = createHmac("sha256", CHECKOUT_PROOF_FIXTURE)
+    .update(
+      JSON.stringify([
+        "shopping-walkthrough-checkout",
+        eventId,
+        input.attemptId,
+        input.startsAt,
+        input.name,
+        input.email,
+        amount,
+        "gbp",
+        ...(delivery ? [delivery] : []),
+      ]),
+    )
+    .digest("hex");
+
+  return {
+    attemptId: input.attemptId,
+    amount,
+    metadata: {
+      ...input,
+      eventId,
+      proof,
+      purpose: "shopping_walkthrough",
+      amount: String(amount),
+      ...(delivery && { delivery }),
+    },
+  };
+}
+
 function fixture(
   purpose: "shopping_walkthrough" | "workflow_assessment" = "shopping_walkthrough",
   branded = false,
@@ -66,7 +104,7 @@ function fixture(
     attemptId: string;
     amount: number;
     metadata: Record<string, string>;
-  }[] = [];
+  }[] = branded ? [issuedShoppingCheckout("resend-v1")] : [];
 
   const refunds: string[] = [];
 
@@ -346,7 +384,7 @@ function fixture(
     },
     () => now,
     purpose,
-    branded ? { enabled: () => true, delivery: emailDelivery } : undefined,
+    branded ? emailDelivery : undefined,
   );
 
   return {
@@ -396,6 +434,79 @@ test("public action requires an exact HTTPS origin and a single trusted Vercel I
     }
 
     assert.equal(publicBookingIdentity(headers, true), null);
+  }
+});
+
+test("local assessment only trusts its configured loopback origin and fixed rate-limit identity", () => {
+  const local = new URL("https://127.0.0.1:3443");
+
+  const exact = new Headers({ host: local.host, origin: local.origin });
+
+  assert.deepEqual(publicBookingIdentity(exact, false, local), {
+    origin: local.origin,
+    ip: "127.0.0.1",
+  });
+  assert.equal(publicBookingIdentity(exact, true, local), null);
+
+  const forwarded = new Headers(exact);
+
+  forwarded.set("x-vercel-forwarded-for", ip);
+  assert.deepEqual(publicBookingIdentity(forwarded, false, local), {
+    origin: local.origin,
+    ip: "127.0.0.1",
+  });
+  assert.equal(publicBookingIdentity(forwarded, false), null);
+
+  forwarded.set("x-forwarded-host", local.host);
+  forwarded.set("host", "untrusted.example.test");
+  assert.equal(publicBookingIdentity(forwarded, false, local), null);
+
+  const noOrigin = new Headers(exact);
+
+  noOrigin.delete("origin");
+  assert.equal(publicBookingIdentity(noOrigin, false, local), null);
+  assert.equal(
+    publicBookingIdentity(
+      new Headers({ host: local.host, origin: "http://" + local.host }),
+      false,
+      local,
+    ),
+    null,
+  );
+});
+
+test("loopback assessment opt-in requires development outside Vercel and test Stripe settings", (t) => {
+  const originalEnvironment = process.env;
+
+  const defaults = {
+    NODE_ENV: "development" as const,
+    LOCAL_ASSESSMENT_ORIGIN: "https://127.0.0.1:3443",
+    STRIPE_SECRET_KEY: "sk_test_fixture_only",
+    STRIPE_WEBHOOK_SECRET: "whsec_fixture_only",
+  };
+
+  t.after(() => {
+    process.env = originalEnvironment;
+  });
+  process.env = defaults;
+  assert.equal(getLocalAssessmentOrigin()?.origin, defaults.LOCAL_ASSESSMENT_ORIGIN);
+
+  for (const change of [
+    { NODE_ENV: "production" as const },
+    { VERCEL: "1" },
+    { VERCEL_ENV: "preview" },
+    { VERCEL_ENV: "development" },
+    { LOCAL_ASSESSMENT_ORIGIN: "" },
+    { LOCAL_ASSESSMENT_ORIGIN: "https://public.example.test:3443" },
+    { LOCAL_ASSESSMENT_ORIGIN: "https://127.0.0.1" },
+    { LOCAL_ASSESSMENT_ORIGIN: "https://127.0.0.1:3443/services" },
+    { LOCAL_ASSESSMENT_ORIGIN: "https://127.0.0.1:0" },
+    { LOCAL_ASSESSMENT_ORIGIN: "http://127.0.0.1:3443" },
+    { STRIPE_SECRET_KEY: "sk_live_fixture_only" },
+    { STRIPE_WEBHOOK_SECRET: "" },
+  ]) {
+    process.env = { ...defaults, ...change };
+    assert.equal(getLocalAssessmentOrigin(), null);
   }
 });
 
@@ -562,36 +673,7 @@ test("paid checkout freezes the price and contact details without reserving the 
 test("a Checkout issued before the Shopping Assistant retirement still settles", async () => {
   const { service, writes, sessions, payment } = fixture();
 
-  const eventId = createHash("sha256")
-    .update(`shopping-assistant:paid:${input.startsAt}`)
-    .digest("hex");
-
-  const proof = createHmac("sha256", CHECKOUT_PROOF_FIXTURE)
-    .update(
-      JSON.stringify([
-        "shopping-walkthrough-checkout",
-        eventId,
-        input.attemptId,
-        input.startsAt,
-        input.name,
-        input.email,
-        500,
-        "gbp",
-      ]),
-    )
-    .digest("hex");
-
-  sessions.push({
-    attemptId: input.attemptId,
-    amount: 500,
-    metadata: {
-      ...input,
-      eventId,
-      proof,
-      purpose: "shopping_walkthrough",
-      amount: "500",
-    },
-  });
+  sessions.push(issuedShoppingCheckout());
   payment.paid = true;
 
   await service.completeCheckout("cs_fixture");
@@ -864,7 +946,6 @@ test("branded checkout sends one receipt and one invitation when concurrent webh
     true,
   );
 
-  await service.book(input, ip, 500, returnUrl);
   assert.equal(sessions[0].metadata.delivery, "resend-v1");
   await service.completeCheckout("cs_fixture");
   assert.equal(messages.size, 0);
@@ -907,7 +988,6 @@ test("a lost receipt acknowledgement keeps the reservation and retries the same 
     true,
   );
 
-  await service.book(input, ip, 500, returnUrl);
   payment.paid = true;
   faults.losePaymentEmail = true;
   await assert.rejects(service.completeCheckout("cs_fixture"), /payment email is pending/);
@@ -928,7 +1008,6 @@ test("an expired ambiguous receipt is never resent and leaves the reservation av
     true,
   );
 
-  await service.book(input, ip, 500, returnUrl);
   payment.paid = true;
   faults.losePaymentEmail = true;
   await assert.rejects(service.completeCheckout("cs_fixture"), /payment email is pending/);
@@ -946,7 +1025,6 @@ test("an expired ambiguous receipt is never resent and leaves the reservation av
 test("missing Meet details delay the branded booking email and a taken slot sends no invite", async () => {
   const first = fixture("shopping_walkthrough", true);
 
-  await first.service.book(input, ip, 500, returnUrl);
   first.payment.paid = true;
   first.faults.delayedMeet = true;
   await assert.rejects(first.service.completeCheckout("cs_fixture"), /has not settled/);
@@ -959,7 +1037,6 @@ test("missing Meet details delay the branded booking email and a taken slot send
 
   const second = fixture("shopping_walkthrough", true);
 
-  await second.service.book(input, ip, 500, returnUrl);
   second.payment.paid = true;
   second.faults.staleSlot = true;
   await second.service.completeCheckout("cs_fixture");
@@ -974,7 +1051,6 @@ test("a taken slot refunds even if email configuration is unavailable and record
     true,
   );
 
-  await service.book(input, ip, 500, returnUrl);
   payment.paid = true;
   faults.staleSlot = true;
   faults.senderUnavailable = true;
