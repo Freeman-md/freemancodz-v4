@@ -4,7 +4,6 @@
   padding-block: clamp(36px, 7svh, 72px);
   background: var(--stage);
   place-items: center;
-  scroll-margin-block-start: var(--outreach-sticky-top);
 }
 
 .outreach-toolkit-content {

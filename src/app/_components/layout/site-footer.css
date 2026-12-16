@@ -64,9 +64,44 @@
 }
 
 .site-footer-copyright {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 20px;
   margin: clamp(20px, 4vw, 38px) 0 0;
   padding-block-start: 16px;
   border-block-start: 1px solid var(--footer-divider);
   color: var(--footer-muted);
   font-size: 13px;
+}
+
+.site-footer-copyright p {
+  margin: 0;
+}
+
+.site-back-to-top {
+  margin-inline-start: auto;
+  min-block-size: 44px;
+  padding-inline: 8px;
+  background: none;
+  color: var(--footer-ink);
+  cursor: pointer;
+  visibility: hidden;
+  opacity: 0;
+}
+
+.site-back-to-top[data-visible] {
+  visibility: visible;
+  opacity: 1;
+}
+
+.site-back-to-top:hover {
+  text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .site-back-to-top {
+    transition: opacity 160ms ease;
+  }
 }

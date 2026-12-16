@@ -1,6 +1,7 @@
 import { BriefcaseBusiness, Diamond, Mail } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { FooterCopyright } from "./FooterCopyright";
 import { SiteWordmark } from "./SiteWordmark";
 import "./site-footer.css";
 
@@ -62,7 +63,7 @@ export function SiteFooter({ children }: { children?: ReactNode }) {
             </ul>
           </nav>
         </div>
-        <p className="site-footer-copyright">© 2026 Freeman Madudili.</p>
+        <FooterCopyright />
         {children}
       </div>
     </footer>

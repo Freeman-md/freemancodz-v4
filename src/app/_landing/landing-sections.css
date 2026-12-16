@@ -1,7 +1,3 @@
-html:has(.studio-landing) {
-  scroll-padding-top: 96px;
-}
-
 .studio-landing {
   min-height: 100vh;
   background-color: var(--canvas);

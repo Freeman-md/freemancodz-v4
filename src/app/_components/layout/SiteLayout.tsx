@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { SiteFooter } from "./SiteFooter";
 import "./site-layout.css";
 
 const mainClasses = {
@@ -9,7 +10,7 @@ const mainClasses = {
 
 export function SiteLayout({
   children,
-  footer,
+  footer = <SiteFooter />,
   variant = "default",
 }: {
   children: ReactNode;

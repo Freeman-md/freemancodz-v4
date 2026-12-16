@@ -123,7 +123,6 @@
 .service-booking {
   width: 100%;
   min-width: 0;
-  scroll-margin-top: calc(var(--site-header-top) + var(--site-nav-height) + 16px);
 }
 
 @media (max-width: 700px), (max-height: 530px) and (orientation: landscape) {
