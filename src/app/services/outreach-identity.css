@@ -1,0 +1,94 @@
+.outreach-identity {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 9px;
+}
+
+.outreach-identity > div {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.outreach-identity strong {
+  font-size: clamp(14px, 1.5vw, 18px);
+  font-weight: 500;
+  line-height: 1.18;
+}
+
+.outreach-identity div > span,
+.outreach-orbit-location {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.outreach-orbit-location {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding-top: 7px;
+  border-top: 1px solid var(--outreach-hairline);
+}
+
+.outreach-orbit-location svg {
+  color: var(--orbit-accent);
+}
+
+.outreach-portrait {
+  display: block;
+  width: clamp(33px, 4vw, 49px);
+  flex: none;
+  aspect-ratio: 1;
+  border: 1px solid var(--outreach-hairline);
+  border-radius: 50%;
+  background: var(--outreach-photos) 0 0 / 200% 200%;
+  background-color: var(--outreach-signal);
+}
+
+.outreach-portrait[data-portrait="sophie"] {
+  background-position: 100% 0;
+}
+
+.outreach-portrait[data-portrait="james"] {
+  background-position: 0 100%;
+}
+
+.outreach-orbit-card .outreach-portrait {
+  width: clamp(30px, 3.3vw, 42px);
+}
+
+.outreach-orbit-card .outreach-identity strong {
+  font-size: clamp(13px, 1.3vw, 16px);
+}
+
+@supports (offset-path: ellipse(30% 27% at 50% 50%)) {
+  @media (min-width: 900px), (prefers-reduced-motion: no-preference) {
+    .outreach-orbit-track > .outreach-orbit-item {
+      inset: 0 auto auto 0;
+      offset-path: var(--outreach-orbit-path);
+      offset-anchor: center;
+      /* Phones use alternate slots so a resize never restarts the cards. */
+      offset-distance: calc(
+        12.5% + var(--outreach-orbit-progress, 0%) + var(--orbit-slot) * 100% / 6
+      );
+      offset-rotate: 0deg;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .outreach-orbit-track {
+      animation: outreach-orbit 24s linear infinite;
+    }
+  }
+}
+
+@keyframes outreach-orbit {
+  from {
+    --outreach-orbit-progress: 0%;
+  }
+  to {
+    --outreach-orbit-progress: 100%;
+  }
+}

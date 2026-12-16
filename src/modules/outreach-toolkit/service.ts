@@ -1,7 +1,7 @@
 import "server-only";
 
 import type { OutreachToolkitRegistration } from "@/contracts/outreach-toolkit.contract";
-import type { RateLimitService } from "@/modules/rate-limit/service";
+import type { RateLimitService } from "@/modules/rate-limit/public-types";
 import type { OutreachToolkitRepository } from "./repository";
 
 const requesterRules = [{ id: "registration-burst", limit: 20, windowMs: 600_000 }];

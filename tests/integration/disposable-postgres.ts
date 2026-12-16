@@ -1,15 +1,12 @@
-import { execFileSync, spawn } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { readdir } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { setTimeout as delay } from "node:timers/promises";
-import { Client } from "pg";
-import { applyPrismaMigration, portfolioSeedFixture } from "./apply-prisma-migration";
-import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "@/generated/prisma/client";
-import { PrismaPortfolioSeedRepository } from "@/modules/portfolio/repositories/portfolio-seed.repository";
-import { PortfolioSeedService } from "@/modules/portfolio/seed.service";
+
+import { prepareFixtureDatabase, startFixtureDatabase } from "./disposable-postgres-database";
+import { fixtureProcess, type FixtureProcess } from "./disposable-test-process";
+
+export { requirePassingTap } from "./disposable-test-process";
 
 export const POSTGRES_IMAGE =
   "pgvector/pgvector:0.8.1-pg15@sha256:94aee7e88f98125114657cab98e28c5dfa8dd517a6bf83fd98b503439f1e3de6";
@@ -28,11 +25,7 @@ export type DisposableFixture = {
   environment: NodeJS.ProcessEnv;
   redact: (text: string) => string;
   prepare: () => Promise<number>;
-  run: (
-    command: string,
-    args: string[],
-    options?: { cwd?: string; env?: NodeJS.ProcessEnv; timeout?: number },
-  ) => Promise<{ code: number; output: string }>;
+  run: FixtureProcess;
 };
 
 export async function withDisposablePostgres<T>(
@@ -169,54 +162,7 @@ export async function withDisposablePostgres<T>(
 
     const connection = `postgresql://fixture_admin:${password}@127.0.0.1:${port}/${id}`;
 
-    let ready = false;
-
-    for (let attempt = 0; attempt < 100; attempt++) {
-      const client = new Client({ connectionString: connection, connectionTimeoutMillis: 500 });
-
-      try {
-        await client.connect();
-        await client.query("SELECT 1");
-        ready = true;
-      } catch {
-        /* Startup is bounded below; no raw driver errors are logged. */
-      } finally {
-        await client.end().catch(() => undefined);
-      }
-
-      if (ready) {
-        break;
-      }
-
-      await delay(200);
-    }
-
-    if (!ready) {
-      throw new Error("Disposable PostgreSQL did not become ready.");
-    }
-
-    const admin = new Client({
-      connectionString: connection,
-      connectionTimeoutMillis: 1000,
-      query_timeout: 2000,
-    });
-
-    await admin.connect();
-    try {
-      const { rows } = await admin.query<{ version: string; fixture: string }>(
-        "SELECT current_setting('server_version_num') AS version, current_setting('freemancodz.fixture_id') AS fixture",
-      );
-
-      if (!rows[0]?.version.startsWith("15") || rows[0].fixture !== id) {
-        throw new Error("Unexpected fixture database identity/version.");
-      }
-
-      await admin.query(
-        "CREATE ROLE anon NOLOGIN; CREATE ROLE authenticated NOLOGIN; CREATE ROLE service_role NOLOGIN;",
-      );
-    } finally {
-      await admin.end();
-    }
+    await startFixtureDatabase(connection, id);
 
     const environment: NodeJS.ProcessEnv = {
       ...systemEnvironment(),
@@ -229,69 +175,16 @@ export async function withDisposablePostgres<T>(
       NEXT_TELEMETRY_DISABLED: "1",
     };
 
-    const run: DisposableFixture["run"] = (command, args, options = {}) =>
-      new Promise((resolve, reject) => {
-        const child = spawn(command, args, {
-          cwd: options.cwd,
-          env: options.env ?? environment,
-          stdio: ["ignore", "pipe", "pipe"],
-        });
-
-        let output = "";
-
-        const timer = setTimeout(() => child.kill("SIGKILL"), options.timeout ?? 300_000);
-
-        child.stdout.on("data", (chunk) => {
-          output += chunk;
-        });
-        child.stderr.on("data", (chunk) => {
-          output += chunk;
-        });
-        child.on("error", () => {
-          clearTimeout(timer);
-          reject(new Error("Fixture child process could not start."));
-        });
-        child.on("close", (code) => {
-          clearTimeout(timer);
-          resolve({ code: code ?? 1, output: redact(output) });
-        });
-      });
-
-    const prepare = async () => {
-      const database = new Client({ connectionString: connection });
-
-      await database.connect();
-      const migrations = (await readdir("prisma/migrations"))
-        .filter((name) => /^\d+_/.test(name))
-        .sort();
-
-      try {
-        for (const migration of migrations) {
-          await applyPrismaMigration(database, migration);
-        }
-      } finally {
-        await database.end();
-      }
-
-      const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: connection }) });
-
-      try {
-        await new PortfolioSeedService(new PrismaPortfolioSeedRepository(prisma)).run(
-          portfolioSeedFixture,
-          true,
-        );
-      } finally {
-        await prisma.$disconnect();
-      }
-
-      return migrations.length;
-    };
-
     console.log(
       "Disposable PostgreSQL 15 ready: loopback publication, fresh anonymous volume, no host binds, three NOLOGIN roles, server identity verified.",
     );
 
-    return await runWithFixture({ environment, redact, prepare, run });
+    return await runWithFixture({
+      environment,
+      redact,
+      prepare: () => prepareFixtureDatabase(connection),
+      run: fixtureProcess(environment, redact),
+    });
   } catch (error) {
     throw new Error(redact(error instanceof Error ? error.message : "Disposable fixture failed."));
   } finally {
@@ -299,32 +192,4 @@ export async function withDisposablePostgres<T>(
     process.removeListener("SIGTERM", interrupt);
     cleanup();
   }
-}
-
-export function requirePassingTap(output: string) {
-  const summary: Record<string, number> = {};
-
-  for (const field of ["tests", "pass", "fail", "skipped", "cancelled"]) {
-    const matches = [...output.matchAll(new RegExp(`^# ${field} (\\d+)$`, "gm"))];
-
-    if (matches.length !== 1) {
-      throw new Error("Missing, duplicate or incomplete root TAP summary.");
-    }
-
-    summary[field] = Number(matches[0][1]);
-  }
-
-  if (
-    summary.tests < 1 ||
-    summary.pass !== summary.tests ||
-    summary.fail !== 0 ||
-    summary.skipped !== 0 ||
-    summary.cancelled !== 0
-  ) {
-    throw new Error(
-      "Required tests did not all pass: zero tests, failures, skips or cancellation detected.",
-    );
-  }
-
-  return summary;
 }

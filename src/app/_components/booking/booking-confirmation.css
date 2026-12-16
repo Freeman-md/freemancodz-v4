@@ -1,0 +1,63 @@
+.booking-confirmation {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  text-align: center;
+  perspective: 600px;
+}
+
+.booking-success-icon {
+  flex-shrink: 0;
+  width: 72px;
+  height: 72px;
+  margin-bottom: 20px;
+  color: var(--booking-ink);
+}
+
+.booking-confirmation h3 {
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+
+.booking-details-form h3:focus-visible,
+.booking-confirmation h3:focus-visible {
+  outline: 2px solid var(--page-focus);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+.booking-confirmation-message {
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.booking-confirmation-meeting {
+  margin-top: 24px;
+  color: var(--booking-muted);
+  font-size: 13px;
+  line-height: 1.8;
+  perspective: 600px;
+}
+
+.booking-confirmation-meeting h4 {
+  color: var(--booking-ink);
+  font-weight: 500;
+}
+
+.booking-confirmation h3,
+.booking-confirmation h4,
+.booking-confirmation p {
+  backface-visibility: hidden;
+}
+
+.booking-confirmation-action {
+  margin-top: 24px;
+  color: var(--booking-muted);
+  font-size: 13px;
+}

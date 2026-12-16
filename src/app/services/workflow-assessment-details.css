@@ -1,0 +1,110 @@
+.assessment-deliverable-copy {
+  padding: clamp(14px, 1.8vw, 23px);
+}
+
+.assessment-deliverable-copy h3,
+.assessment-close h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(18px, 2vw, 27px);
+  font-weight: 450;
+  letter-spacing: -0.04em;
+  line-height: 1.18;
+  text-wrap: balance;
+}
+
+.assessment-deliverable-copy p,
+.assessment-close p,
+.assessment-footer p {
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-size: clamp(13px, 1.35vw, 16px);
+  line-height: 1.53;
+  text-wrap: pretty;
+}
+
+.assessment-close {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(18px, 4vw, 48px);
+  margin-block-start: clamp(24px, 4.4vw, 58px);
+  padding: clamp(18px, 3.5vw, 46px);
+  border: 1px solid color-mix(in srgb, var(--accent) 36%, var(--line));
+  border-radius: clamp(16px, 2.2vw, 30px);
+  background:
+    radial-gradient(ellipse at 100% 0%, var(--outreach-signal), transparent 65%), var(--panel);
+}
+
+.assessment-close-action {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: clamp(14px, 2.1vw, 27px);
+}
+
+.assessment-price {
+  color: var(--ink);
+  font-size: clamp(36px, 4.7vw, 62px);
+  font-weight: 500;
+  letter-spacing: -0.075em;
+  line-height: 1;
+}
+
+.assessment-book-link {
+  white-space: nowrap;
+}
+
+.assessment-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 15px;
+  margin-block-start: clamp(17px, 2.5vw, 30px);
+}
+
+.assessment-footer p {
+  margin: 0;
+  max-inline-size: 56ch;
+}
+
+.assessment-footer a {
+  display: inline-flex;
+  min-block-size: 44px;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.assessment-footer a:hover {
+  color: var(--accent);
+}
+
+@media (max-width: 700px) {
+  .assessment-deliverables {
+    grid-template-columns: 1fr;
+  }
+  .assessment-deliverable {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+  }
+  .assessment-close {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .assessment-footer {
+    flex-direction: column;
+    gap: 1px;
+  }
+}
+
+@media (max-width: 430px) {
+  .assessment-close-action {
+    flex-wrap: wrap;
+  }
+  .assessment-book-link {
+    min-inline-size: min(100%, 205px);
+  }
+}

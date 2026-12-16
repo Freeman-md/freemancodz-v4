@@ -1,0 +1,100 @@
+.home-experience {
+  display: grid;
+  gap: 26px;
+}
+.home-experience .home-section-heading h2 {
+  max-width: 600px;
+}
+.home-experience-hint {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--page-muted);
+  font-size: 14px;
+  line-height: 22px;
+}
+.home-timeline {
+  --rail-progress: 0;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+  padding-block: 15px 17px;
+}
+.home-timeline::before,
+.home-timeline::after {
+  position: absolute;
+  z-index: -1;
+  content: "";
+  top: 30px;
+  left: 16px;
+  right: calc((100% - 72px) / 4 - 16px);
+  height: 2px;
+  background: var(--page-line);
+}
+.home-timeline::after {
+  background: var(--home-accent);
+  transform: scaleX(var(--rail-progress));
+  transform-origin: left center;
+}
+.home-stop {
+  width: 100%;
+  display: grid;
+  justify-items: start;
+  gap: 26px;
+  text-align: left;
+  border-radius: 14px;
+}
+.home-stop-index {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--page-line);
+  background: var(--home-card);
+  color: var(--page-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.home-stop-card {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  width: 100%;
+  min-height: 110px;
+  padding: 13px 16px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: var(--home-card);
+  color: var(--page-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+.home-stop-card > span:first-child {
+  font-size: 12px;
+  line-height: 18px;
+}
+.home-stop-card strong {
+  color: var(--page-text);
+  font:
+    600 21px/27px var(--font-display),
+    sans-serif;
+  letter-spacing: -0.025em;
+}
+[data-reached] .home-stop-index,
+.home-stop:hover .home-stop-index,
+.home-stop:focus-visible .home-stop-index {
+  background: var(--home-accent);
+  border-color: var(--home-accent);
+  color: var(--page-background);
+}
+[data-reached] .home-stop-card {
+  background: var(--home-chip);
+  color: var(--page-text);
+}
+.home-stop:hover .home-stop-card,
+.home-stop:focus-visible .home-stop-card {
+  border-color: var(--home-accent);
+}

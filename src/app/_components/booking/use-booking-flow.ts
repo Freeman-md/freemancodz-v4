@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { z } from "zod";
 import {
   bookingDetailsSchema,
@@ -7,19 +7,15 @@ import {
 } from "@/contracts/booking.contract";
 import type {
   BookingActions,
-  BookingAvailability,
   BookingDetailsErrors,
   BookingField,
   BookingResult,
   BookingStep,
 } from "./types";
-
-function fetchAvailability(loadSlots: BookingActions["loadSlots"]) {
-  return loadSlots().catch(() => ({ status: "unavailable" }) as const);
-}
+import { useBookingAvailability } from "./use-booking-availability";
 
 export function useBookingFlow({ loadSlots, submitBooking }: BookingActions) {
-  const [availability, setAvailability] = useState<BookingAvailability | null>(null);
+  const { availability, refreshSlots } = useBookingAvailability(loadSlots);
 
   const [selected, setSelected] = useState<string | null>(null);
 
@@ -57,26 +53,6 @@ export function useBookingFlow({ loadSlots, submitBooking }: BookingActions) {
         : needsRetry
           ? "We couldn’t confirm the booking yet. Retry to check the same booking."
           : null;
-
-  useEffect(() => {
-    let active = true;
-
-    void fetchAvailability(loadSlots).then((next) => {
-      if (active) {
-        setAvailability(next);
-      }
-    });
-
-    return () => {
-      active = false;
-    };
-  }, [loadSlots]);
-
-  function refreshSlots() {
-    setAvailability(null);
-
-    return fetchAvailability(loadSlots).then(setAvailability);
-  }
 
   function selectSlot(startsAt: string | null) {
     setSelected(startsAt);

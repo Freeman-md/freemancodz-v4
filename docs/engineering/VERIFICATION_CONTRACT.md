@@ -6,7 +6,7 @@ Task 11 implements existing accepted ARC/STD verification obligations (ADR-0001 
 
 `npm run verify` is the full local quality gate. `npm run verify:acceptance` independently exercises the implemented critical browser workflows. Neither command implies release readiness. Underlying package commands remain available for diagnosis; raw `npm test` can skip database tests and is not this gate.
 
-Use the installed dependencies from the lockfile. The repository README requires Node 22.13 or newer in the 22.x series; the preflight also checks the installed packages' engine requirements. This implementation was exercised on Node 22.17.0. Git must be available to establish the snapshot. A clean installation can use the existing lifecycle, with an explicitly synthetic, non-connecting URL so Prisma configuration never loads an environment file:
+Use the installed dependencies from the lockfile. The [local setup guide](../local-development.md) requires Node 22.13 or newer in the 22.x series; the preflight also checks the installed packages' engine requirements. This implementation was exercised on Node 22.17.0. Git must be available to establish the snapshot. A clean installation can use the existing lifecycle, with an explicitly synthetic, non-connecting URL so Prisma configuration never loads an environment file:
 
 ```sh
 DATABASE_URL=postgresql://synthetic@127.0.0.1:1/verification_no_connection npm ci
@@ -28,26 +28,26 @@ Browser acceptance additionally needs a compatible Playwright module and install
 
 ## Required stages
 
-The authoritative executable stage definitions are in `scripts/engineering/verification-evidence.mjs`; there are no skip flags or optional stages within either command.
+The authoritative executable stage definitions are in `scripts/engineering/verification-report.mjs`; there are no skip flags or optional stages within either command.
 
-| Quality stage ID   | Executed operation                                                  | Success requirement                                                                           |
-| ------------------ | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `prerequisites`    | Node/package engines, local Docker availability, exact cached image | All present; otherwise BLOCKED                                                                |
-| `prisma-validate`  | `npm run prisma:validate`                                           | Exit 0 with synthetic explicit URL; no DB connection                                          |
-| `prisma-generate`  | `npm run prisma:generate`                                           | Exit 0 with synthetic explicit URL                                                            |
-| `architecture`     | `npm run check:architecture`                                        | Exit 0; no new or stale exact source-debt entries                                             |
-| `format`           | `npm run check:format`                                              | Exit 0; safe authored candidates, no new or stale format-debt entries                         |
-| `lint`             | `npm run lint`                                                      | Exit 0 with existing rules unchanged                                                          |
-| `types`            | `npm run typecheck -- --incremental false`                          | Exit 0; no incremental cache write                                                            |
-| `harness`          | Load the existing helpers through TSX                               | Helpers load successfully; internal loader errors are FAIL                                    |
-| `unit`             | `npm run test:unit` with explicit TAP reporter                      | Positive root test count, all pass, zero failures/skips/cancellations                         |
-| `tooling`          | `npm run test:engineering` with explicit TAP reporter               | Same strict count requirement; includes checker and evidence harness regressions              |
-| `database-fixture` | Shared `withDisposablePostgres` provisioning and identity checks    | Verified owned disposable target                                                              |
-| `migrations`       | Shared fixture `prepare()`                                          | Every committed Prisma migration plus fixture seed succeeds                                   |
-| `database`         | Shared `runDatabaseSuite(fixture)`                                  | Every discovered integration suite, strict TAP totals and expected unsafe-target rejection    |
-| `production-build` | Shared `runStagedPortfolio(fixture, "build-only")`                  | Safe production staging, staged Prisma generation, unmodified-source webpack build all exit 0 |
-| `fixture-cleanup`  | Shared fixture finalizer                                            | Exact owned container and anonymous volume confirmed removed                                  |
-| `snapshot`         | Recompute safe worktree identity and HEAD                           | Identical to start snapshot                                                                   |
+| Quality stage ID   | Executed operation                                                  | Success requirement                                                                                  |
+| ------------------ | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `prerequisites`    | Node/package engines, local Docker availability, exact cached image | All present; otherwise BLOCKED                                                                       |
+| `prisma-validate`  | `npm run prisma:validate`                                           | Exit 0 with synthetic explicit URL; no DB connection                                                 |
+| `prisma-generate`  | `npm run prisma:generate`                                           | Exit 0 with synthetic explicit URL                                                                   |
+| `architecture`     | `npm run check:architecture`                                        | Exit 0; no new or stale exact source-debt entries, and all in-scope code files at or below 200 lines |
+| `format`           | `npm run check:format`                                              | Exit 0; safe authored candidates, no new or stale format-debt entries                                |
+| `lint`             | `npm run lint`                                                      | Exit 0 with existing rules unchanged                                                                 |
+| `types`            | `npm run typecheck -- --incremental false`                          | Exit 0; no incremental cache write                                                                   |
+| `harness`          | Load the existing helpers through TSX                               | Helpers load successfully; internal loader errors are FAIL                                           |
+| `unit`             | `npm run test:unit` with explicit TAP reporter                      | Positive root test count, all pass, zero failures/skips/cancellations                                |
+| `tooling`          | `npm run test:engineering` with explicit TAP reporter               | Same strict count requirement; includes checker and evidence harness regressions                     |
+| `database-fixture` | Shared `withDisposablePostgres` provisioning and identity checks    | Verified owned disposable target                                                                     |
+| `migrations`       | Shared fixture `prepare()`                                          | Every committed Prisma migration plus fixture seed succeeds                                          |
+| `database`         | Shared `runDatabaseSuite(fixture)`                                  | Every discovered integration suite, strict TAP totals and expected unsafe-target rejection           |
+| `production-build` | Shared `runStagedPortfolio(fixture, "build-only")`                  | Safe production staging, staged Prisma generation, unmodified-source webpack build all exit 0        |
+| `fixture-cleanup`  | Shared fixture finalizer                                            | Exact owned container and anonymous volume confirmed removed                                         |
+| `snapshot`         | Recompute safe worktree identity and HEAD                           | Identical to start snapshot                                                                          |
 
 Database execution uses `node --conditions=react-server --import tsx --test --test-reporter=tap --test-concurrency=1`, the fixture guard suite, and the tests discovered under `tests/integration/rate-limit`, `contact`, `outreach-toolkit` and `portfolio`. The unsafe-target control verifies that the raw suite exits before connecting to an unapproved database.
 

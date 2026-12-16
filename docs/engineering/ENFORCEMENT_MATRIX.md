@@ -2,7 +2,7 @@
 
 Task09 · 2026-11-13 · base HEAD `f6ea50c13fbf245d4f0403c697c98f27cbd4f3f5` plus the preserved owner edit and reviewed setup work. **Local non-regression controls; not full compliance or release readiness.**
 
-Authority: [accepted architecture](../architecture/ARCHITECTURE.md), [accepted standards](CODING_STANDARDS.md), [ADR registry](../architecture/adr/README.md), [owner approvals](setup/APPROVALS.md). Impact: **EXISTING APPROVED ADR** application. No new architecture, exception, cycle policy, naming convention or numerical threshold is introduced. The catalogue's illustrative 80-line/complexity-12 thresholds do not apply: approved STD-009/CS-D2 requires responsibility/branch/testability review without numerical caps.
+Authority: [accepted architecture](../architecture/ARCHITECTURE.md), [accepted standards](CODING_STANDARDS.md), [ADR registry](../architecture/adr/README.md), [owner approvals](setup/APPROVALS.md). [ADR-0015](../architecture/adr/0015-maintainability-and-public-module-types.md) updates ARC-007 and STD-009. The checker enforces the 200-physical-line ceiling, and review still covers responsibility, branching and testability. The catalogue’s illustrative 80-line and complexity-12 thresholds remain outside the rules.
 
 ## Commands and boundaries
 
@@ -49,7 +49,7 @@ Classification: **AE** Already Enforced (only the stated subset); **ND** New Det
 | ARC-004 | AE + ND + T + R | Next lint plus local browser graph checks; server-component reads, smallest client boundary, serialisation and actual bundle/browser behaviour need tests/review.               |
 | ARC-005 | ND + T + R      | Adapter concrete-import subset; legitimate infrastructure factories pass. Dependency lifetime, constructor use, mutable globals and injection correctness need tests/review.    |
 | ARC-006 | ND + R          | Type/value edges and D2 inert runtime graph proof; GAP-008 remains exact debt. New public boundary intent/unsupported error syntax requires review.                             |
-| ARC-007 | ND + R          | Per-binding cross-module runtime restriction; GAP-001–007 exact debt. Public type semantics/injected behaviour remain review-dependent.                                         |
+| ARC-007 | ND + R          | The scanner checks cross-capability runtime edges and named type imports through public entries. Review verifies the intended type surface and injection.                       |
 | ARC-008 | T + R           | Existing request/schema/fake suites are available, not a universal authorisation/schema proof. Real ownership/DB/browser evidence remains Task10 work.                          |
 | ARC-009 | ND + R          | Direct env/dotenv detection and read-path safety; GAP-009–013 remain debt. Secret handling, target safety, indirect data flow require review.                                   |
 | ARC-010 | T + R           | Existing Prisma validation/schema and transaction tests; migration immutability, repository ownership, real constraints/atomicity/seed authority need review and disposable DB. |
@@ -67,7 +67,7 @@ Classification: **AE** Already Enforced (only the stated subset); **ND** New Det
 | STD-006 | AE + ND + R     | TS/lint plus explicit type/value boundary analysis; no universal used-as-type/import-sort or public API inference. Relative cross-capability style ambiguity remains GAP-034.   |
 | STD-007 | R               | Cohesion/private-helper ownership requires a concrete responsibility review; no uniform layers mandated.                                                                        |
 | STD-008 | T + R           | Focused fake/constructor seams; functions, structural `Pick` types and classes remain legitimate.                                                                               |
-| STD-009 | R               | Responsibility, branching, nesting and testability review; approved policy has no 80/12 or other numeric cap.                                                                   |
+| STD-009 | ND + R          | Quality checks the 200-physical-line ceiling. Review checks cohesive responsibilities, branching and testability.                                                               |
 | STD-010 | AE              | Existing strict `typecheck -- --incremental false`; fresh generated artifacts/build still need separate verification.                                                           |
 | STD-011 | AE + R          | TS null/type checks plus source suppression detection; local assertions/unknown narrowing and justified escape hatches need review.                                             |
 | STD-012 | T + R           | Existing schema/inferred-type/route tests; trust-boundary coverage and schema ownership require review.                                                                         |

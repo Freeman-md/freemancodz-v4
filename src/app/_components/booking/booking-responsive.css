@@ -1,0 +1,61 @@
+@media (max-width: 899px) {
+  .booking-scroll-hint {
+    display: block;
+  }
+
+  .booking-slots-grid {
+    grid-template-columns: repeat(7, minmax(112px, 1fr));
+  }
+
+  .booking-panel .booking-slot {
+    height: 36px;
+  }
+}
+
+@media (max-width: 479px) {
+  .booking-progress ol {
+    gap: 8px;
+  }
+
+  .booking-progress li {
+    font-size: 11px;
+  }
+
+  .booking-step-shell {
+    height: 400px;
+  }
+
+  .booking-header,
+  .booking-summary {
+    padding: 12px;
+  }
+
+  .booking-summary-actions {
+    width: 100%;
+    min-height: 36px;
+    justify-content: flex-end;
+  }
+
+  .booking-panel .booking-button {
+    min-height: 36px;
+  }
+
+  .booking-details-form {
+    padding: 20px 16px;
+  }
+
+  .booking-field input,
+  .booking-field textarea {
+    font-size: 16px;
+  }
+
+  .booking-confirmation {
+    padding: 24px 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .booking-panel button {
+    transition: none;
+  }
+}

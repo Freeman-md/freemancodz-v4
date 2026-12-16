@@ -1,50 +1,10 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  statSync,
-  symlinkSync,
-  writeFileSync,
-} from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, mkdirSync, readFileSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
-import { fileURLToPath } from "node:url";
-
-const script = fileURLToPath(new URL("../../scripts/env-files.mjs", import.meta.url));
+import { fixture } from "./env-file-fixture.mjs";
 
 const example = new URL("../../.env.example", import.meta.url);
-
-function fixture(t, contents) {
-  const root = mkdtempSync(join(tmpdir(), "freemancodz-env-test-"));
-
-  t.after(() => rmSync(root, { recursive: true }));
-  writeFileSync(join(root, ".env.example"), contents);
-
-  return {
-    path(name) {
-      return join(root, name);
-    },
-    run(...args) {
-      const result = spawnSync(process.execPath, [script, ...args], {
-        cwd: root,
-        env: { DATABASE_URL: "fixture-inherited-url" },
-        encoding: "utf8",
-      });
-
-      const output = result.stdout + result.stderr;
-
-      assert.ifError(result.error);
-      assert.doesNotMatch(output, /fixture-private|fixture-inherited|fictional-example-value/);
-
-      return { status: result.status, output };
-    },
-  };
-}
 
 test("check reports required and optional names without reading inherited values or modifying the file", (t) => {
   const env = fixture(

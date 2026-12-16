@@ -1,0 +1,36 @@
+.studio-landing .testimonials-marquee-viewport {
+  padding-block: 36px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, #0000 0, #000 6% 94%, #0000 100%);
+  mask-image: linear-gradient(90deg, #0000 0, #000 6% 94%, #0000 100%);
+}
+.studio-landing .testimonials-marquee-track {
+  width: max-content;
+  padding-left: 16px;
+  animation: 90s linear infinite testimonials-marquee;
+}
+.studio-landing .testimonials-marquee-track:hover {
+  animation-play-state: paused;
+}
+@keyframes testimonials-marquee {
+  0% {
+    transform: translate(0);
+  }
+  to {
+    transform: translate(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-landing .testimonials-marquee-viewport {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    overflow-x: auto;
+  }
+  .studio-landing .testimonials-marquee-viewport::-webkit-scrollbar {
+    display: none;
+  }
+  .studio-landing .testimonials-marquee-track {
+    width: max-content;
+    transform: none;
+  }
+}

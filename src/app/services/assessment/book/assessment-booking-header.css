@@ -1,0 +1,143 @@
+.assessment-book {
+  display: grid;
+  width: min(100%, 71rem);
+  min-width: 0;
+  margin-inline: auto;
+  gap: 24px;
+}
+
+.assessment-book-header {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.assessment-book h1 {
+  max-width: 24ch;
+  color: var(--page-text);
+  font-size: clamp(36px, 5vw, 64px);
+  font-weight: 400;
+  letter-spacing: -0.053em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.assessment-book h2 {
+  color: var(--page-text);
+  font-size: clamp(21px, 2.6vw, 27px);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+}
+
+.assessment-book-header > p {
+  max-width: 48ch;
+  color: var(--page-muted);
+  line-height: 1.6;
+}
+
+.assessment-book-back {
+  display: inline-flex;
+  width: fit-content;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  color: var(--page-muted);
+  font-size: 14px;
+}
+
+.assessment-book-back:hover {
+  color: var(--page-text);
+}
+
+.assessment-book a:focus-visible,
+.assessment-book h2:focus-visible {
+  outline: 2px solid var(--page-focus);
+  outline-offset: 4px;
+}
+
+.assessment-book-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(15rem, 18rem);
+  align-items: start;
+  gap: clamp(18px, 3vw, 36px);
+}
+
+.assessment-book-info,
+.assessment-book-notice {
+  min-width: 0;
+  border: 1px solid var(--page-line);
+  border-radius: var(--panel-radius);
+  background: var(--card);
+}
+
+.assessment-book-info {
+  display: grid;
+  gap: 19px;
+  padding: clamp(19px, 2.5vw, 27px);
+}
+
+.assessment-book-info p,
+.assessment-book-notice,
+.assessment-book-help {
+  color: var(--page-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.assessment-book-info ul {
+  display: grid;
+  gap: 15px;
+}
+
+.assessment-book-info li {
+  display: grid;
+  grid-template-columns: 19px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  color: var(--page-text);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.assessment-book-info li svg {
+  margin-top: 2px;
+  color: var(--page-muted);
+}
+
+.assessment-book-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--page-line);
+}
+
+.assessment-book-price strong {
+  color: var(--page-text);
+  font-size: 35px;
+  font-weight: 500;
+  letter-spacing: -0.055em;
+  line-height: 1;
+}
+
+.assessment-book-price span {
+  color: var(--page-muted);
+  font-size: 13px;
+}
+
+.assessment-book-notice {
+  padding: 14px 18px;
+}
+
+.assessment-book-notice a,
+.assessment-book-info a,
+.assessment-book-help a,
+.assessment-book-contact {
+  color: var(--page-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

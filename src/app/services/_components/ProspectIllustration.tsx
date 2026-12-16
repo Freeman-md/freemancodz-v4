@@ -5,100 +5,17 @@ import {
   FileText,
   Globe2,
   Mail,
-  MapPin,
   Search,
   Send,
   UserRound,
 } from "lucide-react";
 import type { ReactNode } from "react";
+import { outreachExample, type FragmentKind, type Prospect } from "./outreach-example";
 
-const prospects = [
-  {
-    portrait: "amara",
-    name: "Amara Okafor",
-    role: "Founder",
-    company: "Fieldwork Studio",
-    location: "Bristol",
-  },
-  {
-    portrait: "sophie",
-    name: "Sophie Ellison",
-    role: "Design Director",
-    company: "Common Thread",
-    location: "Leeds",
-  },
-  {
-    portrait: "james",
-    name: "James Lin",
-    role: "Partner",
-    company: "North & Form",
-    location: "Manchester",
-  },
-] as const;
-
-const orbitProspects = [
-  ...prospects,
-  {
-    portrait: "leila",
-    name: "Leila Haddad",
-    role: "Strategy Lead",
-    company: "Daybreak Studio",
-    location: "Glasgow",
-  },
-  {
-    portrait: "noah",
-    name: "Noah Williams",
-    role: "Design Lead",
-    company: "Second Story",
-    location: "Cardiff",
-  },
-  {
-    portrait: "priya",
-    name: "Priya Shah",
-    role: "Studio Director",
-    company: "Object House",
-    location: "Birmingham",
-  },
-] as const;
-
-type Prospect = (typeof orbitProspects)[number];
-
-const lead = prospects[0];
-
-const leadEmail = "amara@fieldwork.studio";
-
-const discovery = "Independent design studios";
-
-const researchTitle = "Fieldwork opens a second studio";
-
-const subject = "Enquiries across both studios";
-
-const opening = "I saw you opened a second studio.";
-
-const question = "How are you handling new enquiries across both?";
+const { prospects, lead, leadEmail, discovery, researchTitle, subject, opening, question } =
+  outreachExample;
 
 const draft = `${opening} ${question}`;
-
-export const outreachExample = {
-  prospects,
-  lead,
-  leadEmail,
-  discovery,
-  researchTitle,
-  subject,
-  opening,
-  question,
-};
-
-export const fragmentKinds = [
-  "discovery",
-  "qualification",
-  "research",
-  "contact",
-  "message",
-] as const;
-
-export type FragmentKind = (typeof fragmentKinds)[number];
 
 export function Portrait({ prospect }: { prospect: Prospect }) {
   return (
@@ -106,7 +23,7 @@ export function Portrait({ prospect }: { prospect: Prospect }) {
   );
 }
 
-function Identity({ prospect }: { prospect: Prospect }) {
+export function ProspectIdentity({ prospect }: { prospect: Prospect }) {
   return (
     <div className="outreach-identity">
       <Portrait prospect={prospect} />
@@ -115,30 +32,6 @@ function Identity({ prospect }: { prospect: Prospect }) {
         <span>
           {prospect.role}, {prospect.company}
         </span>
-      </div>
-    </div>
-  );
-}
-
-export function ProspectOrbit() {
-  return (
-    <div className="outreach-hero-visual site-full-bleed" aria-hidden="true">
-      <div className="outreach-hero-orbit" />
-      <div className="outreach-orbit-track">
-        {orbitProspects.map((prospect, index) => (
-          <div
-            className="outreach-orbit-item"
-            data-desktop-only={index >= prospects.length || undefined}
-            key={prospect.portrait}
-          >
-            <div className="outreach-orbit-card">
-              <Identity prospect={prospect} />
-              <span className="outreach-orbit-location">
-                <MapPin size={13} /> {prospect.location}
-              </span>
-            </div>
-          </div>
-        ))}
       </div>
     </div>
   );
@@ -198,7 +91,7 @@ function Research() {
 function Contact() {
   return (
     <>
-      <Identity prospect={lead} />
+      <ProspectIdentity prospect={lead} />
       <div className="outreach-contact-email">
         <Mail size={15} aria-hidden="true" /> {leadEmail}
       </div>
@@ -259,7 +152,7 @@ export function ProspectRecord({ focus }: { focus?: RecordFocus }) {
   return (
     <div className="outreach-record" data-focus={focus}>
       <div className="outreach-record-bar">
-        <Identity prospect={lead} />
+        <ProspectIdentity prospect={lead} />
       </div>
       <div className="outreach-record-body">
         <div className="outreach-record-detail outreach-fragment-qualification">

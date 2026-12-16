@@ -1,0 +1,86 @@
+.outreach-scene-qualification {
+  --scene-accent: var(--outreach-green);
+  --scene-glow: 74% 50%;
+  grid-template-columns: minmax(0, 0.83fr) minmax(0, 1.38fr);
+  gap: clamp(20px, 7vw, 105px);
+}
+
+.outreach-qualification-criteria {
+  display: grid;
+  justify-items: start;
+  gap: 7px;
+  margin-block-start: clamp(14px, 3svh, 30px);
+}
+
+.outreach-qualification-criteria li,
+.outreach-contact-check,
+.outreach-compose-review {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.outreach-qualification-criteria svg,
+.outreach-contact-check svg,
+.outreach-compose-review svg {
+  flex: none;
+  color: var(--outreach-green);
+}
+
+.outreach-qualification-filter {
+  position: relative;
+  padding: 18px clamp(12px, 4vw, 60px);
+}
+
+.outreach-qualification-gate {
+  position: absolute;
+  inset-block: 2px;
+  inset-inline-start: 44%;
+  inline-size: 16px;
+  border-inline: 1px solid color-mix(in srgb, var(--scene-accent) 63%, transparent);
+  background: color-mix(in srgb, var(--scene-accent) 10%, transparent);
+  mask-image: linear-gradient(transparent, #000 16% 84%, transparent);
+}
+
+.outreach-qualification-filter ul {
+  position: relative;
+  display: grid;
+  gap: 10px;
+}
+
+.outreach-qualification-filter li {
+  --filter-exit: -24px;
+  display: grid;
+  min-block-size: 54px;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 11px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--muted);
+  font-size: clamp(11px, 1.35vw, 15px);
+}
+
+.outreach-qualification-filter li[data-outcome="review"] {
+  --filter-exit: 24px;
+}
+
+.outreach-qualification-filter li[data-outcome="retained"] {
+  border-color: var(--scene-accent);
+  background: color-mix(in srgb, var(--scene-accent) 14%, var(--panel));
+  color: var(--scene-accent);
+  transform: translateX(7%);
+}
+
+.outreach-qualification-filter .outreach-portrait {
+  inline-size: 32px;
+}
+
+.outreach-qualification-filter strong {
+  color: var(--ink);
+  font-weight: 500;
+}

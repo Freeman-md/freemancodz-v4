@@ -1,0 +1,59 @@
+.assessment-book-return {
+  width: min(100%, 46rem);
+}
+
+.assessment-book-return #booking-status {
+  scroll-margin-block-start: calc(var(--site-header-top) + var(--site-nav-height) + 18px);
+}
+
+.assessment-book-receipt {
+  display: grid;
+  gap: 26px;
+  padding: clamp(22px, 6vw, 58px);
+}
+
+.assessment-book-receipt-status {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+}
+
+.assessment-book-receipt-status h1 {
+  font-size: clamp(34px, 5vw, 52px);
+}
+
+.assessment-book-receipt-status time {
+  color: var(--page-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.assessment-book-receipt-status p {
+  max-width: 48ch;
+  color: var(--page-muted);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.assessment-book-receipt-mark {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--button);
+  color: var(--button-ink);
+}
+
+.assessment-book-receipt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+}
+
+.assessment-book-contact {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  font-size: 14px;
+}
