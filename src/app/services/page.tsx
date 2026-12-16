@@ -3,7 +3,7 @@ import { ArrowDown } from "lucide-react";
 import { ServiceIntro } from "@/app/_components/service/ServiceIntro";
 import { OutreachStory } from "./_components/OutreachStory";
 import { OutreachToolkitSignup } from "./_components/OutreachToolkitSignup";
-import { ProspectOrbit } from "./_components/ProspectIllustration";
+import { ProspectOrbit } from "./_components/ProspectOrbit";
 import { WorkflowAssessment } from "./_components/WorkflowAssessment";
 import { WorkflowUseCases } from "./_components/WorkflowUseCases";
 import "./outreach.css";

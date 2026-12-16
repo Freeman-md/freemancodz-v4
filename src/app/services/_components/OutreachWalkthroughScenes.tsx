@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowRight, Check, FileText, Globe2, Mail, Search, Send } from "lucide-react";
-import { outreachExample, Portrait, type FragmentKind } from "./ProspectIllustration";
+import { outreachExample, type FragmentKind } from "./outreach-example";
+import { Portrait } from "./ProspectIllustration";
 
 const { lead, prospects, leadEmail, discovery, researchTitle, subject, opening, question } =
   outreachExample;

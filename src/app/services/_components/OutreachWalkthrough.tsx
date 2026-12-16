@@ -2,7 +2,7 @@ import { animate, motion, useInView, useMotionValue } from "framer-motion";
 import { Pause, Play, RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { OutreachWalkthroughScene } from "./OutreachWalkthroughScenes";
-import type { FragmentKind } from "./ProspectIllustration";
+import type { FragmentKind } from "./outreach-example";
 
 const steps = [
   {
