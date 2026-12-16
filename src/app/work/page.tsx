@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { publicPortfolioService } from "@/modules/composition";
 import { ProjectCard } from "../_portfolio/components/ProjectCard";
 import { ProjectFilters } from "./_components/ProjectFilters";
+import "../_portfolio/components/selected-work.css";
 import "./catalogue.css";
 
 export const dynamic = "error";
