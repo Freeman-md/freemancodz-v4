@@ -20,18 +20,25 @@ export function useSceneFragment(mode: "server" | "scroll" | "stacked") {
       return;
     }
 
-    const root = document.documentElement;
-
-    if (
-      mode === "scroll" &&
-      anchoredFragment.current === hash &&
-      root.dataset.outreachFragmentInterrupted !== hash
-    ) {
-      document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: "instant" });
-    }
+    const followFragment = mode === "scroll" && anchoredFragment.current === hash;
 
     anchoredFragment.current = null;
-    delete root.dataset.outreachFragmentInterrupted;
-    window.dispatchEvent(new Event("outreach-scenes-ready"));
+
+    const frame = requestAnimationFrame(() => {
+      const root = document.documentElement;
+
+      if (
+        followFragment &&
+        location.hash === hash &&
+        root.dataset.outreachFragmentInterrupted !== hash
+      ) {
+        document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: "instant" });
+      }
+
+      delete root.dataset.outreachFragmentInterrupted;
+      window.dispatchEvent(new Event("outreach-scenes-ready"));
+    });
+
+    return () => cancelAnimationFrame(frame);
   }, [mode]);
 }

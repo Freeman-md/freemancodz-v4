@@ -20,8 +20,10 @@ export async function exerciseWorkNavigation(page, phone, click) {
       "FAQ",
     ]);
     await click(nav.getByRole("link", { name: "Services" }));
-    await page.waitForURL("**/#services", documentReady);
-    await page.getByRole("heading", { name: "Personalised Workflow Assessment" }).waitFor();
+    await page.waitForURL(base + "/services", documentReady);
+    await page.getByRole("heading", { name: "One system for your prospects." }).waitFor();
+    await click(page.getByRole("banner").getByRole("link", { name: "Freeman Madudili home" }));
+    await page.waitForURL(base + "/", documentReady);
   }
 
   await click(page.getByRole("link", { name: "Experience", exact: true }));

@@ -25,6 +25,7 @@ const browserFixtures = [
   "tests/e2e/booking-provider-fixtures.mjs",
   "tests/e2e/browser.config.ts",
   "tests/e2e/fixtures/portfolio-clip.webm",
+  "tests/e2e/featured-work-touch.ts",
   "tests/e2e/homepage.mjs",
   "tests/e2e/study-abroad-booking-journey.ts",
   "tests/e2e/study-abroad-browser-journey.ts",

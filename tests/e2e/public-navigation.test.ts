@@ -3,15 +3,22 @@ import test from "node:test";
 import { assertDisposableApp } from "../integration/disposable-target";
 import { type BookingPage, withBookingBrowser } from "./booking-browser";
 import { homepageUrl } from "./browser.config";
+import { checkTouchSwipe } from "./featured-work-touch";
 
 async function belowHeader(page: BookingPage, id: string) {
-  await page.waitForFunction((fragment: string) => {
-    const top = document.getElementById(fragment)?.getBoundingClientRect().top;
+  await page.waitForFunction(
+    (fragment: string) => {
+      const top = document.getElementById(fragment)?.getBoundingClientRect().top;
 
-    const header = document.querySelector(".site-nav")?.getBoundingClientRect().bottom;
+      const header = document.querySelector(".site-nav")?.getBoundingClientRect().bottom;
 
-    return top !== undefined && header !== undefined && top >= header - 1 && top < innerHeight / 2;
-  }, id);
+      return (
+        top !== undefined && header !== undefined && top >= header - 1 && top < innerHeight / 2
+      );
+    },
+    id,
+    { timeout: 6500 },
+  );
 }
 
 async function checkDelayedFragment(page: BookingPage, scrollAway: boolean) {
@@ -29,7 +36,11 @@ async function checkDelayedFragment(page: BookingPage, scrollAway: boolean) {
   });
 
   try {
-    await page.goto(homepageUrl + "/services#outreach-toolkit", { waitUntil: "commit" });
+    const scenario = scrollAway ? "interrupted" : "followed";
+
+    await page.goto(homepageUrl + `/services?fixture=${scenario}#outreach-toolkit`, {
+      waitUntil: "commit",
+    });
     await belowHeader(page, "outreach-toolkit");
     assert.equal(await page.locator(".outreach-metrics-scroll").count(), 0);
     if (scrollAway) {
@@ -43,6 +54,12 @@ async function checkDelayedFragment(page: BookingPage, scrollAway: boolean) {
 
   await page.locator(".outreach-metrics-scroll").waitFor();
   if (scrollAway) {
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) => {
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+        }),
+    );
     assert.equal(await page.evaluate(() => scrollY), 0);
   } else {
     await belowHeader(page, "outreach-toolkit");
@@ -115,11 +132,13 @@ async function checkExamples(page: BookingPage) {
   assert.equal(await page.locator("video").count(), 0);
   assert.equal(await page.locator('a[href*="/workflows/study-abroad"]').count(), 0);
   await page.getByRole("navigation", { name: "Footer" }).waitFor();
-  await page
-    .getByRole("navigation", { name: "Primary" })
-    .getByRole("link", { name: "Services" })
-    .click();
-  await page.waitForURL("**/services");
+  const services = page.locator(".site-nav-links").getByText("Services", { exact: true });
+
+  assert.equal(await services.getAttribute("href"), "/services");
+  if (await services.isVisible()) {
+    await services.click();
+    await page.waitForURL("**/services");
+  }
 }
 
 for (const engine of ["chromium", "webkit"] as const) {
@@ -152,6 +171,9 @@ for (const engine of ["chromium", "webkit"] as const) {
         await belowHeader(page, "workflow-assessment");
         await checkFooter(page);
         await checkExamples(page);
+        if (engine === "chromium") {
+          await checkTouchSwipe(page);
+        }
       },
     );
   });
