@@ -49,11 +49,9 @@ The authoritative executable stage definitions are in `scripts/engineering/verif
 | `fixture-cleanup`  | Shared fixture finalizer                                            | Exact owned container and anonymous volume confirmed removed                                  |
 | `snapshot`         | Recompute safe worktree identity and HEAD                           | Identical to start snapshot                                                                   |
 
-Database execution uses `node --conditions=react-server --import tsx --test --test-reporter=tap --test-concurrency=1`, the fixture guard suite, and all `.test.ts` files under integration rate-limit/contact/portfolio. This includes the portfolio database suite omitted by raw `npm test`. The unsafe-target control intentionally returns nonzero before database access and is asserted as a negative control; it is not a failing required product test disguised as success.
+Database execution uses `node --conditions=react-server --import tsx --test --test-reporter=tap --test-concurrency=1`, the fixture guard suite, and the tests discovered under `tests/integration/rate-limit`, `contact`, `outreach-toolkit` and `portfolio`. The unsafe-target control verifies that the raw suite exits before connecting to an unapproved database.
 
-Acceptance has eight required stages: `prerequisites`, `harness`, `browser-prerequisites`, `database-fixture`, `migrations`, `browser`, `fixture-cleanup`, `snapshot`. Its browser stage runs the same staged generation/build, then explicit TAP portfolio suites. The tests cover public navigation, Work filtering, theme persistence, experience focus, Contact links and retired-route rejection across Chromium and WebKit. Each TAP invocation must have one complete root summary, nonzero tests and no failures/skips/cancellations before counts are aggregated. The retired assistant and plugin scenarios are removed with the feature. The fixture target guards remain enforced.
-
-Shopping Assistant browser acceptance intercepts the fixed public media URLs in the browser and exercises missing and playable media on the same unmodified staged application build. The fixture browser sends synthetic ingress headers only to the guarded loopback app. The hosted Preview shows its placeholder until the MP4 is present at the fixed URL.
+Acceptance has eight required stages: `prerequisites`, `harness`, `browser-prerequisites`, `database-fixture`, `migrations`, `browser`, `fixture-cleanup`, `snapshot`. The staged production build runs the portfolio and Study Abroad TAP suites in Chromium and WebKit. Coverage includes public navigation, Work filtering, theme persistence, experience focus, Contact links, the retired Shopping Assistant redirect, assessment checkout and booking status, and Study Abroad booking. The fixtures use simulated providers and send synthetic ingress headers to the guarded loopback app. Each TAP invocation must have one complete root summary, nonzero tests and zero failures, skips or cancellations.
 
 `npm run test:browser:portfolio -- --build-only` and `-- --browser-only` preserve independently runnable diagnostics. The canonical commands call the same exported helpers in process to share one database; the report names those operations rather than pretending a second CLI process was executed. Function stages use normalized exit 0 on successful completion; child failures retain their actual observable exit code. Detailed staged command exits appear in the safe terminal log.
 
@@ -86,15 +84,15 @@ Completed command outcomes, external report/log paths, counts and hashes are ret
 
 ## Release decision and remaining limits
 
-Release readiness is a separate owner decision, currently **BLOCKED**. Before a release, the reviewer and owner must establish:
+Release readiness is a separate owner decision for each candidate. Before a release, the reviewer and owner must establish:
 
 1. Current matching quality PASS and relevant acceptance PASS, plus any additional acceptance obligations of the actual release contract. Unknown or unrun requirements remain BLOCKED.
-2. Independent review of the exact change set, accepted ADR/exception scope, unresolved debt and meaningful remaining risks. A non-regression pass does not waive the 13 source findings or nine remaining format entries recorded after Task 10.
+2. Independent review of the exact change set, accepted ADR/exception scope, current source and formatting baseline, and meaningful remaining risks.
 3. Target-environment configuration and target identity, migration/seed rollout and recovery evidence, provider credentials/permissions and live integration behavior where the release depends on them. Synthetic fixture success cannot prove Google Calendar, Resend, OpenAI or hosted Supabase behavior.
 4. Applicable hosted checks, deployment/preview evidence and post-deployment smoke results tied to the intended revision. Local scripts do not establish required merge gates or a deployed release.
 5. Explicit owner merge and release authorization, recorded separately from architecture/standards approvals and test results. No automatic deployment or approval is performed here.
 
-Task 12 must wire the same `npm run verify` command into automation, retain its report and validate matching evidence. It must not create a weaker second pipeline. Hosted enforcement, milestone integration and final lifecycle trials remain later tasks, subject to independent review and the catalogue's approval contract.
+The [GitHub Engineering workflow](../../.github/workflows/quality.yml) runs the same `npm run verify` command on pull requests and pushes to `main`, validates its report and retains the evidence. Use the [quality gate record](QUALITY_GATES.md#observed-hosted-enforcement) for the verified branch-rule history.
 
 ## Retirement scope alignment
 
