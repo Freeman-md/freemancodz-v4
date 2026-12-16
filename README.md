@@ -24,7 +24,7 @@ Open [localhost:3000](http://localhost:3000).
 | Topic                       | Where to start                                                                                                                                          |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Local setup and environment | [Local development](docs/local-development.md) · [Environment checks](docs/local-development.md#environment-checks) · [Variable template](.env.example) |
-| Repository rules and coding | [AGENTS.md](AGENTS.md) · [Coding standards](docs/engineering/CODING_STANDARDS.md)                                                                       |
+| Repository rules and coding | [Agent and PR workflow](AGENTS.md#ordinary-changes) · [Coding standards](docs/engineering/CODING_STANDARDS.md)                                          |
 | Architecture and decisions  | [Architecture](docs/architecture/ARCHITECTURE.md) · [ADR registry](docs/architecture/adr/README.md)                                                     |
 | Verification and milestones | [Verification contract](docs/engineering/VERIFICATION_CONTRACT.md) · [Milestone workflow](docs/engineering/MILESTONE_INTEGRATION.md)                    |
 | Integrations and publishing | [Integrations](docs/integrations.md) · [Portfolio publishing](docs/portfolio-content-system.md)                                                         |

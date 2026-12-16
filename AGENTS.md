@@ -13,6 +13,14 @@ Read the current sources, not a prior agent summary:
 
 Apply platform/security constraints and explicit owner instructions first, then these repository instructions and accepted contracts/ADRs, then skill guidance and the active task/milestone within that scope. The architecture skill is the practical entry point to the accepted architecture, not a parallel authority. Proposed decisions, source drift and unrelated template examples are not approved rules or exceptions.
 
+## Ordinary changes
+
+Use the [README documentation index](README.md#documentation) to find setup or domain guidance. Follow the same architecture, code and verification standards for ordinary work. The current task sets the review scope.
+
+- Inspect the normal entry point and applicable rules, implement a focused change, and verify the affected behavior. Use the full quality command for application changes and browser acceptance when a visitor journey changes.
+- When Git publication is authorised, group commits by purpose and open a draft PR. Give the owner a testable preview or repro, matching verification, and any exact blocker and resumption step. The owner reviews and merges.
+- Apply the [200-line code file standard](docs/engineering/CODING_STANDARDS.md#application-notes-and-justified-limits) and keep changes inside their owning module. The source check validates the file limit and public module type imports.
+
 ## Before changing code
 
 - Identify the user outcome, normal entry point, relevant data flow, and existing tests. Read nearby code and reuse the established pattern when it serves the requirement.
@@ -66,7 +74,7 @@ Apply platform/security constraints and explicit owner instructions first, then 
 
 - **Run Active Milestone** and **Resume Active Milestone** invoke the global `milestone-workflow` skill. Use the active contract, preserve its review count, and delegate independent review. The human merges.
 - Apply [the repository milestone checkpoints](docs/engineering/MILESTONE_INTEGRATION.md) during authoring, planning, independent executor assessment/discovery, review and merge handoff. Bind exact base/target, safe full diff/index/unstaged/untracked identity and the frozen contract separately from the bounded quality digest. Unresolved required ADR approval/propagation, missing independent review or unmatched mandatory evidence prevents READY.
-- **Sync After Merge** invokes that skill's synchronization path. Verify the merge and preserve local work while synchronizing.
+- **Sync After Merge** invokes that skill’s synchronization path. For ordinary work, supply the merged PR URL or number. Verify the repository and base, fast-forward safely and preserve local work.
 - Creating or amending a milestone invokes the global `milestone-authoring` skill. The only active contract is `.agents/milestones/active.md` in the current worktree. Keep it locally ignored and freeze the contract in the PR. Completed contracts live in `.agents/milestones/archive/`.
 - Keep one branch and one PR per milestone. Preserve acceptance checkboxes and review history. Activate a new contract before beginning its work. Ordinary coding requests follow their own authorized scope.
 - Apply platform and security constraints first, then these repository instructions and accepted contracts/ADRs with their skill guidance, then the active contract and workflow. Verify PR claims against the code and test evidence.

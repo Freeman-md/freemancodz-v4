@@ -2,7 +2,7 @@
 
 Recorded: **2026-11-13** · Task06 · impact: **EXISTING APPROVED ADR** application.
 
-This is the single ADR index for existing-codebase setup, new setup, reconciliation and ongoing milestone delivery. It records the two evidenced architectural decisions already accepted by the owner; it introduces no new architectural decision, exception or implementation permission. Task06's independent review is recorded in the [setup checklist](../../engineering/ENGINEERING_SETUP_STATUS.md) and [review log](../../engineering/setup/REVIEWS.md). Creating this index does not itself pass Task06 or start Task07.
+This is the single ADR index for existing-codebase setup, new setup, reconciliation and ongoing milestone delivery. Each record identifies its accepted scope and owner decision. Task06's independent review is recorded in the [setup checklist](../../engineering/ENGINEERING_SETUP_STATUS.md) and [review log](../../engineering/setup/REVIEWS.md). Creating this index does not itself pass Task06 or start Task07.
 
 ## Authority and prerequisites
 
@@ -37,6 +37,7 @@ The executor read and acknowledged the [Task06 handoff](../../engineering/ENGINE
 | [ADR-0012](0012-paid-workflow-assessment.md)                      | Replace the Shopping Assistant offer with the paid Workflow Assessment                   | **ACCEPTED**; v2 on 2026-12-15, v4 Calendar scope on 2026-12-16          | ARC-002/004/005/007/008/009/011/012/014/015/016; STD-012/013/014/017/018/021/024 | Owner approved the assessment and a single Calendar binding per environment. Previously issued Shopping Assistant Checkouts can still settle.               |
 | [ADR-0013](0013-one-time-toolkit-production-migration.md)         | Run the one-time toolkit migration in the Vercel production build                        | **ACCEPTED**; v2, approved 2026-12-15                                    | ARC-009/010/012/015/016; STD-018/024                                             | Applies signup storage while deferring the pending assistant retirement. The owner authorised the temporary Production flag.                                |
 | [ADR-0014](0014-local-assessment-sandbox-ingress.md)              | Allow explicit loopback HTTPS for local assessment sandbox testing                       | **ACCEPTED**; v1, approved 2026-12-16                                    | ARC-009/011/015/016; STD-018/021/024                                             | Freeman approved opt-in loopback HTTPS for local assessment testing and signed Stripe CLI forwarding.                                                       |
+| [ADR-0015](0015-maintainability-and-public-module-types.md)       | Code file size and public module type imports                                            | **ACCEPTED**; v1, approved 2026-12-16                                    | ARC-007; STD-009                                                                 |
 
 The individual records preserve the original owner brief, alternatives, trade-offs and review evidence. ADR-0002 depends on ADR-0001's authority/navigation. ADR-0004 supersedes ADR-0003 for the replacement route. ADR-0005 extends the UUID-only boundary to booking. ADR-0006 supersedes the media selection rule in ADR-0004. The next unused identifier is ADR-0015.
 
