@@ -2,6 +2,8 @@
 
 **ACCEPTED** · v1 · recorded and approved 2026-12-15
 
+[ADR-0016](0016-exact-outreach-toolkit-signup-count.md) supersedes this record's display baseline, threshold, bands and unavailable-count fallback. The UTC boundary and anonymous aggregate carry forward.
+
 This decision was approved in the local rollout as ADR-0010. Its registry number changed when the two release histories were joined. The approval and scope carry forward.
 
 ## Problem

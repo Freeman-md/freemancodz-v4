@@ -84,13 +84,13 @@ Completed command outcomes, external report/log paths, counts and hashes are ret
 
 ## Release decision and remaining limits
 
-Release readiness is a separate owner decision for each candidate. Before a release, the reviewer and owner must establish:
+Establish release readiness for each candidate from the following evidence. Complete checks that depend on the deployed revision after release and record them separately.
 
 1. Current matching quality PASS and relevant acceptance PASS, plus any additional acceptance obligations of the actual release contract. Unknown or unrun requirements remain BLOCKED.
 2. Independent review of the exact change set, accepted ADR/exception scope, current source and formatting baseline, and meaningful remaining risks.
 3. Target-environment configuration and target identity, migration/seed rollout and recovery evidence, provider credentials/permissions and live integration behavior where the release depends on them. Synthetic fixture success cannot prove Google Calendar, Resend, OpenAI or hosted Supabase behavior.
 4. Applicable hosted checks, deployment/preview evidence and post-deployment smoke results tied to the intended revision. Local scripts do not establish required merge gates or a deployed release.
-5. Explicit owner merge and release authorization, recorded separately from architecture/standards approvals and test results. No automatic deployment or approval is performed here.
+5. Explicit owner merge and release authorization, recorded separately from architecture and standards approvals and test results. The [conditional merge rules](MILESTONE_INTEGRATION.md#conditional-executor-merge) govern whether an executor can merge a milestone.
 
 The [GitHub Engineering workflow](../../.github/workflows/quality.yml) runs the same `npm run verify` command on pull requests and pushes to `main`, validates its report and retains the evidence. Use the [quality gate record](QUALITY_GATES.md#observed-hosted-enforcement) for the verified branch-rule history.
 
