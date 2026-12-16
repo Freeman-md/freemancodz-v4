@@ -25,6 +25,7 @@ test("the file ceiling applies to authored code and executable definitions", () 
     "src/app/theme.css",
     "prisma/schema.prisma",
     "prisma/report.sql",
+    "prisma/migrations/0001_example/verify.sh",
     "scripts/check.sh",
     ".githooks/pre-commit",
     ".github/workflows/quality.yml",

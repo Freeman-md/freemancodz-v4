@@ -2,7 +2,7 @@
 
 Task09 · 2026-11-13 · base HEAD `f6ea50c13fbf245d4f0403c697c98f27cbd4f3f5` plus the preserved owner edit and reviewed setup work. **Local non-regression controls; not full compliance or release readiness.**
 
-Authority: [accepted architecture](../architecture/ARCHITECTURE.md), [accepted standards](CODING_STANDARDS.md), [ADR registry](../architecture/adr/README.md), [owner approvals](setup/APPROVALS.md). Impact: **EXISTING APPROVED ADR** application. No new architecture, exception, cycle policy, naming convention or numerical threshold is introduced. The catalogue's illustrative 80-line/complexity-12 thresholds do not apply: approved STD-009/CS-D2 requires responsibility/branch/testability review without numerical caps.
+Authority: [accepted architecture](../architecture/ARCHITECTURE.md), [accepted standards](CODING_STANDARDS.md), [ADR registry](../architecture/adr/README.md), [owner approvals](setup/APPROVALS.md). [ADR-0015](../architecture/adr/0015-maintainability-and-public-module-types.md) updates ARC-007 and STD-009. The checker enforces the 200-physical-line ceiling, and review still covers responsibility, branching and testability. The catalogue’s illustrative 80-line and complexity-12 thresholds remain outside the rules.
 
 ## Commands and boundaries
 

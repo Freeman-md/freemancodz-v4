@@ -5,7 +5,7 @@ export const maxFileLines = 200;
 export function sizeCandidate(file) {
   return (
     safeSourcePath(file) &&
-    !file.startsWith("prisma/migrations/") &&
+    !(file.startsWith("prisma/migrations/") && file.endsWith(".sql")) &&
     (sourceExtension.test(file) ||
       /\.(?:css|scss|sass|less|sh|bash|zsh|prisma|sql)$/.test(file) ||
       /^\.githooks\/[^/.]+$/.test(file) ||
