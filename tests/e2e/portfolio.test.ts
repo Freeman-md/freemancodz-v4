@@ -79,7 +79,7 @@ for (const engine of ["chromium", "webkit"] as const) {
           );
 
           const featured = page.getByRole("link", {
-            name: "Read case study about JPScents checkout",
+            name: "Read case study about JPScents",
           });
 
           assert.equal(await featured.getAttribute("href"), "/work/jpscents");
@@ -90,7 +90,7 @@ for (const engine of ["chromium", "webkit"] as const) {
           await portfolio.click();
           await page.waitForURL("**/work");
           await page.getByRole("heading", { name: "/ SELECTED WORK" }).waitFor();
-          assert.equal(await page.locator(".home-project").count(), 8);
+          assert.equal(await page.locator(".home-project").count(), 9);
           assert.equal(await page.getByText("Portfolio Assistant", { exact: true }).count(), 0);
           await page.getByRole("button", { name: "Explorations", exact: true }).click();
           await page.waitForFunction(
@@ -99,9 +99,9 @@ for (const engine of ["chromium", "webkit"] as const) {
           assert.equal(await page.locator(".home-project").count(), 3);
           await page.getByRole("button", { name: "Real projects", exact: true }).click();
           await page.waitForFunction(
-            () => document.querySelectorAll("#catalogue-results article").length === 5,
+            () => document.querySelectorAll("#catalogue-results article").length === 6,
           );
-          assert.equal(await page.locator(".home-project").count(), 5);
+          assert.equal(await page.locator(".home-project").count(), 6);
           await page.getByRole("link", { name: "Read case study about JPScents" }).click();
           await page.waitForURL("**/work/jpscents");
           await page.getByRole("heading", { name: "JPScents", level: 1, exact: true }).waitFor();
