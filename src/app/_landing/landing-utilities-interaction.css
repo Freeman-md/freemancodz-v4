@@ -1,0 +1,79 @@
+.studio-landing .hover\:bg-\[\#005CE0\]:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(0 92 224 / var(--tw-bg-opacity, 1));
+}
+.studio-landing .hover\:bg-cream-100\/60:hover {
+  background-color: #faf9f799;
+}
+.studio-landing .hover\:bg-grey-600:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(51 51 51 / var(--tw-bg-opacity, 1));
+}
+.studio-landing .hover\:bg-white:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));
+}
+.studio-landing .hover\:text-ink:hover {
+  --tw-text-opacity: 1;
+  color: rgb(0 0 0 / var(--tw-text-opacity, 1));
+}
+.studio-landing .hover\:text-white:hover {
+  --tw-text-opacity: 1;
+  color: rgb(255 255 255 / var(--tw-text-opacity, 1));
+}
+.studio-landing .hover\:text-white\/90:hover {
+  color: #ffffffe6;
+}
+.studio-landing .hover\:opacity-70:hover {
+  opacity: 0.7;
+}
+.studio-landing .hover\:shadow-soft:hover {
+  --tw-shadow: 0 8.617px 25.277px #0000001a;
+  --tw-shadow-colored: 0 8.617px 25.277px var(--tw-shadow-color);
+  box-shadow:
+    var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}
+.studio-landing .focus\:bg-white:focus {
+  --tw-bg-opacity: 1;
+  background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));
+}
+.studio-landing .focus\:shadow-soft:focus {
+  --tw-shadow: 0 8.617px 25.277px #0000001a;
+  --tw-shadow-colored: 0 8.617px 25.277px var(--tw-shadow-color);
+  box-shadow:
+    var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}
+.studio-landing .focus-visible\:outline-none:focus-visible {
+  outline-offset: 2px;
+  outline: 2px solid #0000;
+}
+.studio-landing .focus-visible\:ring-2:focus-visible {
+  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width)
+    var(--tw-ring-offset-color);
+  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width))
+    var(--tw-ring-color);
+  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
+}
+.studio-landing .focus-visible\:ring-brand-blue\/60:focus-visible {
+  --tw-ring-color: #006aff99;
+}
+.studio-landing .focus-visible\:ring-offset-2:focus-visible {
+  --tw-ring-offset-width: 2px;
+}
+.studio-landing .focus-visible\:ring-offset-surface-subtle:focus-visible {
+  --tw-ring-offset-color: #faf9f7;
+}
+.studio-landing .active\:bg-\[\#0050C2\]:active {
+  --tw-bg-opacity: 1;
+  background-color: rgb(0 80 194 / var(--tw-bg-opacity, 1));
+}
+.studio-landing .disabled\:cursor-not-allowed:disabled {
+  cursor: not-allowed;
+}
+.studio-landing .disabled\:opacity-40:disabled {
+  opacity: 0.4;
+}
+.studio-landing .group:hover .group-hover\:bg-cream-200 {
+  --tw-bg-opacity: 1;
+  background-color: rgb(245 242 236 / var(--tw-bg-opacity, 1));
+}

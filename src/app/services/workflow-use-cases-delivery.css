@@ -1,0 +1,133 @@
+.workflow-delivery {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(12px, 5.4cqi, 62px);
+}
+
+.workflow-application {
+  position: relative;
+  isolation: isolate;
+  margin: clamp(3px, 1.5cqi, 14px);
+}
+
+.workflow-application::before,
+.workflow-application::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border: 1px solid #ffffff50;
+  border-radius: 11px;
+  background: #f5ccaa;
+  content: "";
+  transform: rotate(-10deg) translateX(-2%);
+}
+
+.workflow-application::after {
+  background: #ffd5b3;
+  transform: rotate(7deg) translateX(2%);
+}
+
+.workflow-application-paper {
+  display: grid;
+  gap: clamp(3px, 1cqi, 10px);
+  padding: clamp(9px, 2.7cqi, 28px);
+  border: 1px solid #fff3dc;
+  border-radius: 11px;
+  background: linear-gradient(155deg, #fff8ed, #f9dfca);
+  color: #34243c;
+  box-shadow: 0 17px 37px #5533444f;
+}
+
+.workflow-application-icon {
+  display: grid;
+  inline-size: clamp(22px, 5.15cqi, 50px);
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 10px;
+  background: #f5c995;
+  color: #634056;
+}
+
+.workflow-application-icon svg {
+  inline-size: clamp(15px, 3.1cqi, 26px);
+}
+
+.workflow-application-paper > strong {
+  font-size: clamp(13px, 3.05cqi, 32px);
+  font-weight: 500;
+  letter-spacing: -0.055em;
+  line-height: 1.08;
+}
+
+.workflow-application-paper > span {
+  color: #6a5262;
+  font-size: clamp(9px, 1.55cqi, 14px);
+}
+
+.workflow-application-file {
+  display: flex;
+  align-items: center;
+  gap: clamp(2px, 0.65cqi, 8px);
+  margin-block-start: clamp(2px, 0.7cqi, 8px);
+  padding-block-start: clamp(4px, 1cqi, 10px);
+  border-block-start: 1px solid #96634e30;
+  color: #214f4a;
+  font-size: clamp(9px, 1.5cqi, 14px);
+}
+
+.workflow-application-file svg {
+  inline-size: clamp(10px, 1.7cqi, 16px);
+}
+.workflow-application-file svg:last-child {
+  margin-inline-start: auto;
+}
+
+.workflow-application-timeline {
+  display: grid;
+  gap: clamp(8px, 1.75cqi, 20px);
+  margin: 0;
+  padding: clamp(9px, 2.15cqi, 24px);
+  border: 1px solid #fff6e85c;
+  border-radius: clamp(12px, 2cqi, 21px);
+  background: #3e2c47;
+  box-shadow: 0 16px 40px #4d263959;
+  list-style: none;
+}
+
+.workflow-application-timeline li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: clamp(5px, 1.24cqi, 14px);
+  font-size: clamp(10px, 1.87cqi, 17px);
+  line-height: 1.23;
+}
+
+.workflow-application-timeline li > span {
+  display: grid;
+  inline-size: clamp(18px, 4.2cqi, 38px);
+  flex: none;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid #ffe2be48;
+  border-radius: 50%;
+  background: #6d493f;
+  color: #ffe0bb;
+}
+
+.workflow-application-timeline li > span svg {
+  inline-size: clamp(10px, 2cqi, 17px);
+}
+.workflow-application-timeline li:last-child > span {
+  background: #23594d;
+  color: #a9f4d2;
+}
+.workflow-application-timeline strong {
+  font-weight: 500;
+}
+
+.workflow-application-timeline small {
+  display: block;
+  margin-block-start: 3px;
+  color: #b3edcc;
+  font-size: clamp(9px, 1.48cqi, 13px);
+}

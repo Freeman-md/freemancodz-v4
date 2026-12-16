@@ -1,0 +1,153 @@
+.assessment-session {
+  display: grid;
+  inline-size: min(67%, 210px);
+  gap: clamp(4px, 2.2cqi, 9px);
+  padding: clamp(12px, 4.4cqi, 19px);
+  border: 1px solid #c6d8ff81;
+  border-radius: 15px;
+  background: #e5efff;
+  color: #162950;
+  box-shadow: 0 16px 27px #10244869;
+  transform: rotate(-6deg) translateX(-6%);
+}
+
+.assessment-session-label,
+.assessment-toolkit-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: clamp(11px, 3.5cqi, 14px);
+  font-weight: 500;
+}
+
+.assessment-session strong {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: clamp(43px, 18.5cqi, 74px);
+  font-weight: 500;
+  letter-spacing: -0.075em;
+  line-height: 0.98;
+}
+
+.assessment-session strong span {
+  font-size: 0.27em;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+}
+
+.assessment-session-person {
+  color: #485d83;
+  font-size: clamp(10px, 3.4cqi, 13px);
+}
+
+.assessment-session-bubble {
+  position: absolute;
+  inset: 48% 10% auto auto;
+  display: grid;
+  inline-size: clamp(37px, 16cqi, 59px);
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid #bfcdff;
+  border-radius: 40% 40% 40% 12%;
+  background: #aaafff;
+  color: #33356a;
+  box-shadow: 0 8px 18px #1424495c;
+  transform: rotate(12deg);
+}
+
+.assessment-session-bubble svg {
+  inline-size: 48%;
+}
+
+.assessment-priorities {
+  display: grid;
+  inline-size: min(83%, 242px);
+  gap: clamp(5px, 1.8cqi, 8px);
+  color: #342544;
+}
+
+.assessment-priority {
+  display: flex;
+  min-block-size: clamp(33px, 10.5cqi, 42px);
+  align-items: center;
+  gap: 8px;
+  padding: 6px clamp(7px, 2.6cqi, 12px);
+  border: 1px solid #fff4e4;
+  border-radius: 9px;
+  background: #f5dfd3;
+  font-size: clamp(10px, 3.35cqi, 13px);
+  line-height: 1.2;
+}
+
+.assessment-priority > span {
+  display: grid;
+  inline-size: clamp(18px, 6.4cqi, 24px);
+  flex: none;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 50%;
+  background: #ead0ca;
+  font-size: 0.9em;
+}
+
+.assessment-priority--first {
+  min-block-size: clamp(43px, 14cqi, 56px);
+  background: #fff1db;
+  box-shadow: 2px 8px 13px #49274755;
+  transform: translateX(-4%);
+}
+
+.assessment-priority--first > span {
+  background: #f3b374;
+}
+
+.assessment-priority small {
+  display: block;
+  margin-block-start: 3px;
+  color: #715065;
+  font-size: 0.85em;
+}
+
+.assessment-toolkit {
+  position: relative;
+  inline-size: min(73%, 230px);
+  padding: clamp(10px, 3.8cqi, 16px);
+  isolation: isolate;
+  border: 1px solid #c8f4df;
+  border-radius: 13px;
+  background: #e5f8eb;
+  color: #17443f;
+  box-shadow: 0 16px 26px #043e425b;
+  transform: rotate(-5deg);
+}
+
+.assessment-toolkit::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border: 1px solid #c5eadb;
+  border-radius: 13px;
+  background: #b5dec9;
+  content: "";
+  transform: translate(5%, -8%) rotate(9deg);
+}
+
+.assessment-toolkit ul {
+  display: grid;
+  gap: 7px;
+  margin: 7px 0 0;
+  padding: 9px 0 0;
+  border-block-start: 1px solid #add4c1;
+  list-style: none;
+  font-size: clamp(10px, 3.4cqi, 13px);
+}
+
+.assessment-toolkit li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.assessment-toolkit li svg {
+  flex: none;
+}

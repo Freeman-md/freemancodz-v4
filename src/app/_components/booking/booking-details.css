@@ -1,0 +1,91 @@
+.booking-details-form {
+  display: grid;
+  gap: 20px;
+  padding: 28px;
+}
+
+.booking-details-form h3 {
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.booking-details-intro {
+  margin-top: -12px;
+}
+
+.booking-details-intro,
+.booking-details-notice {
+  color: var(--booking-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.booking-details-fields {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+.booking-field {
+  display: grid;
+}
+
+.booking-field > label {
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.booking-optional {
+  font-weight: 400;
+}
+
+.booking-field input,
+.booking-field textarea {
+  width: 100%;
+  padding: 6px 10px;
+  border: 1px solid var(--booking-border);
+  border-radius: 10px;
+  background: var(--booking-control);
+  color: var(--booking-ink);
+  font-size: 14px;
+}
+
+.booking-field input {
+  height: 36px;
+}
+
+.booking-field textarea {
+  min-height: 88px;
+  resize: vertical;
+}
+
+.booking-field input:focus-visible,
+.booking-field textarea:focus-visible {
+  outline: 2px solid var(--page-focus);
+  outline-offset: 1px;
+}
+
+.booking-field [aria-invalid="true"] {
+  border-color: var(--booking-error);
+  box-shadow: 0 0 0 2px color-mix(in oklch, var(--booking-error), transparent 73%);
+}
+
+.booking-field [aria-invalid="true"]:focus-visible {
+  outline-color: var(--booking-error);
+}
+
+.booking-field textarea::placeholder {
+  color: var(--booking-muted);
+}
+
+.booking-field .booking-field-error {
+  padding-top: 8px;
+}
+
+.booking-field-error {
+  color: var(--booking-error);
+  font-size: 12px;
+  line-height: 1.5;
+}

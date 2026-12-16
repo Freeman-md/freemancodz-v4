@@ -1,0 +1,118 @@
+.outreach-metric-dial {
+  --outreach-dial-ticks-colour: #9fcbdb4d;
+  --outreach-dial-guide-colour: #83b9ce2a;
+  --outreach-dial-sweep: 0deg;
+  --outreach-dial-trace: 30deg;
+  --outreach-dial-tip: 0;
+  --outreach-dial-rings: 0;
+  position: relative;
+  isolation: isolate;
+  inline-size: min(43vw, 62svh, 555px);
+  aspect-ratio: 1;
+}
+
+[data-theme="light"] .outreach-metric-dial {
+  --outreach-dial-ticks-colour: color-mix(in srgb, var(--ink) 28%, transparent);
+  --outreach-dial-guide-colour: color-mix(in srgb, var(--ink) 20%, transparent);
+}
+
+.outreach-metric-dial > div {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.outreach-dial-ticks {
+  inset: 1%;
+  background: repeating-conic-gradient(
+    transparent 0deg 4.5deg,
+    var(--outreach-dial-ticks-colour) 4.5deg 5deg
+  );
+  mask-image: radial-gradient(farthest-side, transparent 95.7%, #000 96% 99.7%, transparent 100%);
+}
+
+.outreach-dial-guide {
+  border: 1px solid var(--outreach-dial-guide-colour);
+}
+
+.outreach-dial-guide-outer {
+  inset: 9%;
+}
+
+.outreach-dial-guide-middle {
+  inset: 21%;
+}
+
+.outreach-dial-guide-inner {
+  inset: 34%;
+}
+
+.outreach-dial-path {
+  inset: 13%;
+  border: 1px solid color-mix(in srgb, var(--accent) 21%, transparent);
+}
+
+.outreach-dial-sweep {
+  inset: 13%;
+  background: conic-gradient(
+    var(--accent) 0deg var(--outreach-dial-sweep),
+    transparent var(--outreach-dial-sweep)
+  );
+  mask-image: radial-gradient(
+    farthest-side,
+    transparent calc(100% - clamp(3px, 0.55vw, 7px)),
+    #000 calc(100% - clamp(2px, 0.46vw, 6px)) 99.5%,
+    transparent 100%
+  );
+}
+
+.outreach-dial-trace {
+  inset: 19%;
+  background: conic-gradient(
+    transparent 0deg 30deg,
+    color-mix(in srgb, var(--accent) 50%, transparent) 30deg var(--outreach-dial-trace),
+    transparent var(--outreach-dial-trace)
+  );
+  mask-image: radial-gradient(
+    farthest-side,
+    transparent calc(100% - 2px),
+    #000 calc(100% - 1px) 99.5%,
+    transparent 100%
+  );
+}
+
+.outreach-dial-tip {
+  inset: 13%;
+  opacity: var(--outreach-dial-tip);
+  rotate: var(--outreach-dial-sweep);
+}
+
+.outreach-dial-tip::before {
+  position: absolute;
+  inset: 0 auto auto 50%;
+  inline-size: clamp(7px, 0.84vw, 12px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--accent);
+  content: "";
+  translate: -50% -8%;
+}
+
+.outreach-dial-centre {
+  inset: 49%;
+  background: var(--accent);
+  opacity: 0.65;
+}
+
+.outreach-dial-wave {
+  inset: 23%;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  opacity: var(--outreach-dial-rings);
+  scale: calc(0.38 + var(--outreach-dial-rings) * 0.93);
+}
+
+.outreach-dial-wave-inner {
+  inset: 29%;
+  border-color: color-mix(in srgb, var(--accent) 34%, transparent);
+  scale: calc(0.53 + var(--outreach-dial-rings) * 1.1);
+}

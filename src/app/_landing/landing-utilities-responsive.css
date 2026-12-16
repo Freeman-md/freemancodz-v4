@@ -1,0 +1,132 @@
+@media (min-width: 768px) {
+  .studio-landing .md\:left-4 {
+    left: 1rem;
+  }
+  .studio-landing .md\:right-4 {
+    right: 1rem;
+  }
+  .studio-landing .md\:mt-3 {
+    margin-top: 0.75rem;
+  }
+  .studio-landing .md\:mt-5 {
+    margin-top: 1.25rem;
+  }
+  .studio-landing .md\:mt-8 {
+    margin-top: 2rem;
+  }
+  .studio-landing .md\:flex {
+    display: flex;
+  }
+  .studio-landing .md\:w-56 {
+    width: 14rem;
+  }
+  .studio-landing .md\:w-\[360px\] {
+    width: 360px;
+  }
+  .studio-landing .md\:grid-cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .studio-landing .md\:grid-cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .studio-landing .md\:grid-cols-\[1\.4fr_1fr\] {
+    grid-template-columns: 1.4fr 1fr;
+  }
+  .studio-landing .md\:flex-row {
+    flex-direction: row;
+  }
+  .studio-landing .md\:items-start {
+    align-items: flex-start;
+  }
+  .studio-landing .md\:items-center {
+    align-items: center;
+  }
+  .studio-landing .md\:justify-between {
+    justify-content: space-between;
+  }
+  .studio-landing .md\:gap-4 {
+    gap: 1rem;
+  }
+  .studio-landing .md\:p-7 {
+    padding: 1.75rem;
+  }
+  .studio-landing .md\:p-8 {
+    padding: 2rem;
+  }
+  .studio-landing .md\:px-6 {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+  .studio-landing .md\:py-10 {
+    padding-top: 2.5rem;
+    padding-bottom: 2.5rem;
+  }
+  .studio-landing .md\:py-28 {
+    padding-top: 7rem;
+    padding-bottom: 7rem;
+  }
+  .studio-landing .md\:py-32 {
+    padding-top: 8rem;
+    padding-bottom: 8rem;
+  }
+  .studio-landing .md\:py-8 {
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+  }
+  .studio-landing .md\:pb-10 {
+    padding-bottom: 2.5rem;
+  }
+  .studio-landing .md\:pl-6 {
+    padding-left: 1.5rem;
+  }
+  .studio-landing .md\:pr-3 {
+    padding-right: 0.75rem;
+  }
+  .studio-landing .md\:pt-1 {
+    padding-top: 0.25rem;
+  }
+  .studio-landing .md\:pt-24 {
+    padding-top: 6rem;
+  }
+  .studio-landing .md\:text-left {
+    text-align: left;
+  }
+  .studio-landing .md\:text-display-xl {
+    letter-spacing: -0.02em;
+    font-size: 64px;
+    line-height: 1.05;
+  }
+  .studio-landing .md\:text-heading-l {
+    letter-spacing: -0.02em;
+    font-size: 24px;
+    line-height: 1.2;
+  }
+  .studio-landing .md\:text-heading-m {
+    font-size: 20px;
+    line-height: 1.1;
+  }
+  .studio-landing .md\:text-heading-xl {
+    letter-spacing: -0.02em;
+    font-size: 32px;
+    line-height: 1.2;
+  }
+}
+@media (min-width: 1024px) {
+  .studio-landing .lg\:w-80 {
+    width: 20rem;
+  }
+  .studio-landing .lg\:w-\[38svh\] {
+    width: 38svh;
+  }
+  .studio-landing .lg\:max-w-\[480px\] {
+    max-width: 480px;
+  }
+  .studio-landing .lg\:grid-cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1280px) {
+  .studio-landing .xl\:w-\[360px\] {
+    width: 360px;
+  }
+}

@@ -1,0 +1,89 @@
+html:has(.studio-landing) {
+  scroll-padding-top: 96px;
+}
+
+.studio-landing {
+  min-height: 100vh;
+  background-color: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-display);
+  line-height: 1.5;
+  --home-card: var(--card);
+  --home-accent: var(--accent);
+  --home-panel: var(--panel);
+  --home-chip: var(--card);
+}
+
+.studio-landing h1,
+.studio-landing h2,
+.studio-landing h3 {
+  font-family: inherit;
+}
+
+.studio-landing .workflow-illustration {
+  display: inline-block;
+  line-height: 0;
+  overflow: hidden;
+}
+
+.studio-landing .workflow-illustration-player,
+.studio-landing .workflow-illustration svg {
+  width: 100%;
+  height: 100%;
+}
+
+.studio-landing .landing-anchor {
+  position: absolute;
+  top: 0;
+}
+
+.studio-landing .landing-experience {
+  margin-top: 16px;
+  color: var(--footer-muted);
+  font-size: 14px;
+}
+
+.studio-landing .landing-experience:not([open], :target) {
+  display: none;
+}
+
+.studio-landing .landing-experience > summary {
+  width: max-content;
+  cursor: pointer;
+}
+
+.studio-landing .landing-experience-content {
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-landing {
+    scroll-behavior: auto;
+  }
+  .studio-landing .testimonials-marquee-viewport {
+    overflow-x: auto;
+  }
+  .studio-landing .testimonials-marquee-track {
+    animation: none;
+  }
+}
+
+.studio-landing .testimonials-marquee-track:focus-within {
+  animation-play-state: paused;
+}
+
+.studio-landing .landing-services-mobile {
+  display: none;
+  align-items: center;
+  min-height: 44px;
+  gap: 8px;
+  margin-top: 8px;
+  color: var(--accent);
+  font-size: 14px;
+  text-underline-offset: 4px;
+  text-decoration: underline;
+}

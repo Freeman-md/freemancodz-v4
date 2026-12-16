@@ -1,0 +1,59 @@
+@media (max-width: 700px) {
+  .home-testimonial-heading {
+    height: 100px;
+  }
+  .home-testimonial-heading span {
+    font-size: clamp(34px, 11.54vw, 45px);
+  }
+  .home-testimonial-heading h2 {
+    top: 48px;
+    font-size: 28px;
+    line-height: 36px;
+  }
+  .home-testimonial-controls {
+    margin: 20px 0 32px;
+    gap: 12px;
+  }
+  .home-quote-mark {
+    font-size: 44px;
+    line-height: 35px;
+    margin-bottom: 18px;
+  }
+  .home-quote-text {
+    font-size: 19px;
+    line-height: 30.4px;
+    letter-spacing: -0.015em;
+  }
+}
+
+[data-theme="dark"] .home-testimonials {
+  --home-quote-muted: #94a69e;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .home-testimonial-reveal[data-reveal-pending]:not(:focus-within) {
+    opacity: 0;
+  }
+  .home-testimonial-reveal[data-reveal-played] .home-testimonial-heading span {
+    animation: home-fade 300ms ease-out both;
+  }
+  .home-testimonial-reveal[data-reveal-played] h2 {
+    animation: home-testimonial-heading 400ms 150ms ease-out both;
+  }
+  .home-testimonial-reveal[data-reveal-played] .home-testimonial-controls {
+    animation: home-fade 250ms 450ms ease-out both;
+  }
+  .home-testimonial-reveal[data-reveal-played] .home-testimonial {
+    animation: home-fade 300ms 700ms ease-out both;
+  }
+  .home-testimonial-reveal[data-reveal-played]
+    :is(.home-testimonial-controls, .home-testimonial):focus-within {
+    animation: none;
+  }
+}
+@keyframes home-testimonial-heading {
+  from {
+    opacity: 0;
+    translate: 0 -16px;
+  }
+}

@@ -1,0 +1,90 @@
+.assessment-book-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 15px;
+}
+
+.assessment-book-steps li {
+  padding-top: 9px;
+  border-top: 2px solid var(--page-line);
+  color: var(--page-muted);
+  font-size: 12px;
+}
+
+.assessment-book-steps li[aria-current="step"] {
+  border-top-color: var(--accent);
+  color: var(--page-text);
+}
+
+.assessment-book-form {
+  display: grid;
+  justify-items: start;
+  gap: 24px;
+  padding: clamp(16px, 3vw, 30px);
+}
+
+.assessment-book-fields {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 18px;
+}
+
+.assessment-book-wide {
+  grid-column: 1 / -1;
+}
+
+.assessment-book-fields .booking-field {
+  min-width: 0;
+  align-content: start;
+}
+
+.assessment-book-fields .booking-field input {
+  height: 44px;
+}
+
+.assessment-book-fields .booking-field textarea {
+  min-height: 76px;
+  padding-block: 8px;
+}
+
+.assessment-book .assessment-book-primary {
+  min-height: 44px;
+  padding-inline: 16px;
+}
+
+.assessment-book-time-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.assessment-book-time-header .booking-button {
+  min-height: 44px;
+}
+
+.assessment-book-calendar {
+  container-type: inline-size;
+}
+
+.assessment-book-calendar .booking-slots-grid {
+  grid-template-columns: repeat(7, minmax(64px, 1fr));
+  min-height: 156px;
+}
+
+.assessment-book-calendar .booking-slot {
+  min-height: 44px;
+}
+
+.assessment-book-calendar .booking-availability-state {
+  min-height: 182px;
+  height: auto;
+}
+
+.assessment-book-calendar .booking-scroll-hint {
+  display: block;
+}

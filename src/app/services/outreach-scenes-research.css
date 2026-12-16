@@ -1,0 +1,98 @@
+.outreach-scene-research {
+  --scene-accent: var(--outreach-gold);
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.72fr) minmax(0, 1fr);
+  gap: clamp(16px, 4vw, 60px);
+  padding-inline: clamp(0px, 4vw, 62px);
+}
+
+.outreach-research-source,
+.outreach-research-note {
+  position: relative;
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  padding: clamp(10px, 2vw, 20px);
+  border: 1px solid color-mix(in srgb, var(--scene-accent) 33%, var(--line));
+  border-radius: 16px;
+  background: var(--panel);
+  line-height: 1.25;
+}
+
+.outreach-research-source {
+  --research-direction: -24px;
+  margin-block-end: clamp(8px, 6svh, 60px);
+}
+
+.outreach-research-note {
+  --research-direction: 24px;
+  margin-block-start: clamp(8px, 6svh, 60px);
+}
+
+.outreach-research-source::after,
+.outreach-research-note::before {
+  position: absolute;
+  inset-block-start: 50%;
+  inline-size: clamp(12px, 4vw, 60px);
+  border-block-start: 1px dashed color-mix(in srgb, var(--scene-accent) 61%, var(--line));
+  content: "";
+}
+
+.outreach-research-source::after {
+  inset-inline-start: 100%;
+}
+
+.outreach-research-note::before {
+  inset-inline-end: 100%;
+}
+
+.outreach-research-source .outreach-research-photo {
+  aspect-ratio: 2.2;
+}
+
+.outreach-research-source span,
+.outreach-research-note span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--scene-accent);
+  font-size: clamp(10px, 1.15vw, 13px);
+}
+
+.outreach-research-source svg,
+.outreach-research-note svg {
+  flex: none;
+}
+
+.outreach-research-source strong,
+.outreach-research-note strong {
+  font-size: clamp(12px, 1.6vw, 19px);
+  font-weight: 500;
+}
+
+.outreach-research-person {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  text-align: center;
+}
+
+.outreach-research-person .outreach-portrait {
+  inline-size: clamp(70px, 10vw, 130px);
+  margin-block-end: 10px;
+  outline: 1px solid color-mix(in srgb, var(--scene-accent) 47%, transparent);
+  outline-offset: 8px;
+}
+
+.outreach-research-person strong,
+.outreach-contact-site strong,
+.outreach-contact-person strong {
+  font-size: clamp(14px, 1.6vw, 19px);
+  font-weight: 500;
+}
+
+.outreach-research-person span:not(.outreach-portrait),
+.outreach-contact-site span,
+.outreach-contact-person div > span {
+  color: var(--muted);
+  font-size: clamp(11px, 1.2vw, 14px);
+}

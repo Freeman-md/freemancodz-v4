@@ -1,0 +1,106 @@
+.workflow-case-visual[data-animate="true"]
+  .workflow-shopping-option:not(.workflow-shopping-option--match) {
+  animation: workflow-shopping-filter 630ms ease 1740ms both;
+}
+
+@keyframes workflow-scene-enter {
+  from {
+    opacity: 0;
+    transform: translateY(11px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes workflow-shopping-select {
+  from {
+    transform: none;
+    box-shadow: none;
+  }
+  to {
+    transform: translateY(-3px) scale(1.035);
+  }
+}
+
+@keyframes workflow-shopping-filter {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.73;
+  }
+}
+
+@keyframes workflow-dialog-open {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 690px) {
+  .workflow-cases {
+    --workflow-card-width: min(85vw, 560px);
+  }
+  .workflow-cases-header {
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+  .workflow-cases-controls {
+    margin-inline-start: auto;
+  }
+
+  .workflow-case-visual {
+    block-size: clamp(217px, 60vw, 345px);
+  }
+  .workflow-case-dialog {
+    inline-size: calc(100% - 12px);
+  }
+  .workflow-case-dialog .workflow-case-visual {
+    block-size: clamp(258px, 72vw, 400px);
+  }
+
+  .workflow-case-expand {
+    inline-size: 44px;
+    justify-content: center;
+    padding: 0;
+  }
+  .workflow-case-expand span {
+    display: none;
+  }
+  .workflow-case-dialog-footer {
+    align-items: start;
+  }
+}
+
+@media (max-width: 370px) {
+  .workflow-case-dialog-footer {
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workflow-cases-rail {
+    scroll-behavior: auto;
+  }
+  .workflow-case-replay {
+    display: none;
+  }
+  .workflow-case-dialog[open],
+  .workflow-case-visual[data-animate="true"] [data-reveal],
+  .workflow-case-visual[data-animate="true"] .workflow-shopping-option {
+    animation: none;
+  }
+
+  .workflow-cases-controls button,
+  .workflow-case-dialog-close,
+  .workflow-case-preview {
+    transition: none;
+  }
+}

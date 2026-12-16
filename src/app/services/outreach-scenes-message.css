@@ -1,0 +1,108 @@
+.outreach-scene-message {
+  --scene-accent: var(--outreach-coral);
+  --scene-glow: 73% 53%;
+  grid-template-columns: minmax(0, 0.85fr) auto minmax(0, 1.4fr);
+  gap: clamp(12px, 4vw, 55px);
+}
+
+.outreach-message-findings {
+  display: grid;
+  gap: 10px;
+}
+
+.outreach-message-finding {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: clamp(9px, 1.8vw, 16px);
+  border-inline-start: 2px solid var(--scene-accent);
+  background: color-mix(in srgb, var(--scene-accent) 10%, var(--panel));
+}
+
+.outreach-message-finding svg,
+.outreach-message-transfer {
+  flex: none;
+  color: var(--scene-accent);
+}
+
+.outreach-message-finding div {
+  display: grid;
+  min-inline-size: 0;
+  gap: 3px;
+}
+
+.outreach-message-finding span,
+.outreach-compose-to > span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.outreach-message-finding strong,
+.outreach-compose-to strong {
+  font-size: clamp(12px, 1.4vw, 16px);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.outreach-message-composer {
+  min-inline-size: 0;
+  border: 1px solid color-mix(in srgb, var(--scene-accent) 47%, var(--line));
+  border-radius: 17px;
+  background: var(--card);
+  box-shadow: 0 24px 42px -36px var(--scene-accent);
+}
+
+.outreach-compose-to,
+.outreach-compose-body,
+.outreach-compose-footer {
+  padding: clamp(10px, 2vw, 22px);
+}
+
+.outreach-compose-to,
+.outreach-compose-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.outreach-compose-to {
+  border-block-end: 1px solid var(--line);
+}
+
+.outreach-compose-body {
+  display: grid;
+  gap: 8px;
+  font-size: clamp(12px, 1.45vw, 16px);
+  line-height: 1.45;
+}
+
+.outreach-compose-body p {
+  margin: 0;
+}
+
+.outreach-compose-body mark {
+  background: linear-gradient(
+      transparent 59%,
+      color-mix(in srgb, var(--scene-accent) 30%, transparent) 59%
+    )
+    0 0 / 100% 100% no-repeat;
+  color: inherit;
+}
+
+.outreach-compose-footer {
+  justify-content: space-between;
+  border-block-start: 1px solid var(--line);
+}
+
+.outreach-demo-send {
+  display: inline-grid;
+}
+
+.outreach-demo-send > span {
+  grid-area: 1 / 1;
+  justify-content: center;
+}
+
+.outreach-demo-send-ready {
+  opacity: 0;
+}
