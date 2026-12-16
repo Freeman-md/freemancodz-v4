@@ -2,9 +2,9 @@
   {
     "slug": "jpscents",
     "title": "JPScents",
-    "summary": "A fragrance storefront that lets customers choose what they want before contacting the owner on WhatsApp for payment and delivery.",
+    "summary": "Help shoppers find products that fit and take the next step.",
     "kind": "real-project",
-    "category": "Fragrance commerce",
+    "category": "Intelligent e-commerce for your business.",
     "company": "Novier Labs",
     "cover": {
       "source": "/images/projects/jpscents.webp",
@@ -29,9 +29,9 @@
   {
     "slug": "debby-arts",
     "title": "Debby Art & Prints",
-    "summary": "An artwork and print services website that helps visitors explore the work and put together a custom request.",
+    "summary": "Help visitors explore your work and give you the details you need to quote.",
     "kind": "real-project",
-    "category": "Art and creative services",
+    "category": "Turn creative enquiries into clear briefs.",
     "company": "Novier Labs",
     "cover": {
       "source": "/images/projects/debby-arts.webp",
@@ -46,19 +46,15 @@
         "url": "https://www.debbyartprints.com.ng"
       }
     ],
-    "featured": {
-      "problem": "Custom enquiries lacked useful detail.",
-      "outcome": "Defined the enquiry scope and plan."
-    },
     "displayOrder": 2,
     "serviceKeys": ["product-development"]
   },
   {
     "slug": "pay4me-withradius",
     "title": "Pay4Me / WithRadius",
-    "summary": "An international payments experience that helps students make payments for studying abroad.",
+    "summary": "Help customers understand costs and see when a payment is confirmed.",
     "kind": "real-project",
-    "category": "Fintech",
+    "category": "Payments that work across borders.",
     "company": "Pay4Me",
     "cover": {
       "source": "/images/work/withradius-hero.jpg",
@@ -81,11 +77,31 @@
     "serviceKeys": ["product-development"]
   },
   {
+    "slug": "study-abroad-workflow",
+    "title": "Study Abroad Workflow",
+    "summary": "Make it easy for prospects to choose a time and know their booking is confirmed.",
+    "kind": "real-project",
+    "category": "From enquiry to booked appointment.",
+    "cover": {
+      "source": "/images/case-studies/study-abroad-workflow.png",
+      "altText": "Synthetic study-abroad enquiry, appointment times and a confirmed consultation.",
+      "provenance": "Original synthetic illustration created for this public case study",
+      "reference": "https://freemanmadudili.com/work/study-abroad-workflow"
+    },
+    "links": [],
+    "featured": {
+      "problem": "Consultation requests can stall when the next step is unclear.",
+      "outcome": "The prospect can select an available time and see a confirmation."
+    },
+    "displayOrder": 4,
+    "serviceKeys": ["automation-ai"]
+  },
+  {
     "slug": "email-pa",
     "title": "Email PA",
-    "summary": "A scheduled workflow that turns Outlook job application emails into Airtable updates and a Telegram summary.",
+    "summary": "Turn incoming updates into organised records and a concise summary.",
     "kind": "real-project",
-    "category": "Operational workflow",
+    "category": "Keep important email updates in one place.",
     "cover": {
       "source": "/images/case-studies/email-pa.webp",
       "altText": "Sample job application email flowing from Outlook to an Airtable tracker",
@@ -99,9 +115,9 @@
   {
     "slug": "across-the-horizon",
     "title": "Across the Horizon",
-    "summary": "A study-abroad website rebuilt within its existing Laravel application, with book purchases, paid consultation bookings, and a blog.",
+    "summary": "Let visitors buy guides, book paid advice and find information without switching services.",
     "kind": "real-project",
-    "category": "Study abroad",
+    "category": "Sell resources and consultations from one site.",
     "company": "Pay4Me",
     "cover": {
       "source": "/images/work/across-the-horizon.jpg",
@@ -122,9 +138,9 @@
   {
     "slug": "interface-studies",
     "title": "Interface Studies",
-    "summary": "Three interactive frontend studies exploring how people navigate an inbox, book a meeting, and find or act on a search result.",
+    "summary": "Give people clear ways to find, book and act.",
     "kind": "exploration",
-    "category": "Frontend interaction design",
+    "category": "Make everyday interfaces easier to use.",
     "cover": {
       "source": "/images/case-studies/interface-studies.webp",
       "altText": "Composite of the inbox triage, booking and search studies",
@@ -144,9 +160,9 @@
   {
     "slug": "email-sequencer",
     "title": "Email Sequencer",
-    "summary": "A dashboard for preparing, reviewing, and sending outreach through Gmail using an Airtable queue.",
+    "summary": "Keep drafts, review and sending together so follow-ups stay organised.",
     "kind": "exploration",
-    "category": "Outreach automation",
+    "category": "Review and send outreach from one queue.",
     "cover": {
       "source": "/images/case-studies/email-sequencer.webp",
       "altText": "Illustration of a queued outreach follow-up ready to review",
@@ -166,9 +182,9 @@
   {
     "slug": "self-healing-backend-operations-system",
     "title": "Self-Healing Backend Ops",
-    "summary": "An MSc research testbed that compares rule-based and AI-assisted recovery from backend faults under the same safety controls.",
+    "summary": "Compare recovery approaches under the same safety controls before adopting one.",
     "kind": "exploration",
-    "category": "MSc research · Backend systems",
+    "category": "Test how a backend recovers from faults.",
     "cover": {
       "source": "/images/case-studies/self-healing-backend-operations-system.webp",
       "altText": "Illustration of the four checkpoints for verifying backend recovery",

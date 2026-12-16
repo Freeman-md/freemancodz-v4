@@ -1,0 +1,72 @@
+@media (prefers-reduced-motion: no-preference) {
+  .featured-work-visual[data-animate] .featured-shopping-option:not(.featured-shopping-match) {
+    animation: featured-narrow-catalogue 650ms 660ms ease both;
+  }
+
+  .featured-work-visual[data-animate] .featured-shopping-match {
+    animation: featured-match-product 730ms 660ms ease both;
+  }
+
+  .featured-work-visual[data-animate] .featured-payment-currencies > :last-child {
+    animation: featured-reveal-currency 550ms 350ms ease both;
+  }
+
+  .featured-work-visual[data-animate] .featured-payment-review {
+    animation: featured-reveal-currency 450ms 860ms ease both;
+  }
+
+  .featured-work-visual[data-animate] .featured-booking-slots .featured-booking-time {
+    animation: featured-select-time 650ms 660ms ease both;
+  }
+
+  .featured-work-visual[data-animate] .featured-work-demo-result {
+    animation: featured-reveal-result 550ms 1480ms ease both;
+  }
+}
+
+@keyframes featured-narrow-catalogue {
+  to {
+    opacity: 0.45;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes featured-match-product {
+  0% {
+    background: white;
+    border-color: transparent;
+  }
+  65% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes featured-reveal-currency {
+  from {
+    opacity: 0;
+    transform: translateX(-9px);
+  }
+}
+
+@keyframes featured-select-time {
+  0% {
+    background: transparent;
+    color: var(--example-ink);
+  }
+  65% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes featured-reveal-result {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}

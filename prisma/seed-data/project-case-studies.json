@@ -3,7 +3,7 @@
     "projectSlug": "jpscents",
     "role": "Software Engineer at Novier Labs",
     "problem": "The owner walked each customer through the catalogue on WhatsApp before taking payment.",
-    "contribution": "I built a storefront for browsing fragrances, checking stock by size and saving selections. I kept payment and delivery arrangements on WhatsApp.",
+    "contribution": "I built a storefront for browsing fragrances, checking stock by size and saving selections. I kept payment and delivery arrangements on WhatsApp. A guided shopping assistant for narrowing the catalogue is in development.",
     "outcome": "Customers arrive in WhatsApp with their selections ready. The owner can move straight to payment and delivery arrangements.",
     "capabilities": [
       "Fragrance catalogue",
@@ -74,6 +74,22 @@
     "evidenceUrls": ["https://withradius.com/"],
     "beforeUrl": null,
     "afterUrl": null
+  },
+  {
+    "projectSlug": "study-abroad-workflow",
+    "role": "Workflow design and engineering",
+    "problem": "After someone asks for advice on studying abroad, arranging a consultation can mean several messages about availability. The prospective student needs to know which time they chose and whether the appointment is confirmed.",
+    "contribution": "I designed the journey from a consultation enquiry to time selection and booking confirmation. The public illustration uses a fictional enquiry, sample times and a synthetic confirmation. It represents a separate workflow from the Across the Horizon website project.",
+    "outcome": "The visitor can choose an available time, provide their details and see that the consultation has been booked.",
+    "capabilities": ["Consultation enquiry", "Available time selection", "Booking confirmation"],
+    "technologyKeys": ["nextjs", "react", "typescript"],
+    "evidenceUrls": [],
+    "beforeUrl": null,
+    "afterUrl": null,
+    "serviceOffer": {
+      "title": "Want to make enquiries easier to book?",
+      "description": "Give people a clear next step, available times and a confirmation they can act on."
+    }
   },
   {
     "projectSlug": "email-pa",

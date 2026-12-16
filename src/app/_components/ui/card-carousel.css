@@ -1,0 +1,86 @@
+.card-carousel-header {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-block-end: clamp(24px, 4vw, 48px);
+}
+
+.card-carousel-controls {
+  display: flex;
+  flex: none;
+  gap: 8px;
+}
+
+.card-carousel-controls button {
+  display: grid;
+  inline-size: 46px;
+  block-size: 46px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid var(--carousel-line, var(--line));
+  border-radius: 50%;
+  background: var(--carousel-panel, var(--panel));
+  color: var(--carousel-ink, var(--ink));
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+
+.card-carousel-controls button[aria-disabled="false"]:hover {
+  border-color: var(--carousel-accent, var(--accent));
+  background: var(--carousel-hover, var(--panel));
+}
+
+.card-carousel-controls button[aria-disabled="true"] {
+  opacity: 0.38;
+}
+
+.card-carousel-rail {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--carousel-card-width);
+  gap: clamp(12px, 1.55vw, 22px);
+  inline-size: 100%;
+  margin: 0;
+  padding: 7px
+    max(var(--carousel-gutter), calc(100% - var(--carousel-card-width) - var(--carousel-gutter)))
+    10px var(--carousel-gutter);
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  list-style: none;
+  scroll-behavior: smooth;
+  scroll-padding-inline-start: var(--carousel-gutter);
+  scroll-snap-type: inline mandatory;
+  scrollbar-width: none;
+}
+
+.card-carousel-rail > li {
+  min-inline-size: 0;
+  scroll-snap-align: start;
+}
+
+.card-carousel-rail:focus-visible {
+  outline-offset: -3px;
+}
+
+@media (max-width: 690px) {
+  .card-carousel-header {
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+
+  .card-carousel-controls {
+    margin-inline-start: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-carousel-controls button {
+    transition: none;
+  }
+
+  .card-carousel-rail {
+    scroll-behavior: auto;
+  }
+}

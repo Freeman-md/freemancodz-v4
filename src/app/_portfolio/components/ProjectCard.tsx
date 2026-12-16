@@ -8,6 +8,7 @@ type CardArtwork = { source: string; altText: string };
 export type ProjectCardData = {
   slug: string;
   title: string;
+  summary: string;
   company?: string;
   category: string;
   kind: ProjectKind;
@@ -66,9 +67,9 @@ export function ProjectCard({
       <div className="home-project-copy">
         <div>
           <h3 id={project.slug} tabIndex={-1}>
-            {project.title}
+            {featured ? project.title : project.category}
           </h3>
-          <p>{context}</p>
+          <p>{featured ? context : project.summary}</p>
         </div>
         <Link
           className="case-study-link"
