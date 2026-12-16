@@ -4,11 +4,11 @@ Entry point: existing codebase, initial engineering setup. Assessment date: 2026
 
 Source: [owner-selected catalogue](https://app.notion.com/p/416b505dc85281e4b5b6d65e7fd02da0), with [full local snapshot and orchestration contract](setup/prompts/catalogue.md) and all 16 child prompts in `setup/prompts/`. All prompts were read before delegation. Snapshots retain their source timestamps; presence does not indicate approval or completion.
 
-## Current readiness
+## Readiness at the close of the original setup
 
 **ALL 16 SETUP TASKS INDEPENDENTLY VERIFIED.** The reviewed setup includes usable local quality, real disposable integration/browser coverage, independent review and mandatory ADR milestone checkpoints. Real Linux Actions and strict required PR quality enforcement passed independent review, including an observed failing revision and corrected success. R14-01 is closed. Default-branch adoption and production release have separate requirements.
 
-Check the [draft PR](https://github.com/Freeman-md/freemancodz-v4/pull/32) for the final reviewed documentation revision and its current required result. Main remains at its initial revision during setup. Before default-branch adoption, the owner separately decides merge and the associated deployment handling. No live delivery milestone was activated. Release remains **BLOCKED**.
+The [setup PR](https://github.com/Freeman-md/freemancodz-v4/pull/32) records the reviewed revision and its checks. At the close of this setup review, the owner still had to decide merge and deployment separately. For any new change, follow the current [verification contract](VERIFICATION_CONTRACT.md) and verify its own release evidence.
 
 ## Workspace and reuse
 

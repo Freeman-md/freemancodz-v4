@@ -2,12 +2,22 @@ import "server-only";
 
 import { isIP } from "node:net";
 
-export function publicBookingIdentity(headers: Pick<Headers, "get">, onVercel: boolean) {
+export function publicBookingIdentity(
+  headers: Pick<Headers, "get">,
+  onVercel: boolean,
+  localOrigin: URL | null = null,
+) {
   const host = headers.get("host");
 
   const origin = headers.get("origin");
 
-  if (!onVercel || !host || origin !== `https://${host}`) {
+  if (!onVercel) {
+    return localOrigin && host === localOrigin.host && origin === localOrigin.origin
+      ? { origin, ip: localOrigin.hostname }
+      : null;
+  }
+
+  if (!host || origin !== `https://${host}`) {
     return null;
   }
 

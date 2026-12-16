@@ -1,5 +1,6 @@
 import { ArrowLeft, CalendarDays, Clock3, ListChecks } from "lucide-react";
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import Link from "next/link";
 import {
   assessmentCheckoutIdSchema,
@@ -7,7 +8,11 @@ import {
   WORKFLOW_ASSESSMENT_SECTION,
   WORKFLOW_ASSESSMENT_TITLE,
 } from "@/contracts/workflow-assessment.contract";
-import { isAssessmentBookingReady } from "@/infrastructure/config/env";
+import {
+  getLocalAssessmentOrigin,
+  isAssessmentBookingReady,
+  isVercelRuntime,
+} from "@/infrastructure/config/env";
 import { AssessmentBooking } from "./_components/AssessmentBooking";
 import { AssessmentCheckoutStatus } from "./_components/AssessmentCheckoutStatus";
 import { getAssessmentReceipt, loadAssessmentSlots, startAssessmentCheckout } from "./actions";
@@ -58,6 +63,10 @@ export default async function WorkflowAssessmentBookingPage({
     );
   }
 
+  const bookingReady =
+    isAssessmentBookingReady() &&
+    (isVercelRuntime() || getLocalAssessmentOrigin()?.host === (await headers()).get("host"));
+
   return (
     <div className="assessment-book">
       <header className="assessment-book-header">
@@ -74,7 +83,7 @@ export default async function WorkflowAssessmentBookingPage({
         </p>
       )}
       <div className="assessment-book-layout">
-        {isAssessmentBookingReady() ? (
+        {bookingReady ? (
           <AssessmentBooking
             loadSlots={loadAssessmentSlots}
             startCheckout={startAssessmentCheckout}

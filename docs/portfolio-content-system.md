@@ -31,16 +31,10 @@ Existing installations need the forward assistant-retirement migration as well a
 
 Portfolio builds can read databases awaiting the retirement migration. Public reads hide the retired assistant case study and omit the old featured-project questions from the content they return.
 
-Preview uses the documented development target identifiers. Production migration and seed commands verify their configured target before connecting. The public pages use database access during the build.
+Preview uses the documented development target identifiers. For an approved production migration, use `npm run prisma:migrate:production`. The migration and seed commands verify their production target before connecting. The public pages use database access during the build.
 
-For the services launch, [ADR-0013](architecture/adr/0013-one-time-toolkit-production-migration.md) authorises one exception to the usual operator-run sequence. Set `PORTFOLIO_RELEASE_MIGRATION` in Vercel Production to `20261215090000_add_outreach_toolkit_registrations` for the approved deployment. The build checks the database target and Prisma history before applying the named migration. The rollout defers the already identified assistant-retirement migration and stops if the ledger contains any failed, unknown or other pending migrations. Remove the flag after deployment. The additive table and its migration record stay in place if the app needs to be rolled back.
+For the services launch, [PR #44](https://github.com/Freeman-md/freemancodz-v4/pull/44) applied the signup-table migration in production, deferred the legacy assistant-retirement migration and cleared the temporary build flag. [ADR-0013](architecture/adr/0013-one-time-toolkit-production-migration.md) records that one-time procedure and its verified target checks. Use the approved operator-run process for future migrations.
 
-To run this signup-only migration from an approved runtime, inject `DATABASE_URL`, `PORTFOLIO_SEED_ENVIRONMENT`, `PORTFOLIO_SEED_DATABASE` and `PORTFOLIO_SEED_USER`. The command uses those bindings directly.
-
-```sh
-npm run prisma:migrate:production -- --from-environment --only 20261215090000_add_outreach_toolkit_registrations
-```
-
-After hosted booking verification and quality checks pass, merging the release PR into `main` triggers the existing Vercel production deployment. The migration must pass before the flagged build can publish. Check the deployed revision, the two homepage offer links, registration confirmation and booking availability. Keep the existing Stripe webhook pointed at the production domain. If an assessment Checkout has already started, reconcile its payment and invitation before switching the domain back to a release that handles only Shopping Assistant Checkouts.
+After hosted booking verification and quality checks pass, merging the release PR into `main` triggers the existing Vercel production deployment. Check the deployed revision, the two homepage offer links, registration confirmation and booking availability. Keep the existing Stripe webhook pointed at the production domain. If an assessment Checkout has already started, reconcile its payment and invitation before switching the domain back to a release that handles only Shopping Assistant Checkouts.
 
 If disposable local data can be discarded, confirm the database is local before running Prisma reset and then reapplying the seed. If data must be kept, inspect migration status and preserve a backup before resolving migration failures.

@@ -10,13 +10,25 @@ import {
   type WorkflowAssessmentBookingResult,
   type WorkflowAssessmentReceipt,
 } from "@/contracts/workflow-assessment.contract";
-import { isAssessmentBookingReady, isVercelRuntime } from "@/infrastructure/config/env";
+import {
+  getLocalAssessmentOrigin,
+  isAssessmentBookingReady,
+  isVercelRuntime,
+} from "@/infrastructure/config/env";
 import { logger } from "@/infrastructure/logging/logger";
 import { assessmentBooking, legacyShoppingBooking } from "@/modules/composition";
 import { publicBookingIdentity } from "../../_lib/public-booking-identity";
 
+async function assessmentIdentity(legacy = false) {
+  return publicBookingIdentity(
+    await headers(),
+    isVercelRuntime(),
+    legacy ? null : getLocalAssessmentOrigin(),
+  );
+}
+
 export async function loadAssessmentSlots(): Promise<WorkflowAssessmentAvailability> {
-  const identity = publicBookingIdentity(await headers(), isVercelRuntime());
+  const identity = await assessmentIdentity();
 
   if (!identity || !isAssessmentBookingReady()) {
     return { status: "unavailable" };
@@ -45,7 +57,7 @@ export async function startAssessmentCheckout(
     return { status: "invalid_details" };
   }
 
-  const identity = publicBookingIdentity(await headers(), isVercelRuntime());
+  const identity = await assessmentIdentity();
 
   if (!identity || !isAssessmentBookingReady()) {
     return { status: "unavailable" };
@@ -78,7 +90,7 @@ export async function getAssessmentReceipt(
 ): Promise<WorkflowAssessmentReceipt> {
   const checkout = assessmentCheckoutIdSchema.safeParse(id);
 
-  const identity = publicBookingIdentity(await headers(), isVercelRuntime());
+  const identity = await assessmentIdentity(legacy === true);
 
   if (!checkout.success || !identity) {
     return { status: "unavailable" };

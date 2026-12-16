@@ -62,10 +62,10 @@ export class CalendarCheckoutBookingService {
     private readonly calendar: Pick<GoogleCalendarClient, "inspectEvent">,
     private readonly now = () => Date.now(),
     private readonly purpose: BookingPurpose = "shopping_walkthrough",
-    private readonly brandedEmail?: {
-      enabled: () => boolean;
-      delivery: Pick<ShoppingWalkthroughEmailDelivery, "payment" | "booking">;
-    },
+    private readonly legacyEmailDelivery?: Pick<
+      ShoppingWalkthroughEmailDelivery,
+      "payment" | "booking"
+    >,
   ) {}
 
   private get offer() {
@@ -163,11 +163,6 @@ export class CalendarCheckoutBookingService {
       return { status: "denied" };
     }
 
-    const delivery =
-      this.purpose === "shopping_walkthrough" && this.brandedEmail?.enabled()
-        ? "resend-v1"
-        : undefined;
-
     const url = await this.stripe.create({
       attemptId: details.attemptId,
       amount,
@@ -179,8 +174,7 @@ export class CalendarCheckoutBookingService {
         purpose: this.purpose,
         amount: String(amount),
         eventId: slot.id,
-        ...(delivery && { delivery }),
-        proof: this.checkoutProof(details, amount, slot.id, delivery),
+        proof: this.checkoutProof(details, amount, slot.id),
       },
     });
 
@@ -270,7 +264,7 @@ export class CalendarCheckoutBookingService {
 
     const delivery = "delivery" in details ? details.delivery : undefined;
 
-    const branded = delivery ? this.brandedEmail?.delivery : undefined;
+    const branded = delivery ? this.legacyEmailDelivery : undefined;
 
     if (delivery && !branded) {
       throw new Error("Branded walkthrough delivery is unavailable.");

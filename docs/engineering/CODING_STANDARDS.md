@@ -77,6 +77,8 @@ STD-015/016 preserve existing deliberate error boundaries. `src/app/_assistant/a
 
 ## Standards-to-enforcement matrix
 
+The matrix records the tooling observed during the original standards review. For the installed checks and how to verify them, see [hosted quality enforcement](QUALITY_GATES.md#observed-hosted-enforcement) and the [verification contract](VERIFICATION_CONTRACT.md).
+
 **Deterministic** identifies a rule/check relationship, not an assertion that a mandatory gate is installed. **Test-Verified** means behaviour needs tests; executed evidence is separately stated. **Review-Required** means semantic or approval judgement remains necessary. A rule can have several classes. “Available locally” is not CI/hook/merge enforcement; no new check is installed by this document.
 
 | Standard | Enforcement class                               | Existing mechanism / observed evidence                                                                              | Gap or later validation                                                                                                             |

@@ -380,6 +380,8 @@ export async function startStudyAbroadProviders() {
     if (pathname === "/google/calendar/v3/freeBusy") {
       const input = await requestJson(request);
 
+      assert.deepEqual(input.items, [{ id: "fixture-booking" }]);
+
       const periods = [
         ...busy,
         ...[...events.values()].map((event) => ({
@@ -396,23 +398,18 @@ export async function startStudyAbroadProviders() {
     }
 
     const eventPath = pathname.match(
-      /^\/google\/calendar\/v3\/calendars\/(fixture-main|fixture-assessment)\/events(?:\/([^/]+))?$/,
+      /^\/google\/calendar\/v3\/calendars\/(fixture-booking)\/events(?:\/([^/]+))?$/,
     );
 
     if (eventPath) {
       if (request.method === "POST") {
         const event = await requestJson(request);
 
-        if (event.summary === "Study Abroad walkthrough call") {
-          assert.equal(eventPath[1], "fixture-main");
-        } else {
-          if (event.summary === "Personalised Workflow Assessment") {
-            assert.equal(eventPath[1], "fixture-assessment");
-          } else {
-            assert.equal(event.summary, "Shopping Assistant walkthrough call");
-            assert.equal(eventPath[1], "fixture-main");
-          }
-
+        if (event.summary !== "Study Abroad walkthrough call") {
+          assert.match(
+            event.summary,
+            /^(Personalised Workflow Assessment|Shopping Assistant walkthrough call)$/,
+          );
           assert.equal(event.visibility, "private");
           assert.equal(event.guestsCanInviteOthers, false);
           assert.equal(event.guestsCanSeeOtherGuests, false);
