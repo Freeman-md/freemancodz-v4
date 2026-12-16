@@ -2,7 +2,8 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { pathToFileURL } from "node:url";
 import prettier from "prettier";
-import { compareBaseline, printResult, safeCandidate } from "./check.mjs";
+import { compareBaseline, printResult } from "./check-results.mjs";
+import { safeCandidate } from "./source-files.mjs";
 
 export async function checkStaged(root = process.cwd()) {
   const git = (args) => execFileSync("git", args, { cwd: root, encoding: "utf8" });

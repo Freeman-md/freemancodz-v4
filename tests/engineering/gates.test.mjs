@@ -44,7 +44,8 @@ test("a real installed pre-commit gate checks index blobs across compliant, viol
     for (const file of [
       ".githooks/pre-commit",
       "scripts/engineering/check-staged.mjs",
-      "scripts/engineering/check.mjs",
+      "scripts/engineering/check-results.mjs",
+      "scripts/engineering/source-files.mjs",
       ".prettierrc.json",
     ]) {
       mkdirSync(dirname(join(root, file)), { recursive: true });
