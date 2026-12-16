@@ -87,7 +87,7 @@ test("Public toolkit signups persist once and remain private on PostgreSQL", asy
   }
 });
 
-test("Toolkit signup milestones use the display baseline and the UTC day cutoff", async () => {
+test("The public toolkit count includes only unique registrations strictly before UTC midnight", async () => {
   const connection = await assertDisposableTarget(process.env.PORTFOLIO_TEST_DATABASE_URL);
 
   const prisma = createPrismaClient(connection);
@@ -99,8 +99,8 @@ test("Toolkit signup milestones use the display baseline and the UTC day cutoff"
 
   const batch = randomUUID();
 
-  const registrations = Array.from({ length: 13 }, (_, index) => ({
-    email: `toolkit-milestone-${batch}-${index}@example.org`,
+  const registrations = Array.from({ length: 3 }, (_, index) => ({
+    email: `toolkit-count-${batch}-${index}@example.org`,
     createdAt: new Date(index < 2 ? "2001-02-02T23:59:59.999Z" : "2001-02-03T00:00:00.000Z"),
   }));
 
@@ -109,19 +109,19 @@ test("Toolkit signup milestones use the display baseline and the UTC day cutoff"
   const tomorrow = new Date("2001-02-04T00:00:00.000Z");
 
   try {
-    assert.equal(await service.getPublishedSignupMilestone(today), 7);
+    assert.equal(await service.getPublishedSignupCount(today), 0);
 
-    await prisma.outreachToolkitRegistration.createMany({ data: registrations.slice(0, 3) });
-    assert.equal(await service.getPublishedSignupMilestone(today), 7);
-    assert.equal(await service.getPublishedSignupMilestone(tomorrow), 10);
+    await prisma.outreachToolkitRegistration.create({ data: registrations[0] });
+    assert.equal(await service.getPublishedSignupCount(today), 1);
 
-    await prisma.outreachToolkitRegistration.createMany({ data: registrations.slice(3, 12) });
-    assert.equal(await service.register({ email: registrations[0].email }, batch), "registered");
-    assert.equal(await service.getPublishedSignupMilestone(tomorrow), 10);
+    await prisma.outreachToolkitRegistration.createMany({ data: registrations.slice(1) });
+    const duplicate = outreachToolkitRegistrationSchema.parse({
+      email: ` ${registrations[0].email.toUpperCase()} `,
+    });
 
-    await prisma.outreachToolkitRegistration.create({ data: registrations[12] });
-    assert.equal(await service.getPublishedSignupMilestone(today), 7);
-    assert.equal(await service.getPublishedSignupMilestone(tomorrow), 20);
+    assert.equal(await service.register(duplicate, batch), "registered");
+    assert.equal(await service.getPublishedSignupCount(today), 2);
+    assert.equal(await service.getPublishedSignupCount(tomorrow), 3);
   } finally {
     await prisma.$disconnect();
   }
