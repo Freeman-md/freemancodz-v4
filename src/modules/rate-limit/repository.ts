@@ -7,7 +7,7 @@ import type {
   RateLimitResult,
   RateLimitStore,
 } from "./rate-limit.types";
-import { validateStoredRateLimitInput } from "./validation";
+import { validateAndOrderStoredRateLimitInputs } from "./validation";
 
 type StoredRateLimit = {
   ruleId: string;
@@ -43,32 +43,13 @@ export class RateLimitRepository implements RateLimitStore {
   }
 
   async consumeTogether(inputs: readonly ConsumeStoredRateLimitInput[]): Promise<RateLimitResult> {
-    const keys = new Set<string>();
-
-    const ordered = inputs
-      .map((input) => {
-        validateStoredRateLimitInput(input);
-        const key = JSON.stringify([input.scope, input.keyHash]);
-
-        if (keys.has(key)) {
-          throw new Error("Repeated rate-limit key.");
-        }
-
-        keys.add(key);
-
-        return { input, key };
-      })
-      .sort((left, right) => left.key.localeCompare(right.key));
-
-    if (!ordered.length) {
-      throw new Error("Rate-limit checks require at least one key.");
-    }
+    const ordered = validateAndOrderStoredRateLimitInputs(inputs);
 
     return this.database.$transaction(async (transaction) => {
       const groups = [];
 
       // Quotas spanning several keys are checked and charged together. Lock all keys in order.
-      for (const { input } of ordered) {
+      for (const input of ordered) {
         const records = await this.createAndLockRecords(transaction, input, sortRules(input.rules));
 
         await this.resetExpiredRecords(transaction, input, records);

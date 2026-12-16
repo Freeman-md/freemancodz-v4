@@ -50,3 +50,30 @@ export function validateStoredRateLimitInput(input: ConsumeStoredRateLimitInput)
     }
   }
 }
+
+export function validateAndOrderStoredRateLimitInputs(
+  inputs: readonly ConsumeStoredRateLimitInput[],
+) {
+  const keys = new Set<string>();
+
+  const ordered = inputs
+    .map((input) => {
+      validateStoredRateLimitInput(input);
+      const key = JSON.stringify([input.scope, input.keyHash]);
+
+      if (keys.has(key)) {
+        throw new Error("Repeated rate-limit key.");
+      }
+
+      keys.add(key);
+
+      return { input, key };
+    })
+    .sort((left, right) => left.key.localeCompare(right.key));
+
+  if (!ordered.length) {
+    throw new Error("Rate-limit checks require at least one key.");
+  }
+
+  return ordered.map(({ input }) => input);
+}

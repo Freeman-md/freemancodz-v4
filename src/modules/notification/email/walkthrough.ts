@@ -54,3 +54,8 @@ export function walkthroughBookingEmail(input: {
     action: { label: "Join on Google Meet", url: input.meetUrl },
   });
 }
+
+export type WalkthroughEmailTemplates = {
+  payment: typeof walkthroughPaymentEmail;
+  booking: typeof walkthroughBookingEmail;
+};

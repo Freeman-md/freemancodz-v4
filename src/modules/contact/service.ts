@@ -1,7 +1,7 @@
 import "server-only";
 
 import type { ContactRequest } from "@/generated/prisma/client";
-import type { NotificationService } from "@/modules/notification/service";
+import type { NotificationService } from "@/modules/notification";
 import type { ContactRequestStore, SubmitContactRequestInput } from "./types";
 
 export class ContactService {

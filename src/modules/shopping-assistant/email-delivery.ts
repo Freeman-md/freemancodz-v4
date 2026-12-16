@@ -9,10 +9,7 @@ import type {
   WalkthroughEmailKind,
   WalkthroughEmailState,
 } from "@/infrastructure/stripe/client";
-import type {
-  walkthroughBookingEmail,
-  walkthroughPaymentEmail,
-} from "@/modules/notification/email/walkthrough";
+import type { WalkthroughEmailTemplates } from "@/modules/notification";
 import { walkthroughInvite } from "./calendar-invite";
 
 type Payment = {
@@ -32,10 +29,7 @@ export class ShoppingWalkthroughEmailDelivery {
     private readonly sender: Pick<ResendClient, "send">,
     private readonly stripe: Pick<StripeCheckoutClient, "recordWalkthroughEmail">,
     private readonly senderConfig: () => { from: string; replyTo: string },
-    private readonly templates: {
-      payment: typeof walkthroughPaymentEmail;
-      booking: typeof walkthroughBookingEmail;
-    },
+    private readonly templates: WalkthroughEmailTemplates,
     private readonly logger: Pick<Logger, "error">,
     private readonly now = () => Date.now(),
   ) {}
