@@ -1,31 +1,38 @@
-import { spawn } from "node:child_process";
-import { once } from "node:events";
 import { access, copyFile, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
-import { createServer } from "node:net";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { setTimeout as delay } from "node:timers/promises";
-import { requirePassingTap, withDisposablePostgres } from "../integration/disposable-postgres.ts";
-import {
-  BOOKING_FIXTURE_PROOF,
-  STRIPE_FIXTURE_SIGNING_SECRET,
-  startStudyAbroadProviders,
-  TEST_INVITE,
-} from "./study-abroad-providers.mjs";
+import { withDisposablePostgres } from "../integration/disposable-postgres.ts";
+import { runPortfolioBrowserSession } from "./portfolio-browser-session.mjs";
 
-async function freePort() {
-  const socket = createServer();
+const browserTests = [
+  "tests/e2e/portfolio.test.ts",
+  "tests/e2e/assessment-checkout.test.ts",
+  "tests/e2e/study-abroad.test.ts",
+];
 
-  socket.listen(0, "127.0.0.1");
-  await once(socket, "listening");
-  const port = socket.address().port;
-
-  await new Promise((resolve, reject) =>
-    socket.close((error) => (error ? reject(error) : resolve())),
-  );
-
-  return port;
-}
+const browserFixtures = [
+  ...browserTests,
+  "tests/e2e/assessment-checkout-fixture.ts",
+  "tests/e2e/assessment-checkout-start.ts",
+  "tests/e2e/assessment-legacy-checkout.ts",
+  "tests/e2e/booking-browser.ts",
+  "tests/e2e/booking-calendar-provider.mjs",
+  "tests/e2e/booking-content-provider.mjs",
+  "tests/e2e/booking-fixture-control.mjs",
+  "tests/e2e/booking-payment-provider.mjs",
+  "tests/e2e/booking-provider-fixtures.mjs",
+  "tests/e2e/browser.config.ts",
+  "tests/e2e/fixtures/portfolio-clip.webm",
+  "tests/e2e/homepage.mjs",
+  "tests/e2e/study-abroad-booking-journey.ts",
+  "tests/e2e/study-abroad-browser-journey.ts",
+  "tests/e2e/study-abroad-providers.mjs",
+  "tests/e2e/work.mjs",
+  "tests/e2e/work-catalogue-journey.mjs",
+  "tests/e2e/work-media-journey.mjs",
+  "tests/e2e/work-navigation-journey.mjs",
+  "tests/integration/disposable-target.ts",
+];
 
 export async function browserPrerequisites() {
   try {
@@ -46,10 +53,6 @@ export async function runStagedPortfolio(fixture, mode = "all") {
   const temporary = await mkdtemp("/tmp/freemancodz-browser-");
 
   const app = join(temporary, "app");
-
-  const counts = { tests: 0, pass: 0, fail: 0, skipped: 0, cancelled: 0 };
-
-  let bookingProviders;
 
   try {
     const environment = {
@@ -89,16 +92,7 @@ export async function runStagedPortfolio(fixture, mode = "all") {
       "generate",
     ]);
     if (mode !== "build-only") {
-      for (const file of [
-        "tests/e2e/portfolio.test.ts",
-        "tests/e2e/study-abroad.test.ts",
-        "tests/e2e/study-abroad-providers.mjs",
-        "tests/e2e/fixtures/portfolio-clip.webm",
-        "tests/e2e/homepage.mjs",
-        "tests/e2e/work.mjs",
-        "tests/e2e/browser.config.ts",
-        "tests/integration/disposable-target.ts",
-      ]) {
+      for (const file of browserFixtures) {
         await mkdir(join(app, file, ".."), { recursive: true });
         await copyFile(resolve(file), join(app, file));
       }
@@ -119,130 +113,8 @@ export async function runStagedPortfolio(fixture, mode = "all") {
       return { code: 0 };
     }
 
-    const port = await freePort();
-
-    const origin = `http://127.0.0.1:${port}`;
-
-    bookingProviders = await startStudyAbroadProviders();
-
-    const browserEnvironment = {
-      ...environment,
-      FREEMANCODZ_FIXTURE_APP_ORIGIN: origin,
-      HOMEPAGE_URL: origin,
-      STUDY_ABROAD_FIXTURE_ORIGIN: bookingProviders.origin,
-      STUDY_ABROAD_FIXTURE_INVITE: TEST_INVITE,
-    };
-
-    const server = spawn(
-      process.execPath,
-      [
-        "--import",
-        "./tests/e2e/study-abroad-providers.mjs",
-        "node_modules/next/dist/bin/next",
-        "start",
-        "--hostname",
-        "127.0.0.1",
-        "--port",
-        String(port),
-      ],
-      {
-        cwd: app,
-        env: {
-          ...browserEnvironment,
-          AIRTABLE_TOKEN: "fixture",
-          BLOB_READ_WRITE_TOKEN: "vercel_blob_rw_bookingfixture_fixture",
-          VERCEL_BLOB_API_URL: `${bookingProviders.origin}/blob`,
-          GOOGLE_CLIENT_ID: "fixture",
-          GOOGLE_CLIENT_SECRET: "fixture",
-          GOOGLE_REFRESH_TOKEN: "fixture",
-          GOOGLE_CALENDAR_ID: "fixture-booking",
-          VERCEL: "1",
-          STRIPE_SECRET_KEY: "sk_test_disposable_fixture_only",
-          STRIPE_WEBHOOK_SECRET: STRIPE_FIXTURE_SIGNING_SECRET,
-          RESEND_API_KEY: "disposable-resend-fixture",
-          RESEND_FROM_EMAIL: "Freemancodz <sender@example.test>",
-          RATE_LIMIT_HMAC_SECRET: BOOKING_FIXTURE_PROOF,
-        },
-        stdio: ["ignore", "pipe", "pipe"],
-      },
-    );
-
-    let serverOutput = "";
-
-    server.stdout.on("data", (chunk) => {
-      serverOutput += chunk;
-    });
-    server.stderr.on("data", (chunk) => {
-      serverOutput += chunk;
-    });
-    const exited = once(server, "exit");
-
-    try {
-      let ready = false;
-
-      for (let attempt = 0; attempt < 100; attempt++) {
-        try {
-          const response = await fetch(`${origin}/images/__engineering_fixture.json`, {
-            redirect: "error",
-            signal: AbortSignal.timeout(1000),
-          });
-
-          ready =
-            response.ok && (await response.json()).fixture === environment.FREEMANCODZ_FIXTURE_ID;
-        } catch {
-          /* Bound local startup polling only. */
-        }
-
-        if (ready || server.exitCode !== null) {
-          break;
-        }
-
-        await delay(200);
-      }
-
-      if (!ready) {
-        throw new Error("Fixture Next HTTP server did not become ready.");
-      }
-
-      for (const files of [["tests/e2e/portfolio.test.ts", "tests/e2e/study-abroad.test.ts"]]) {
-        const output = await command(
-          `Browser ${files.join(",")}`,
-          process.execPath,
-          [
-            "--conditions=react-server",
-            "--import",
-            "tsx",
-            "--test",
-            "--test-reporter=tap",
-            "--test-concurrency=1",
-            ...files,
-          ],
-          app,
-          browserEnvironment,
-        );
-
-        const summary = requirePassingTap(output);
-
-        for (const field of Object.keys(counts)) {
-          counts[field] += summary[field];
-        }
-
-        console.log(
-          `Browser assertions: ${summary.pass}/${summary.tests} passed; zero skips or cancellations.`,
-        );
-      }
-    } finally {
-      server.kill("SIGTERM");
-      const timer = setTimeout(() => server.kill("SIGKILL"), 5000);
-
-      await exited;
-      clearTimeout(timer);
-      process.stdout.write(fixture.redact(serverOutput));
-    }
-
-    return { code: 0, counts };
+    return await runPortfolioBrowserSession({ app, environment, fixture, command, browserTests });
   } finally {
-    await bookingProviders?.close();
     await rm(temporary, { recursive: true, force: true });
     console.log("Only the task-created browser staging directory was removed.");
   }
