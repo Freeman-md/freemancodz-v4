@@ -46,16 +46,8 @@
 
 @media (max-width: 690px) {
   .workflow-cases {
-    --workflow-card-width: min(85vw, 560px);
+    --carousel-card-width: min(85vw, 560px);
   }
-  .workflow-cases-header {
-    flex-wrap: wrap;
-    gap: 15px;
-  }
-  .workflow-cases-controls {
-    margin-inline-start: auto;
-  }
-
   .workflow-case-visual {
     block-size: clamp(217px, 60vw, 345px);
   }
@@ -86,9 +78,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .workflow-cases-rail {
-    scroll-behavior: auto;
-  }
   .workflow-case-replay {
     display: none;
   }
@@ -98,7 +87,6 @@
     animation: none;
   }
 
-  .workflow-cases-controls button,
   .workflow-case-dialog-close,
   .workflow-case-preview {
     transition: none;

@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { outreachImpactDefaults, type OutreachImpactInput } from "./outreach-impact";
 import { ScrollOutreachReveal, StackedOutreachReveal } from "./OutreachReveal";
 import { ScrollCapabilities, StackedCapabilities } from "./OutreachCapabilities";
 import { ScrollConvergence, StackedConvergence } from "./OutreachConvergence";
+import { useSceneFragment } from "./use-scene-fragment";
 
 const sceneQuery = "(prefers-reduced-motion: no-preference)";
 
@@ -27,28 +28,9 @@ function useSceneMode() {
 export function OutreachStory() {
   const sceneMode = useSceneMode();
 
-  const correctedLandingPosition = useRef(false);
-
   const [inputs, setInputs] = useState(outreachImpactDefaults);
 
-  useEffect(() => {
-    if (sceneMode === "server" || correctedLandingPosition.current) {
-      return;
-    }
-
-    const frame = requestAnimationFrame(() => {
-      correctedLandingPosition.current = true;
-
-      // The scroll scenes expand after hydration and move the offer sections below their initial anchors.
-      const id = window.location.hash.slice(1);
-
-      if (sceneMode === "scroll" && (id === "workflow-assessment" || id === "outreach-toolkit")) {
-        document.getElementById(id)?.scrollIntoView({ behavior: "instant" });
-      }
-    });
-
-    return () => cancelAnimationFrame(frame);
-  }, [sceneMode]);
+  useSceneFragment(sceneMode);
 
   function onInputChange(input: OutreachImpactInput, value: string) {
     setInputs((previous) => ({ ...previous, [input]: value }));

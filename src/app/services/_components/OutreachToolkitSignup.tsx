@@ -6,16 +6,24 @@ import { outreachToolkit } from "@/modules/composition";
 import { registerOutreachToolkit } from "../_actions/register-toolkit";
 import { OutreachToolkitForm } from "./OutreachToolkitForm";
 
-async function OutreachToolkitSignupMilestoneValue() {
+async function OutreachToolkitSignupCount() {
   await connection();
 
-  try {
-    return await outreachToolkit.getPublishedSignupMilestone(new Date());
-  } catch {
-    logger.error("outreach_toolkit.signup_milestone_unavailable");
+  const count = await outreachToolkit.getPublishedSignupCount(new Date()).catch(() => {
+    logger.error("outreach_toolkit.signup_count_unavailable");
 
-    return outreachToolkit.signupMilestoneBaseline;
+    return null;
+  });
+
+  if (!count) {
+    return null;
   }
+
+  return (
+    <p className="outreach-toolkit-badge outreach-toolkit-signups">
+      <UsersRound size={15} aria-hidden="true" /> <span>{count}+ signups</span>
+    </p>
+  );
 }
 
 export function OutreachToolkitSignup() {
@@ -37,15 +45,9 @@ export function OutreachToolkitSignup() {
           <p className="outreach-toolkit-badge">
             <Clock3 size={15} aria-hidden="true" /> Ready in 48 hours
           </p>
-          <p className="outreach-toolkit-badge outreach-toolkit-signups">
-            <UsersRound size={15} aria-hidden="true" />
-            <span>
-              <Suspense fallback={outreachToolkit.signupMilestoneBaseline}>
-                <OutreachToolkitSignupMilestoneValue />
-              </Suspense>
-              + signups
-            </span>
-          </p>
+          <Suspense fallback={null}>
+            <OutreachToolkitSignupCount />
+          </Suspense>
         </div>
         <OutreachToolkitForm registerAction={registerOutreachToolkit} />
       </div>

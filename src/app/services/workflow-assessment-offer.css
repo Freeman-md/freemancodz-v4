@@ -32,7 +32,6 @@
       transparent 54%
     ),
     var(--stage);
-  scroll-margin-block-start: var(--outreach-sticky-top);
 }
 
 .workflow-assessment-intro {

@@ -126,7 +126,7 @@ summary {
   touch-action: manipulation;
 }
 html:has(.public-site) {
-  scroll-padding-top: max(92px, calc(env(safe-area-inset-top) + 76px));
+  scroll-padding-top: calc(var(--site-header-top) + var(--site-nav-height) + 18px);
 }
 
 @media (prefers-reduced-motion: reduce) {

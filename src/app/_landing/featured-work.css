@@ -1,0 +1,199 @@
+.featured-work {
+  --carousel-gutter: max(var(--page-gutter), calc((100% - var(--page-max-width)) / 2));
+  --carousel-card-width: clamp(480px, 66vw, 780px);
+  padding-block: clamp(68px, 10vw, 140px);
+  background: var(--stage);
+  color: var(--ink);
+}
+
+.featured-work h2 {
+  max-inline-size: 24ch;
+  margin: 0;
+  font-size: clamp(37px, 5.3vw, 76px);
+  font-weight: 400;
+  letter-spacing: -0.064em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+.featured-work-previous-project:not(:target) {
+  display: none;
+}
+
+.featured-work-previous-project:target {
+  margin-inline-end: 1.5rem;
+}
+
+.featured-work-visual {
+  --example-tint: #c7f2da;
+  --example-ink: #183d34;
+  display: grid;
+  min-block-size: clamp(222px, 35vw, 345px);
+  place-items: center;
+  padding: clamp(12px, 3vw, 32px);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: clamp(16px, 2vw, 27px);
+  background:
+    radial-gradient(color-mix(in srgb, var(--example-ink) 18%, transparent) 1px, transparent 1px)
+      center / 18px 18px,
+    linear-gradient(
+      148deg,
+      color-mix(in srgb, white 70%, var(--example-tint)),
+      var(--example-tint)
+    );
+  color: var(--example-ink);
+}
+
+.featured-work-visual[data-example="pay4me-withradius"] {
+  --example-tint: #d3dfff;
+  --example-ink: #263864;
+}
+
+.featured-work-visual[data-example="study-abroad-workflow"] {
+  --example-tint: #fde2bb;
+  --example-ink: #513327;
+}
+
+.featured-work-demo {
+  display: grid;
+  gap: 10px;
+  width: min(100%, 388px);
+  padding: clamp(12px, 2.4vw, 22px);
+  border: 1px solid white;
+  border-radius: 16px;
+  background: #fffc;
+  box-shadow: 0 20px 44px color-mix(in srgb, var(--example-ink) 17%, transparent);
+  font-size: clamp(10px, 1.5vw, 14px);
+}
+
+.featured-work-demo-label,
+.featured-work-demo-result,
+.featured-shopping-preferences,
+.featured-booking-slots {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.featured-work-demo-label,
+.featured-work-demo-result {
+  font-weight: 600;
+}
+
+.featured-work-demo-result {
+  margin: 0;
+  padding: 7px 9px;
+  border-radius: 7px;
+  background: var(--example-tint);
+}
+
+.featured-work-demo-result span {
+  margin-inline-start: auto;
+  text-align: end;
+}
+
+.featured-shopping-preferences span,
+.featured-booking-slots span {
+  padding: 3px 8px;
+  border: 1px solid color-mix(in srgb, var(--example-ink) 25%, transparent);
+  border-radius: 99px;
+}
+
+.featured-shopping-options,
+.featured-payment-currencies {
+  display: grid;
+  align-items: stretch;
+  gap: 7px;
+}
+
+.featured-shopping-options {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.featured-shopping-option,
+.featured-payment-currencies > div {
+  display: grid;
+  gap: 3px;
+  padding: 6px;
+  border: 1px solid color-mix(in srgb, var(--example-ink) 16%, transparent);
+  border-radius: 8px;
+  background: white;
+}
+
+.featured-shopping-option {
+  justify-items: center;
+  text-align: center;
+}
+
+.featured-shopping-option::before {
+  width: 22px;
+  height: 25px;
+  margin-block: 4px 2px;
+  border-block-start: 4px solid currentColor;
+  border-radius: 3px 3px 6px 6px;
+  background: #e9bb7e;
+  content: "";
+}
+
+.featured-shopping-option[data-bottle="citrus"]::before {
+  background: #a5dbc1;
+}
+
+.featured-shopping-option[data-bottle="rose"]::before {
+  background: #f1bbc9;
+}
+
+.featured-shopping-match {
+  border-color: var(--example-ink);
+  background: var(--example-tint);
+}
+
+.featured-payment-currencies {
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+}
+
+.featured-payment-currencies strong {
+  font-size: 1.6em;
+  line-height: 1.1;
+}
+
+.featured-payment-review,
+.featured-booking-enquiry {
+  margin: 0;
+}
+
+.featured-booking-slots .featured-booking-time {
+  background: var(--example-ink);
+  color: white;
+}
+
+.featured-work-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 4px 14px;
+  padding: 14px 2px 0;
+}
+
+.featured-work-caption h3 {
+  margin: 0;
+  font-size: clamp(18px, 2.8vw, 30px);
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+
+.featured-work-caption p {
+  max-inline-size: 52ch;
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: clamp(13px, 1.5vw, 16px);
+}
+
+@media (max-width: 690px) {
+  .featured-work {
+    --carousel-card-width: min(85vw, 530px);
+  }
+}

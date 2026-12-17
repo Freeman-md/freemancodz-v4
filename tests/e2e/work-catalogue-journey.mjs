@@ -4,14 +4,15 @@ import { homepageUrl as base } from "./browser.config.ts";
 const documentReady = { waitUntil: "domcontentloaded" };
 
 const orderedTitles = [
-  "JPScents",
-  "Debby Art & Prints",
-  "Pay4Me / WithRadius",
-  "Email PA",
-  "Across the Horizon",
-  "Interface Studies",
-  "Email Sequencer",
-  "Self-Healing Backend Ops",
+  "Intelligent e-commerce for your business.",
+  "Turn creative enquiries into clear briefs.",
+  "Payments that work across borders.",
+  "From enquiry to booked appointment.",
+  "Keep important email updates in one place.",
+  "Sell resources and consultations from one site.",
+  "Make everyday interfaces easier to use.",
+  "Review and send outreach from one queue.",
+  "Test how a backend recovers from faults.",
 ];
 
 async function assertFocused(locator) {
@@ -42,8 +43,8 @@ export async function exerciseWorkCatalogue(page, phone, click) {
 
   for (const [name, expected] of [
     ["All", orderedTitles],
-    ["Explorations", orderedTitles.slice(5)],
-    ["Real projects", orderedTitles.slice(0, 5)],
+    ["Explorations", orderedTitles.slice(6)],
+    ["Real projects", orderedTitles.slice(0, 6)],
     ["All", orderedTitles],
   ]) {
     const filter = page.getByRole("button", { name, exact: true });

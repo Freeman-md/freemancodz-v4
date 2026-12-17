@@ -22,12 +22,12 @@ export const topics = [
   },
   {
     label: "AI assistants",
-    href: "#portfolio-assistant",
+    href: "/services#outreach-toolkit",
     image: "/images/landing/topics/ai-assistants.svg",
   },
   {
     label: "Client intake",
-    href: "#debby-art-prints",
+    href: "/work/debby-arts",
     image: "/images/landing/topics/intake.svg",
   },
   {
@@ -62,12 +62,12 @@ export const topics = [
   },
   {
     label: "Email PA",
-    href: "#email-pa",
+    href: "/work/email-pa",
     image: "/images/landing/topics/email-pa.svg",
   },
   {
     label: "Portfolio Assistant",
-    href: "#portfolio-assistant",
+    href: "/services#outreach-toolkit",
     image: "/images/landing/topics/portfolio-assistant.svg",
   },
   {

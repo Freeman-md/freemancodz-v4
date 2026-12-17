@@ -4,6 +4,7 @@ import { ServiceIntro } from "@/app/_components/service/ServiceIntro";
 import { OutreachStory } from "./_components/OutreachStory";
 import { OutreachToolkitSignup } from "./_components/OutreachToolkitSignup";
 import { ProspectOrbit } from "./_components/ProspectOrbit";
+import { SCENE_FRAGMENT_INIT } from "./_components/scene-fragments";
 import { WorkflowAssessment } from "./_components/WorkflowAssessment";
 import { WorkflowUseCases } from "./_components/WorkflowUseCases";
 import "./outreach.css";
@@ -26,6 +27,7 @@ export const metadata: Metadata = {
 export default function ServicesPage() {
   return (
     <div className="outreach-page site-sections site-full-bleed">
+      <script dangerouslySetInnerHTML={{ __html: SCENE_FRAGMENT_INIT }} />
       <section
         className="outreach-hero site-sections site-full-bleed"
         aria-labelledby="outreach-title"

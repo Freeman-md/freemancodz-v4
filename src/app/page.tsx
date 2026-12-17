@@ -21,7 +21,7 @@ export const dynamic = "error";
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function HomePage() {
-  const { profile, experience } = await publicPortfolioService.getHomepage();
+  const { profile, experience, featured } = await publicPortfolioService.getHomepage();
 
   const person = {
     "@context": "https://schema.org",
@@ -60,7 +60,7 @@ export default async function HomePage() {
         <TopicRail />
         <Process />
         <LandingOffers />
-        <Projects />
+        <Projects projects={featured} />
         <Results />
         <Faq />
         <Closing />

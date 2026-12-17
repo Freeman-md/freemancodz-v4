@@ -1,6 +1,8 @@
 .workflow-cases {
-  --workflow-gutter: max(var(--page-gutter), calc((100% - var(--page-max-width)) / 2));
-  --workflow-card-width: clamp(500px, 68vw, 900px);
+  --carousel-gutter: max(var(--page-gutter), calc((100% - var(--page-max-width)) / 2));
+  --carousel-card-width: clamp(500px, 68vw, 900px);
+  --carousel-line: var(--outreach-hairline);
+  --carousel-hover: var(--outreach-signal);
   min-inline-size: 0;
   padding-block: clamp(68px, 10vw, 144px) clamp(70px, 9vw, 128px);
   background:
@@ -10,18 +12,9 @@
       transparent 59%
     ),
     var(--canvas);
-  scroll-margin-block-start: var(--outreach-sticky-top);
 }
 
-.workflow-cases-header {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 24px;
-  margin-block-end: clamp(24px, 4vw, 48px);
-}
-
-.workflow-cases-header h2 {
+.workflow-cases .card-carousel-header h2 {
   max-inline-size: 24ch;
   margin: 0;
   color: var(--ink);
@@ -32,13 +25,6 @@
   text-wrap: balance;
 }
 
-.workflow-cases-controls {
-  display: flex;
-  flex: none;
-  gap: 8px;
-}
-
-.workflow-cases-controls button,
 .workflow-case-dialog-close {
   display: grid;
   inline-size: 46px;
@@ -54,34 +40,10 @@
     background-color 180ms ease;
 }
 
-.workflow-cases-controls button[aria-disabled="false"]:hover,
 .workflow-case-dialog-close:hover,
 .workflow-case-replay:hover {
   border-color: var(--accent);
   background: var(--outreach-signal);
-}
-
-.workflow-cases-controls button[aria-disabled="true"] {
-  opacity: 0.38;
-}
-
-.workflow-cases-rail {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: var(--workflow-card-width);
-  gap: clamp(12px, 1.55vw, 22px);
-  inline-size: 100%;
-  margin: 0;
-  padding: 7px
-    max(var(--workflow-gutter), calc(100% - var(--workflow-card-width) - var(--workflow-gutter)))
-    10px var(--workflow-gutter);
-  overflow-x: auto;
-  overscroll-behavior-inline: contain;
-  list-style: none;
-  scroll-behavior: smooth;
-  scroll-padding-inline-start: var(--workflow-gutter);
-  scroll-snap-type: inline mandatory;
-  scrollbar-width: none;
 }
 
 .workflow-case-card {
@@ -89,7 +51,6 @@
   display: grid;
   grid-template-rows: auto 1fr;
   min-inline-size: 0;
-  scroll-snap-align: start;
 }
 
 .workflow-case-preview {

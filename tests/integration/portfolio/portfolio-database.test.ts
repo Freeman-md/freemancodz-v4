@@ -32,13 +32,18 @@ test(
       assert.equal(await prisma.project.count(), 0);
       assert.deepEqual(await seed.run(baseline, true), preview);
       assert.ok((await seed.run(baseline, true)).every(({ change }) => change === "skip"));
-      assert.equal(await prisma.project.count(), 8);
+      assert.equal(await prisma.project.count(), 9);
       assert.equal(await site.findProject("portfolio-assistant"), null);
       assert.equal(await site.findProject("missing"), null);
       const home = await site.getHomepage();
 
       assert.equal(home.profile.name, "Freeman Madudili");
-      assert.equal(home.featured.length, 3);
+      assert.deepEqual(
+        home.featured.map(({ slug }) => slug),
+        ["jpscents", "pay4me-withradius", "study-abroad-workflow"],
+      );
+      assert.equal((await site.findProject("study-abroad-workflow"))?.study?.beforeUrl, null);
+      assert.ok(await site.findProject("across-the-horizon"));
       assert.equal(home.experience.length, 4);
       assert.equal(home.services.length, 2);
 
@@ -47,7 +52,7 @@ test(
         { ...baseline, projects: [], caseStudies: [], experience: [], services: [] },
         true,
       );
-      assert.equal(await prisma.project.count(), 8);
+      assert.equal(await prisma.project.count(), 9);
       await sql.query(
         "ALTER TABLE portfolio_project_case_studies ADD CHECK (outcome <> 'fixture rejects')",
       );

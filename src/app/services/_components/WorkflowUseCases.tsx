@@ -1,19 +1,16 @@
 "use client";
 
 import { track } from "@vercel/analytics";
-import { ArrowLeft, ArrowRight, RotateCcw, X } from "lucide-react";
-import { type UIEvent, useEffect, useRef, useState } from "react";
+import { RotateCcw, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { CardCarousel } from "@/app/_components/ui/CardCarousel";
 import { WorkflowUseCaseVisual } from "./WorkflowUseCaseVisuals";
 import { cases, WorkflowCaseCard, type WorkflowCase } from "./WorkflowCaseCard";
 
 export function WorkflowUseCases() {
-  const rail = useRef<HTMLUListElement>(null);
-
   const dialog = useRef<HTMLDialogElement>(null);
 
   const opener = useRef<HTMLButtonElement | null>(null);
-
-  const [active, setActive] = useState(0);
 
   const [expanded, setExpanded] = useState<WorkflowCase | null>(null);
 
@@ -24,32 +21,6 @@ export function WorkflowUseCases() {
       dialog.current.showModal();
     }
   }, [expanded]);
-
-  function browse(index: number) {
-    const list = rail.current;
-
-    const card = list?.children[index] as HTMLElement | undefined;
-
-    const first = list?.firstElementChild as HTMLElement | null | undefined;
-
-    if (!list || !card || !first) {
-      return;
-    }
-
-    list.scrollTo({ left: card.offsetLeft - first.offsetLeft });
-  }
-
-  function readScroll(event: UIEvent<HTMLUListElement>) {
-    const list = event.currentTarget;
-
-    const [first, second] = list.children as HTMLCollectionOf<HTMLElement>;
-
-    const step = second.offsetLeft - first.offsetLeft;
-
-    if (step > 0) {
-      setActive(Math.min(cases.length - 1, Math.max(0, Math.round(list.scrollLeft / step))));
-    }
-  }
 
   function showDemo(item: WorkflowCase, trigger: HTMLButtonElement) {
     opener.current = trigger;
@@ -69,43 +40,18 @@ export function WorkflowUseCases() {
       id="other-workflows"
       aria-labelledby="workflow-cases-heading"
     >
-      <header className="workflow-cases-header site-content">
-        <h2 id="workflow-cases-heading">But what if finding customers isn’t your problem?</h2>
-        <div className="workflow-cases-controls" role="group" aria-label="Browse workflow examples">
-          <button
-            type="button"
-            aria-label="Previous use case"
-            aria-controls="workflow-use-cases-list"
-            aria-disabled={active === 0}
-            onClick={() => browse(active - 1)}
-          >
-            <ArrowLeft size={21} aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            aria-label="Next use case"
-            aria-controls="workflow-use-cases-list"
-            aria-disabled={active === cases.length - 1}
-            onClick={() => browse(active + 1)}
-          >
-            <ArrowRight size={21} aria-hidden="true" />
-          </button>
-          <p className="sr-only" role="status">
-            Showing {cases[active].title}
-          </p>
-        </div>
-      </header>
-
-      <ul
+      <CardCarousel
+        heading={
+          <h2 id="workflow-cases-heading">But what if finding customers isn’t your problem?</h2>
+        }
         id="workflow-use-cases-list"
-        ref={rail}
-        className="workflow-cases-rail"
-        onScroll={readScroll}
+        itemLabel="use case"
+        titles={cases.map(({ title }) => title)}
       >
         {cases.map((item) => (
           <WorkflowCaseCard key={item.kind} item={item} onExpand={showDemo} />
         ))}
-      </ul>
+      </CardCarousel>
 
       <dialog
         ref={dialog}

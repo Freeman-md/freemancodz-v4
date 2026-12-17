@@ -2,10 +2,6 @@
   width: min(100%, 46rem);
 }
 
-.assessment-book-return #booking-status {
-  scroll-margin-block-start: calc(var(--site-header-top) + var(--site-nav-height) + 18px);
-}
-
 .assessment-book-receipt {
   display: grid;
   gap: 26px;

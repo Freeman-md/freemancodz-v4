@@ -22,6 +22,7 @@ test("the five editable inputs carry the approved baseline and stable service or
       "JPScents",
       "Debby Art & Prints",
       "Pay4Me / WithRadius",
+      "Study Abroad Workflow",
       "Email PA",
       "Across the Horizon",
       "Interface Studies",
@@ -31,9 +32,9 @@ test("the five editable inputs carry the approved baseline and stable service or
   );
   assert.deepEqual(
     seed.projects.filter(({ featured }) => featured).map(({ slug }) => slug),
-    ["jpscents", "debby-arts", "pay4me-withradius"],
+    ["jpscents", "pay4me-withradius", "study-abroad-workflow"],
   );
-  assert.equal(seed.projects.filter(({ kind }) => kind === "real-project").length, 5);
+  assert.equal(seed.projects.filter(({ kind }) => kind === "real-project").length, 6);
   assert.deepEqual(
     seed.caseStudies.map(({ projectSlug }) => projectSlug),
     seed.projects.map(({ slug }) => slug),

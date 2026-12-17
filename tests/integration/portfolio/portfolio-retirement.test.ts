@@ -117,7 +117,7 @@ test(
       const seed = new PortfolioSeedService(new PrismaPortfolioSeedRepository(prisma));
 
       await seed.run(baseline, true);
-      assert.equal(await prisma.project.count(), 9);
+      assert.equal(await prisma.project.count(), baseline.projects.length + 1);
       assert.equal(
         await prisma.project.findUnique({ where: { slug: "portfolio-assistant" } }),
         null,

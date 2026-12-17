@@ -6,6 +6,8 @@ import { runPortfolioBrowserSession } from "./portfolio-browser-session.mjs";
 
 const browserTests = [
   "tests/e2e/portfolio.test.ts",
+  "tests/e2e/public-navigation.test.ts",
+  "tests/e2e/toolkit-signup.test.ts",
   "tests/e2e/assessment-checkout.test.ts",
   "tests/e2e/study-abroad.test.ts",
 ];
@@ -23,6 +25,7 @@ const browserFixtures = [
   "tests/e2e/booking-provider-fixtures.mjs",
   "tests/e2e/browser.config.ts",
   "tests/e2e/fixtures/portfolio-clip.webm",
+  "tests/e2e/featured-work-touch.ts",
   "tests/e2e/homepage.mjs",
   "tests/e2e/study-abroad-booking-journey.ts",
   "tests/e2e/study-abroad-browser-journey.ts",
