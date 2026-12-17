@@ -12,6 +12,12 @@ type FeaturedProject = {
   summary: string;
 };
 
+const previousProjectLinks = [
+  { fragment: "debby-art-prints", slug: "debby-arts", title: "Debby Art & Prints" },
+  { fragment: "email-pa", slug: "email-pa", title: "Email PA" },
+  { fragment: "across-the-horizon", slug: "across-the-horizon", title: "Across the Horizon" },
+];
+
 export function Projects({ projects }: { projects: readonly FeaturedProject[] }) {
   const examples = projects.flatMap((project) =>
     isFeaturedWorkSlug(project.slug) ? [{ ...project, slug: project.slug }] : [],
@@ -45,6 +51,16 @@ export function Projects({ projects }: { projects: readonly FeaturedProject[] })
         ))}
       </CardCarousel>
       <div className="site-content">
+        {previousProjectLinks.map(({ fragment, slug, title }) => (
+          <Link
+            key={fragment}
+            id={fragment}
+            href={`/work/${slug}`}
+            className="case-study-link featured-work-previous-project"
+          >
+            Read the {title} case study <span aria-hidden="true">→</span>
+          </Link>
+        ))}
         <a href="#experience" className="case-study-link">
           Experience <span aria-hidden="true">→</span>
         </a>

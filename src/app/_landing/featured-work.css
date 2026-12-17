@@ -16,6 +16,14 @@
   text-wrap: balance;
 }
 
+.featured-work-previous-project:not(:target) {
+  display: none;
+}
+
+.featured-work-previous-project:target {
+  margin-inline-end: 1.5rem;
+}
+
 .featured-work-visual {
   --example-tint: #c7f2da;
   --example-ink: #183d34;

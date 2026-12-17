@@ -91,6 +91,23 @@ async function checkFooter(page: BookingPage) {
   await control.waitFor({ state: "hidden" });
 }
 
+async function checkPreviousProjectLinks(page: BookingPage) {
+  const previousProjects = [
+    ["debby-art-prints", "debby-arts"],
+    ["email-pa", "email-pa"],
+    ["across-the-horizon", "across-the-horizon"],
+  ];
+
+  for (const [fragment, slug] of previousProjects) {
+    await page.goto(`${homepageUrl}/#${fragment}`);
+    await belowHeader(page, fragment);
+    await page.reload();
+    await belowHeader(page, fragment);
+    await page.locator(`a#${fragment}`).click();
+    await page.waitForURL(`**/work/${slug}`);
+  }
+}
+
 async function checkExamples(page: BookingPage) {
   await page.goto(homepageUrl + "/#work");
   await belowHeader(page, "work");
@@ -171,6 +188,7 @@ for (const engine of ["chromium", "webkit"] as const) {
         await belowHeader(page, "workflow-assessment");
         await checkFooter(page);
         await checkExamples(page);
+        await checkPreviousProjectLinks(page);
         if (engine === "chromium") {
           await checkTouchSwipe(page);
         }
