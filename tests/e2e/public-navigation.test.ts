@@ -118,6 +118,17 @@ for (const engine of ["chromium", "webkit"] as const) {
       engine,
       { phone: engine === "webkit", desktopHeight: 900, reducedMotion: "no-preference" },
       async (page) => {
+        await page.goto(homepageUrl);
+        const flow = page.locator(".landing-flow");
+
+        assert.equal(await flow.getAttribute("data-animate"), null);
+        await flow.scrollIntoViewIfNeeded();
+        await page.waitForFunction(() =>
+          document.querySelector(".landing-flow")?.hasAttribute("data-animate"),
+        );
+        assert.equal(await flow.getByText("Enquiry").count(), 1);
+        assert.equal(await flow.getByText("Logged").count(), 1);
+        assert.equal(await flow.getByText("Review").count(), 1);
         await page.goto(homepageUrl + "/#services");
         await belowHeader(page, "services");
         await page.reload();

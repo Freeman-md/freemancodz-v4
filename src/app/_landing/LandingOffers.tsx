@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { WORKFLOW_REVIEW_BOOKING_PATH } from "@/contracts/workflow-review.contract";
+import { LandingFlow } from "./LandingFlow";
 
 export function LandingOffers() {
   return (
@@ -24,26 +25,7 @@ export function LandingOffers() {
             </Link>
           </div>
         </div>
-        <div
-          className="landing-flow"
-          aria-label="An enquiry arrives, is logged, and becomes a reply ready for review."
-        >
-          <div className="landing-flow-step">
-            <span>01</span>
-            <strong>Enquiry arrives</strong>
-            <small>New customer message</small>
-          </div>
-          <div className="landing-flow-step">
-            <span>02</span>
-            <strong>Details logged</strong>
-            <small>Added to your tracker</small>
-          </div>
-          <div className="landing-flow-step">
-            <span>03</span>
-            <strong>Reply ready</strong>
-            <small>For your review</small>
-          </div>
-        </div>
+        <LandingFlow />
       </div>
     </section>
   );
