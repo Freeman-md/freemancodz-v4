@@ -72,3 +72,57 @@ export function legacyCheckout({ startsAt, email }) {
     },
   };
 }
+
+export function issuedAssessment({ startsAt, email }) {
+  const details = {
+    attemptId: "00000000-0000-4000-8000-000000000024",
+    startsAt,
+    name: "Assessment Fixture",
+    email,
+    businessName: "Fixture Business",
+    website: "",
+    industry: "Design",
+    businessDescription: "Private fixture note",
+    challenge: "",
+  };
+
+  const eventId = createHash("sha256").update(`workflow-assessment:paid:${startsAt}`).digest("hex");
+
+  const amount = 10_000;
+
+  const currency = "gbp";
+
+  const proof = createHmac("sha256", BOOKING_FIXTURE_PROOF)
+    .update(
+      JSON.stringify([
+        "workflow-assessment-checkout",
+        eventId,
+        details.attemptId,
+        startsAt,
+        details.name,
+        email,
+        amount,
+        currency,
+        details.businessName,
+        details.website,
+        details.industry,
+        details.businessDescription,
+        details.challenge,
+      ]),
+    )
+    .digest("hex");
+
+  return {
+    id: "cs_test_disposable_fixture",
+    created: Math.floor(Date.now() / 1000),
+    amount,
+    currency,
+    metadata: {
+      ...details,
+      amount: String(amount),
+      eventId,
+      purpose: "workflow_assessment",
+      proof,
+    },
+  };
+}

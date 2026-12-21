@@ -3,7 +3,7 @@ import test from "node:test";
 import { assertDisposableApp } from "../integration/disposable-target";
 import { homepageUrl } from "./browser.config";
 import { withBookingBrowser } from "./booking-browser";
-import { startAssessmentCheckout } from "./assessment-checkout-start";
+import { checkFreeWorkflowReview } from "./workflow-review-journey";
 import { verifyLegacyCheckout } from "./assessment-legacy-checkout";
 import {
   bookingPath,
@@ -15,7 +15,7 @@ import {
 
 for (const engine of ["chromium", "webkit"] as const) {
   test(
-    `${engine}: assessment sales, Stripe Checkout and booking status`,
+    `${engine}: free Workflow Review and issued Stripe Checkout compatibility`,
     { timeout: 90_000 },
     async () => {
       await assertDisposableApp(homepageUrl);
@@ -26,19 +26,17 @@ for (const engine of ["chromium", "webkit"] as const) {
         engine,
         { phone, desktopHeight: 900, reducedMotion: phone ? "reduce" : "no-preference" },
         async (page) => {
-          const { started, availability, address } = await startAssessmentCheckout(page, engine);
+          const { startsAt, address } = await checkFreeWorkflowReview(page, engine);
 
-          await page.goto(inFixture(new URL(started.checkout.cancelUrl)));
-          await page.getByText(/You left Stripe Checkout/).waitFor();
-          await availability.waitFor();
+          await changeBookingFixture({
+            reset: true,
+            issuedAssessment: { startsAt, email: address },
+          });
+          const returned = new URL(bookingPath, homepageUrl);
 
-          const returned = new URL(
-            started.checkout.successUrl.replace("{CHECKOUT_SESSION_ID}", started.checkout.id),
-          );
-
-          assert.equal(returned.searchParams.get("session_id"), started.checkout.id);
-          assert.equal(returned.pathname, bookingPath);
-          assert.equal(returned.hash, "#booking-status");
+          returned.searchParams.set("checkout", "returned");
+          returned.searchParams.set("session_id", (await readBookingFixture()).checkout.id);
+          returned.hash = "booking-status";
 
           const returnPage = await page.goto(inFixture(returned));
 
@@ -59,8 +57,6 @@ for (const engine of ["chromium", "webkit"] as const) {
           await changeBookingFixture({ paid: true });
           await receipt.getByRole("heading", { name: "Payment received" }).waitFor();
           assert.deepEqual((await readBookingFixture()).writes, []);
-
-          const { startsAt } = started.checkout.metadata;
 
           if (phone) {
             await changeBookingFixture({

@@ -43,7 +43,7 @@ export async function bookingCalendarProvider(state, url, request, response) {
       if (event.summary !== "Study Abroad walkthrough call") {
         assert.match(
           event.summary,
-          /^(Personalised Workflow Assessment|Shopping Assistant walkthrough call)$/,
+          /^(Personalised Workflow Assessment|Shopping Assistant walkthrough call|Workflow Review)$/,
         );
         assert.equal(event.visibility, "private");
         assert.equal(event.guestsCanInviteOthers, false);

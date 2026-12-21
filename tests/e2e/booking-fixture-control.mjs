@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { legacyCheckout } from "./booking-provider-fixtures.mjs";
+import { issuedAssessment, legacyCheckout } from "./booking-provider-fixtures.mjs";
 import { requestJson, respond } from "./booking-provider-fixtures.mjs";
 
 export async function bookingFixtureControl(state, url, request, response) {
@@ -31,6 +31,11 @@ export async function bookingFixtureControl(state, url, request, response) {
       state.hideReadback = false;
       state.guestVersionConflict = false;
       state.invitePreconditions = 0;
+    }
+
+    if (input.issuedAssessment) {
+      assert.equal(state.checkout, null);
+      state.checkout = issuedAssessment(input.issuedAssessment);
     }
 
     if (input.legacyCheckout) {

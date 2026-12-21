@@ -7,6 +7,7 @@ test("proxy allows the homepage and working system routes", async () => {
   for (const path of [
     "/",
     "/services",
+    "/services-old",
     "/services/assessment/book",
     "/work",
     "/work/jpscents",
@@ -35,7 +36,7 @@ test("the retired Shopping Assistant offer redirects to the assessment section",
     assert.equal(response.status, 303, query);
     assert.equal(
       response.headers.get("location"),
-      "https://freeman.dev/services#workflow-assessment",
+      "https://freeman.dev/services-old#workflow-assessment",
     );
   }
 });
@@ -75,6 +76,7 @@ test("proxy redirects every other public page to the homepage", async () => {
     "/home-old",
     "/work-old",
     "/services/unknown",
+    "/services-old/unknown",
     "/about-old",
     "/demo/study-abroad/old-invite",
     "/unknown/nested-page",

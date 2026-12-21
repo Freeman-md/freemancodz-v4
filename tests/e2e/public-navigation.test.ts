@@ -38,7 +38,7 @@ async function checkDelayedFragment(page: BookingPage, scrollAway: boolean) {
   try {
     const scenario = scrollAway ? "interrupted" : "followed";
 
-    await page.goto(homepageUrl + `/services?fixture=${scenario}#outreach-toolkit`, {
+    await page.goto(homepageUrl + `/services-old?fixture=${scenario}#outreach-toolkit`, {
       waitUntil: "commit",
     });
     await belowHeader(page, "outreach-toolkit");
@@ -179,13 +179,12 @@ for (const engine of ["chromium", "webkit"] as const) {
         await page.goto(homepageUrl + "/services/assessment/book?checkout=returned#booking-status");
         await belowHeader(page, "booking-status");
         await page.goto(homepageUrl);
-        await page.getByRole("link", { name: "Explore the assessment" }).click();
-        await page.waitForURL("**/services#workflow-assessment");
-        await belowHeader(page, "workflow-assessment");
+        await page.getByRole("link", { name: "Book a free review" }).click();
+        await page.waitForURL("**/services/assessment/book");
         await page.goBack();
         assert.equal(new URL(page.url()).pathname, "/");
         await page.goForward();
-        await belowHeader(page, "workflow-assessment");
+        await page.getByRole("heading", { name: "Workflow Review", level: 1 }).waitFor();
         await checkFooter(page);
         await checkExamples(page);
         await checkPreviousProjectLinks(page);
