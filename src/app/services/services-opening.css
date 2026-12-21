@@ -1,0 +1,160 @@
+.services-opening {
+  --opening-header: calc(
+    var(--site-header-top) + var(--site-nav-height) + var(--service-nav-clearance)
+  );
+  --opening-height: max(540px, calc(100svh - var(--opening-header)));
+  --opening-title-size: clamp(45px, 5.5vw, 86px);
+  --opening-scroll-delay: 3950ms;
+  --opening-dot-size: 22px;
+  --opening-dot: color-mix(in srgb, var(--muted) 13%, transparent);
+  position: relative;
+  display: grid;
+  min-block-size: var(--opening-height);
+  min-inline-size: 0;
+  place-items: center;
+  isolation: isolate;
+  font-family: var(--font-lexend);
+}
+
+.services-opening::before,
+.services-opening::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  inset-block-start: calc(-1 * var(--opening-header));
+  pointer-events: none;
+  content: "";
+}
+
+.services-opening::before {
+  background:
+    radial-gradient(circle, var(--opening-dot) 0.7px, transparent 1px) 0 0 / var(--opening-dot-size)
+      var(--opening-dot-size),
+    radial-gradient(ellipse at 50% 28%, var(--stage), var(--canvas) 73%);
+}
+
+.services-opening::after {
+  background: radial-gradient(circle, var(--opening-dot) 0.7px, transparent 1px) 0 0 /
+    var(--opening-dot-size) var(--opening-dot-size);
+  mask-image: radial-gradient(ellipse at 50% 29%, #000 0%, transparent 66%);
+}
+
+.services-opening-heading {
+  position: relative;
+  z-index: 1;
+  inline-size: min(68%, 970px);
+  text-align: center;
+}
+
+.services-opening-heading h1 {
+  position: relative;
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--opening-title-size);
+  font-weight: 490;
+  letter-spacing: -0.075em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+.services-opening-heading h1 > span {
+  display: block;
+  animation: services-headline-beat 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.services-opening-heading h1 > span + span {
+  color: color-mix(in srgb, var(--accent) 72%, var(--ink));
+  animation-delay: 310ms;
+}
+
+@keyframes services-headline-beat {
+  from {
+    transform: translateY(9px);
+    opacity: 0;
+  }
+}
+
+.services-opening-controls {
+  position: absolute;
+  z-index: 2;
+  inset-block-end: 14px;
+  inset-inline-end: max(var(--page-gutter), env(safe-area-inset-right));
+  display: flex;
+  gap: 8px;
+}
+
+.services-opening-control {
+  display: inline-flex;
+  min-block-size: 44px;
+  align-items: center;
+  gap: 7px;
+  padding-inline: 13px;
+  border: 1px solid var(--line);
+  border-radius: 100vw;
+  background: var(--canvas);
+  color: var(--ink);
+  font-size: 12px;
+}
+
+.services-opening-control:hover {
+  border-color: var(--accent);
+}
+
+/* Visibility keeps the link out of sequential focus until its entrance starts. */
+.services-scroll-control {
+  animation: services-scroll-arrival 200ms ease-out var(--opening-scroll-delay) both;
+}
+
+.services-scroll-control svg {
+  animation: services-scroll-bob 850ms ease-in-out calc(var(--opening-scroll-delay) + 240ms) 3;
+}
+
+.services-opening[data-paused="true"] :is(.services-scroll-control, .services-scroll-control svg) {
+  animation-play-state: paused;
+}
+
+@keyframes services-scroll-arrival {
+  from {
+    visibility: hidden;
+    opacity: 0;
+  }
+  to {
+    visibility: visible;
+    opacity: 1;
+  }
+}
+
+@keyframes services-scroll-bob {
+  50% {
+    translate: 0 3px;
+  }
+}
+
+@media (max-width: 700px) {
+  .services-opening {
+    --opening-height: max(474px, calc(100svh - var(--opening-header)));
+    --opening-title-size: clamp(32px, 7vw, 48px);
+  }
+
+  .services-opening-heading {
+    inline-size: min(88%, 520px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .services-opening {
+    gap: clamp(30px, 6vw, 80px);
+    padding: clamp(44px, 8vw, 120px) var(--page-gutter);
+    padding-block-end: clamp(76px, 8vw, 120px);
+  }
+
+  .services-opening-heading h1 > span,
+  .services-scroll-control,
+  .services-scroll-control svg {
+    animation: none;
+  }
+
+  .services-motion-control {
+    display: none;
+  }
+}

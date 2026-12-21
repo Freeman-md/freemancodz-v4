@@ -90,8 +90,8 @@ export class WalkthroughBookingService {
 
       return { status: "reserved", event } as const;
     } catch {
-      // Calendar may have saved the event before its response was lost.
-      const event = await this.lookup(reservation.eventId);
+      // An unreadable event can still be a committed reservation.
+      const event = await this.lookup(reservation.eventId).catch(() => null);
 
       return event
         ? ({ status: "reserved", event } as const)

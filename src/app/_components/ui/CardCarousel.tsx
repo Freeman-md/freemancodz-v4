@@ -1,8 +1,15 @@
 "use client";
 
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { type KeyboardEvent, type ReactNode, useRef, useState } from "react";
+import type { ReactNode } from "react";
+import { type CarouselNavigation, useCardCarousel } from "./use-card-carousel";
 import "./card-carousel.css";
+
+type CarouselPlayback = CarouselNavigation & {
+  toggleMotion?: () => void;
+  announce: boolean;
+  settledIndex: number;
+};
 
 export function CardCarousel({
   children,
@@ -10,62 +17,19 @@ export function CardCarousel({
   id,
   itemLabel,
   titles,
+  playback,
 }: {
   children: ReactNode;
   heading: ReactNode;
   id: string;
   itemLabel: string;
   titles: readonly string[];
+  playback?: CarouselPlayback;
 }) {
-  const rail = useRef<HTMLUListElement>(null);
-
-  const [active, setActive] = useState(0);
-
-  function browse(index: number) {
-    const list = rail.current;
-
-    const card = list?.children.item(index) as HTMLElement | null | undefined;
-
-    const first = list?.firstElementChild as HTMLElement | null | undefined;
-
-    if (list && first && card) {
-      list.scrollTo({ left: card.offsetLeft - first.offsetLeft });
-    }
-  }
-
-  function readScroll() {
-    const list = rail.current;
-
-    if (!list || list.children.length < 2) {
-      return;
-    }
-
-    const [first, second] = list.children as HTMLCollectionOf<HTMLElement>;
-
-    const step = second.offsetLeft - first.offsetLeft;
-
-    if (step > 0) {
-      setActive(Math.min(titles.length - 1, Math.max(0, Math.round(list.scrollLeft / step))));
-    }
-  }
-
-  function onRailKey(event: KeyboardEvent<HTMLUListElement>) {
-    if (event.target !== event.currentTarget) {
-      return;
-    }
-
-    const destinations = {
-      ArrowLeft: active - 1,
-      ArrowRight: active + 1,
-      Home: 0,
-      End: titles.length - 1,
-    };
-
-    if (Object.hasOwn(destinations, event.key)) {
-      event.preventDefault();
-      browse(destinations[event.key as keyof typeof destinations]);
-    }
-  }
+  const { active, rail, settle, readScroll, onRailKey, previous, next } = useCardCarousel(
+    titles.length,
+    playback,
+  );
 
   return (
     <>
@@ -78,7 +42,7 @@ export function CardCarousel({
               aria-label={`Previous ${itemLabel}`}
               aria-controls={id}
               aria-disabled={active === 0}
-              onClick={() => browse(active - 1)}
+              onClick={previous}
             >
               <ArrowLeft size={21} aria-hidden="true" />
             </button>
@@ -87,12 +51,16 @@ export function CardCarousel({
               aria-label={`Next ${itemLabel}`}
               aria-controls={id}
               aria-disabled={active === titles.length - 1}
-              onClick={() => browse(active + 1)}
+              onClick={next}
             >
               <ArrowRight size={21} aria-hidden="true" />
             </button>
-            <p className="sr-only" role="status">
-              Showing {titles[active]}
+            <p
+              className="sr-only"
+              role="status"
+              aria-live={playback?.announce === false ? "off" : undefined}
+            >
+              Showing {titles[playback?.settledIndex ?? active]}
             </p>
           </div>
         )}
@@ -103,8 +71,21 @@ export function CardCarousel({
         id={id}
         ref={rail}
         tabIndex={0}
-        onKeyDown={onRailKey}
+        aria-keyshortcuts={playback?.toggleMotion ? "Space" : undefined}
+        onKeyDown={(event) => {
+          if (playback?.toggleMotion && event.key === " " && event.target === event.currentTarget) {
+            event.preventDefault();
+            if (!event.repeat) {
+              playback.toggleMotion();
+            }
+
+            return;
+          }
+
+          onRailKey(event);
+        }}
         onScroll={readScroll}
+        onScrollEnd={settle}
       >
         {children}
       </ul>

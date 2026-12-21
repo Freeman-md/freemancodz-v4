@@ -1,0 +1,85 @@
+.enquiry-walkthrough {
+  --ea-paper: light-dark(#fff, #102237);
+  --ea-paper-quiet: light-dark(#f6f9f8, #13283d);
+  --ea-ink: light-dark(#142333, #eef4fb);
+  --ea-secondary: light-dark(#46596a, #b6c6d5);
+  --ea-line: light-dark(#cddbdc, #37536a);
+  --ea-teal: light-dark(#08705b, #73e3c6);
+  --ea-teal-soft: light-dark(#e2f3ea, #173d39);
+  --ea-gmail: light-dark(#9e3939, #ffada8);
+  --ea-gmail-soft: light-dark(#fff0ee, #452b36);
+  --ea-purple: light-dark(#623b78, #dec4fa);
+  --ea-purple-soft: light-dark(#f3ebf7, #382c4c);
+  --ea-blue: light-dark(#215aa3, #afcfff);
+  --ea-blue-soft: light-dark(#e8f2fe, #19385a);
+  --ea-amber: light-dark(#755119, #f9d899);
+  --ea-amber-soft: light-dark(#f8f0dd, #423924);
+  --ea-mark-paper: light-dark(#fff, #e9f1f7);
+  --ea-gmail-mark: url("/images/services-tools/gmail.svg");
+  --ea-sheets-mark: url("/images/services-tools/google-sheets.svg");
+  --ea-slack-mark: url("/images/services-tools/slack.svg");
+  --ea-calendar-mark: url("/images/services-tools/google-calendar.svg");
+  padding-block: clamp(40px, 6vw, 78px);
+}
+.enquiry-walkthrough [hidden] {
+  display: none !important;
+}
+.enquiry-walkthrough .workflow-film {
+  container: workflow-film / inline-size;
+  display: grid;
+  min-width: 0;
+  width: 100%;
+  margin-inline: auto;
+  color: var(--ea-ink);
+  font-family: var(--font-lexend);
+}
+.enquiry-walkthrough .ea-heading {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 16px 12px 6px;
+  margin: 0;
+  color: var(--ea-ink);
+  font: 455 clamp(23px, 4.5cqi, 43px)/1.13 var(--font-lexend);
+  text-align: center;
+  letter-spacing: -0.052em;
+  text-wrap: balance;
+}
+.enquiry-walkthrough .ea-heading mark {
+  display: inline-block;
+  padding: 0.05em 0.19em 0.08em;
+  border-radius: 0.15em;
+  background: var(--ea-teal-soft);
+  color: var(--ea-teal);
+  font-weight: 525;
+}
+
+.enquiry-walkthrough .ea-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 0.76fr) 42px minmax(0, 1.17fr);
+  align-items: center;
+  width: min(100%, 845px);
+}
+.enquiry-walkthrough .ea-connector {
+  --icon-size: 25px;
+  display: grid;
+  place-items: center;
+  color: var(--ea-teal);
+}
+@container workflow-film (max-width: 608px) {
+  .enquiry-walkthrough .ea-pair {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    max-width: 440px;
+  }
+  .enquiry-walkthrough .ea-connector {
+    height: 26px;
+    transform: rotate(90deg);
+    --icon-size: 19px;
+  }
+}
+@container workflow-film (max-width: 375px) {
+  .enquiry-walkthrough .ea-heading {
+    font-size: 24px;
+  }
+}

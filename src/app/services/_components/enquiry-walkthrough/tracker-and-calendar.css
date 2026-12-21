@@ -1,0 +1,171 @@
+.enquiry-walkthrough .ea-sheet-row {
+  display: grid;
+  grid-template-columns: minmax(0, 0.77fr) minmax(0, 1.64fr) minmax(0, 1fr);
+  margin: 0;
+}
+.enquiry-walkthrough .ea-sheet-row > div + div {
+  border-inline-start: 1px solid var(--ea-line);
+}
+.enquiry-walkthrough .ea-sheet-row dt {
+  padding: 7px 9px;
+  border-block-end: 1px solid var(--ea-line);
+  background: var(--ea-paper-quiet);
+  color: var(--ea-secondary);
+  font-size: 11.5px;
+  font-weight: 590;
+}
+.enquiry-walkthrough .ea-sheet-row dd {
+  margin: 0;
+  padding: 9px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.enquiry-walkthrough .ea-sheet-row > div:first-child dd {
+  font-weight: 630;
+}
+.enquiry-walkthrough .ea-status {
+  --icon-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  align-self: start;
+  gap: 4px;
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 3px 6px;
+  border-radius: 5px;
+  font-size: 11.5px;
+  font-weight: 590;
+  line-height: 1.2;
+}
+.enquiry-walkthrough .ea-pending {
+  color: var(--ea-amber);
+  background: var(--ea-amber-soft);
+}
+.enquiry-walkthrough .ea-positive {
+  color: var(--ea-teal);
+  background: var(--ea-teal-soft);
+}
+.enquiry-walkthrough .ea-app-bar > .ea-status {
+  margin-inline-start: auto;
+}
+.enquiry-walkthrough .ea-alert {
+  display: grid;
+  gap: 10px;
+}
+.enquiry-walkthrough .ea-recipient {
+  --icon-size: 15px;
+  gap: 6px;
+  color: var(--ea-secondary);
+  font-size: 12px;
+  flex-wrap: wrap;
+}
+.enquiry-walkthrough .ea-recipient strong {
+  color: var(--ea-ink);
+}
+.enquiry-walkthrough .ea-slack-message {
+  display: grid;
+  gap: 9px;
+  padding: 11px;
+  border-inline-start: 3px solid var(--ea-purple);
+  border-radius: 0 7px 7px 0;
+  background: var(--ea-purple-soft);
+}
+.enquiry-walkthrough .ea-row-link {
+  --icon-size: 13px;
+  color: var(--ea-purple);
+  font-size: 12px;
+  font-weight: 580;
+}
+
+.enquiry-walkthrough .ea-calendar-view {
+  display: grid;
+  gap: 12px;
+  width: min(100%, 635px);
+}
+.enquiry-walkthrough .ea-request-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 8px 10px;
+  margin: 0;
+  border: 1px solid var(--ea-line);
+  border-radius: 8px;
+  background: var(--ea-paper);
+  color: var(--ea-secondary);
+  font-size: 12px;
+}
+.enquiry-walkthrough .ea-request-line span {
+  color: var(--ea-ink);
+  font-weight: 630;
+}
+.enquiry-walkthrough .ea-calendar-body {
+  display: grid;
+  gap: 12px;
+}
+.enquiry-walkthrough .ea-week {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border: 1px solid var(--ea-line);
+  border-radius: 7px;
+  overflow: hidden;
+}
+.enquiry-walkthrough .ea-week span {
+  display: grid;
+  place-items: center;
+  min-height: 38px;
+  font-size: 12px;
+  color: var(--ea-secondary);
+  background: var(--ea-paper-quiet);
+}
+.enquiry-walkthrough .ea-week span + span {
+  border-inline-start: 1px solid var(--ea-line);
+}
+.enquiry-walkthrough .ea-week .ea-day-focus[data-focused] {
+  background: var(--ea-blue-soft);
+  color: var(--ea-blue);
+  font-weight: 670;
+}
+.enquiry-walkthrough .ea-open-slot {
+  --icon-size: 18px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 8px 9px;
+  border: 1px solid color-mix(in srgb, var(--ea-blue) 34%, var(--ea-line));
+  border-radius: 8px;
+  background: var(--ea-blue-soft);
+  color: var(--ea-blue);
+  font-size: 13px;
+}
+.enquiry-walkthrough .ea-open-slot > svg {
+  flex: none;
+}
+.enquiry-walkthrough .ea-compact .ea-open-slot {
+  margin-block-start: 8px;
+}
+@container workflow-film (max-width: 375px) {
+  .enquiry-walkthrough .ea-sheet-row {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 3px;
+  }
+  .enquiry-walkthrough .ea-sheet-row > div {
+    display: grid;
+    grid-template-columns: minmax(0, 68px) minmax(0, 1fr);
+    align-items: start;
+  }
+  .enquiry-walkthrough .ea-sheet-row > div + div {
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--ea-line);
+  }
+  .enquiry-walkthrough .ea-sheet-row dt {
+    min-height: 100%;
+    box-sizing: border-box;
+    padding: 6px 7px;
+    border-block-end: 0;
+    border-inline-end: 1px solid var(--ea-line);
+  }
+  .enquiry-walkthrough .ea-sheet-row dd {
+    padding: 6px 7px;
+  }
+}

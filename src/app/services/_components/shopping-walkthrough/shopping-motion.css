@@ -1,0 +1,39 @@
+.shopping-walkthrough :is(.sw-flight, .sw-pointer) {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+.shopping-walkthrough .sw-flight {
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px 4px 5px;
+  border-radius: 7px;
+  border: 1px solid color-mix(in srgb, var(--sw-green) 45%, var(--sw-line));
+  background: var(--sw-green-soft);
+  color: var(--sw-green);
+  box-shadow: var(--sw-panel-shadow);
+  font-size: 12px;
+  font-weight: 620;
+  white-space: nowrap;
+}
+.shopping-walkthrough .sw-flight-photo {
+  width: 34px;
+  height: 23px;
+  border-radius: 4px;
+}
+.shopping-walkthrough .sw-pointer {
+  z-index: 4;
+  color: var(--sw-ink);
+  filter: drop-shadow(0 2px 2px var(--sw-line));
+}
+.shopping-walkthrough .sw-pointer svg {
+  width: 23px;
+  height: 23px;
+  fill: var(--sw-surface);
+}
+.shopping-walkthrough [data-pressed] {
+  transform: scale(0.93);
+}

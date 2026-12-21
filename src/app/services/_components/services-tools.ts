@@ -1,0 +1,17 @@
+export const servicesTools = [
+  ["chatgpt", "ChatGPT", "Draft and summarise"],
+  ["slack", "Slack", "Team messages"],
+  ["google-drive", "Google Drive", "Share files"],
+  ["outlook", "Outlook", "Work email"],
+  ["gmail", "Gmail", "Customer email"],
+  ["whatsapp", "WhatsApp", "Customer chats"],
+  ["clickup", "ClickUp", "Track tasks"],
+  ["google-sheets", "Google Sheets", "Shared trackers"],
+  ["google-calendar", "Google Calendar", "Schedule meetings"],
+  ["notion", "Notion", "Team docs"],
+  ["airtable", "Airtable", "Track records"],
+  ["microsoft-teams", "Microsoft Teams", "Calls and messages"],
+  ["telegram", "Telegram", "Get updates"],
+  ["shopify", "Shopify", "Manage orders"],
+  ["stripe", "Stripe", "Take payments"],
+] as const;

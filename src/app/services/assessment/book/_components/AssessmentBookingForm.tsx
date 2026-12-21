@@ -1,14 +1,12 @@
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarCheck2 } from "lucide-react";
 import type { FormEvent, RefObject } from "react";
+import { formatBookingTime } from "@/app/_components/booking/booking-format";
 import { BookingFieldError } from "@/app/_components/booking/components/BookingFieldError";
 import { SelectedSlotSummary } from "@/app/_components/booking/components/SelectedSlotSummary";
 import { WeeklySlots } from "@/app/_components/booking/components/WeeklySlots";
 import type { BookingAvailability } from "@/app/_components/booking/types";
 import { Button } from "@/app/_components/ui/Button";
-import {
-  WORKFLOW_ASSESSMENT_PRICE,
-  type WorkflowAssessmentDetails,
-} from "@/contracts/workflow-assessment.contract";
+import type { WorkflowReviewDetails } from "@/contracts/workflow-review.contract";
 import { fields, type FieldName } from "./assessment-booking-fields";
 
 export function AssessmentBookingForm({
@@ -26,12 +24,14 @@ export function AssessmentBookingForm({
   returnToDetails,
   selectSlot,
   refreshSlots,
-  pay,
+  confirm,
+  pending,
+  confirmed,
 }: {
   formId: string;
   heading: RefObject<HTMLHeadingElement | null>;
   step: "details" | "time";
-  details: WorkflowAssessmentDetails;
+  details: WorkflowReviewDetails;
   errors: Partial<Record<FieldName, string>>;
   availability: BookingAvailability | null;
   selected: string | null;
@@ -42,14 +42,35 @@ export function AssessmentBookingForm({
   returnToDetails: () => void;
   selectSlot: (startsAt: string) => void;
   refreshSlots: () => Promise<void>;
-  pay: () => Promise<void>;
+  confirm: () => Promise<void>;
+  pending: boolean;
+  confirmed: string | null;
 }) {
+  if (confirmed) {
+    return (
+      <div className="booking-panel" id="booking-status">
+        <div className="booking-shell assessment-book-receipt">
+          <div className="assessment-book-receipt-status" role="status">
+            <span className="assessment-book-receipt-mark">
+              <CalendarCheck2 size={26} aria-hidden="true" />
+            </span>
+            <h2 ref={heading} tabIndex={-1}>
+              Workflow Review booked
+            </h2>
+            <time dateTime={confirmed}>{formatBookingTime(confirmed, "Europe/London")}</time>
+            <p>Check your inbox for the Google Calendar invitation and Google Meet link.</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="booking-panel assessment-book-panel">
       <ol className="assessment-book-steps" aria-label="Booking steps">
         <li aria-current={step === "details" ? "step" : undefined}>Your details</li>
         <li aria-current={step === "time" ? "step" : undefined}>Choose a time</li>
-        <li>Stripe checkout</li>
+        <li>Confirm booking</li>
       </ol>
       {step === "details" ? (
         <form className="booking-shell assessment-book-form" onSubmit={chooseTime} noValidate>
@@ -62,39 +83,20 @@ export function AssessmentBookingForm({
 
               const error = errors[field.name];
 
-              const attributes = {
-                id,
-                name: field.name,
-                value: details[field.name],
-                required: !field.optional,
-                "aria-invalid": error ? true : undefined,
-                "aria-describedby": error ? `${id}-error` : undefined,
-              };
-
               return (
-                <div
-                  key={field.name}
-                  className={`booking-field${field.multiline ? " assessment-book-wide" : ""}`}
-                >
-                  <label htmlFor={id}>
-                    {field.label}
-                    {field.optional && <span className="booking-optional"> (optional)</span>}
-                  </label>
-                  {field.multiline ? (
-                    <textarea
-                      {...attributes}
-                      rows={2}
-                      onChange={(event) => updateField(field.name, event.target.value)}
-                    />
-                  ) : (
-                    <input
-                      {...attributes}
-                      type={field.type ?? "text"}
-                      inputMode={field.inputMode}
-                      autoComplete={field.autoComplete}
-                      onChange={(event) => updateField(field.name, event.target.value)}
-                    />
-                  )}
+                <div key={field.name} className="booking-field">
+                  <label htmlFor={id}>{field.label}</label>
+                  <input
+                    id={id}
+                    name={field.name}
+                    type={field.type}
+                    autoComplete={field.autoComplete}
+                    value={details[field.name]}
+                    required
+                    aria-invalid={error ? true : undefined}
+                    aria-describedby={error ? `${id}-error` : undefined}
+                    onChange={(event) => updateField(field.name, event.target.value)}
+                  />
                   <BookingFieldError id={`${id}-error`} message={error} />
                 </div>
               );
@@ -113,32 +115,39 @@ export function AssessmentBookingForm({
             <Button
               className="booking-button booking-button-quiet"
               type="button"
-              disabled={submitting}
+              disabled={submitting || pending}
               onClick={returnToDetails}
             >
               <ArrowLeft size={16} aria-hidden="true" /> Edit your details
             </Button>
           </div>
-          <div className="booking-shell assessment-book-calendar" inert={submitting}>
+          <div className="booking-shell assessment-book-calendar" inert={submitting || pending}>
             <WeeklySlots
               availability={availability}
               selected={selected}
               onSelect={selectSlot}
               onRetry={() => void refreshSlots()}
-              message={message}
+              message={null}
             />
           </div>
+          {message && (
+            <p className="assessment-book-notice" role="status">
+              {message}
+            </p>
+          )}
           {selected && availability?.status === "available" && (
             <SelectedSlotSummary startsAt={selected} timeZone={availability.timeZone}>
               <Button
                 className="booking-button assessment-book-primary"
                 type="button"
                 disabled={submitting}
-                onClick={pay}
+                onClick={confirm}
               >
                 {submitting
-                  ? "Opening Stripe Checkout…"
-                  : `Pay ${WORKFLOW_ASSESSMENT_PRICE} with Stripe`}
+                  ? "Checking your booking…"
+                  : pending
+                    ? "Check booking"
+                    : "Confirm free review"}
                 {!submitting && <ArrowRight size={16} aria-hidden="true" />}
               </Button>
             </SelectedSlotSummary>

@@ -20,7 +20,7 @@ export function OutreachToolkitForm({
     form: FormData,
   ) => Promise<OutreachToolkitSignupStatus>;
 }) {
-  const [status, submit, pending] = useActionState(registerAction, "idle", "/services");
+  const [status, submit, pending] = useActionState(registerAction, "idle", "/services-old");
 
   const [email, setEmail] = useState("");
 

@@ -1,9 +1,8 @@
 import Link from "next/link";
 import {
-  WORKFLOW_ASSESSMENT_PRICE,
-  WORKFLOW_ASSESSMENT_SECTION,
-  WORKFLOW_ASSESSMENT_TITLE,
-} from "@/contracts/workflow-assessment.contract";
+  WORKFLOW_REVIEW_BOOKING_PATH,
+  WORKFLOW_REVIEW_TITLE,
+} from "@/contracts/workflow-review.contract";
 
 export function LandingOffers() {
   return (
@@ -17,27 +16,27 @@ export function LandingOffers() {
         </Link>
         <article className="landing-offer">
           <div className="landing-offer-copy">
-            <h3 className="text-heading-xl text-ink">{WORKFLOW_ASSESSMENT_TITLE}</h3>
+            <h3 className="text-heading-xl text-ink">{WORKFLOW_REVIEW_TITLE}</h3>
             <p className="text-body-l">
-              We’ll look at how your business works and find three ways to spend less time on
-              repetitive work.
+              Bring one process you’d like to make easier. We’ll look at how it runs and where to
+              start.
             </p>
-            <Link className="landing-offer-link" href={WORKFLOW_ASSESSMENT_SECTION}>
-              Explore the assessment <span aria-hidden="true">→</span>
+            <Link className="landing-offer-link" href={WORKFLOW_REVIEW_BOOKING_PATH}>
+              Book a free review <span aria-hidden="true">→</span>
             </Link>
           </div>
           <dl className="landing-offer-facts text-body-m">
             <div>
               <dt>Session</dt>
-              <dd>Up to 60 minutes</dd>
+              <dd>30 minutes on Google Meet</dd>
             </div>
             <div>
               <dt>What you get</dt>
-              <dd>Three prioritised opportunities and a toolkit for each</dd>
+              <dd>A short written assessment of what’s worth changing</dd>
             </div>
             <div>
               <dt>Price</dt>
-              <dd>{WORKFLOW_ASSESSMENT_PRICE}</dd>
+              <dd>Free</dd>
             </div>
           </dl>
         </article>
@@ -48,7 +47,7 @@ export function LandingOffers() {
               Set up your own workflow for finding, qualifying and following up with prospects.
             </p>
           </div>
-          <Link className="landing-offer-link" href="/services#outreach-toolkit">
+          <Link className="landing-offer-link" href="/services-old#outreach-toolkit">
             Sign up for the toolkit <span aria-hidden="true">→</span>
           </Link>
         </div>

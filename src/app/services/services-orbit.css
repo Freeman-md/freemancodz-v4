@@ -1,0 +1,127 @@
+@property --services-orbit-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0turn;
+}
+
+@property --services-orbit-scale {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
+.services-tool-orbit {
+  --orbit-y: clamp(199px, 33svh, 345px);
+  position: absolute;
+  inset: 0;
+  container-type: inline-size;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+
+.services-tool {
+  /* Measure the orbit against the full-bleed track, with room for a moving tool and its label. */
+  --orbit-x: min(42cqi, 670px, calc(50cqi - 76px));
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: clamp(98px, 10vw, 126px);
+  translate: calc(-50% + cos(var(--services-orbit-angle)) * var(--orbit-x))
+    calc(-50% + sin(var(--services-orbit-angle)) * var(--orbit-y));
+  scale: var(--services-orbit-scale);
+  animation: services-tool-revolve 30s linear var(--orbit-delay) infinite;
+}
+
+.services-tool-mark {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  color: var(--ink);
+  font-size: clamp(11px, 1vw, 13px);
+  line-height: 1.15;
+  text-align: center;
+  text-wrap: balance;
+  animation: services-tool-arrival 245ms cubic-bezier(0.22, 1, 0.36, 1) var(--tool-reveal-delay)
+    both;
+}
+
+.services-tool-mark img {
+  inline-size: clamp(29px, 3.15vw, 44px);
+  block-size: clamp(29px, 3.15vw, 44px);
+  object-fit: contain;
+  filter: drop-shadow(0 2px 6px var(--shadow));
+}
+
+:root[data-theme="dark"] .services-tool-mark[data-tool="chatgpt"] img {
+  filter: invert(1);
+}
+
+@keyframes services-tool-revolve {
+  from {
+    --services-orbit-angle: 0turn;
+    --services-orbit-scale: 0.93;
+  }
+  50% {
+    --services-orbit-scale: 1.09;
+  }
+  to {
+    --services-orbit-angle: 1turn;
+    --services-orbit-scale: 0.93;
+  }
+}
+
+@keyframes services-tool-arrival {
+  from {
+    translate: 0 5px;
+    scale: 0.94;
+    opacity: 0;
+  }
+}
+
+@media (max-width: 1023px) {
+  .services-tool {
+    /* Side passes can exit the viewport while the upper and lower arcs clear the headline. */
+    --orbit-x: max(305px, 64cqi);
+  }
+
+  .services-tool-mark img {
+    inline-size: clamp(31px, 5vw, 44px);
+    block-size: clamp(31px, 5vw, 44px);
+  }
+}
+
+@media (max-width: 700px) {
+  .services-tool {
+    --orbit-y: calc(var(--opening-height) * 0.35);
+    inset-block-start: calc(50% - 18px);
+    inline-size: 112px;
+  }
+}
+
+.services-opening[data-paused="true"] :is(.services-tool, .services-tool-mark) {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .services-tool-orbit {
+    position: static;
+    display: grid;
+    inline-size: min(100%, 900px);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr));
+    gap: 20px 10px;
+  }
+
+  .services-tool {
+    position: static;
+    inline-size: auto;
+    translate: none;
+    opacity: 1;
+    animation: none;
+  }
+
+  .services-tool-mark {
+    animation: none;
+  }
+}

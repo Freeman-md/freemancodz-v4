@@ -1,0 +1,101 @@
+.shopping-flow .sa-history {
+  position: relative;
+  min-height: 0;
+}
+.shopping-flow .sa-view {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  gap: 13px;
+  padding: clamp(13px, 3.6cqi, 25px);
+}
+.shopping-flow .sa-view :is(h3, h4),
+.shopping-flow .sa-exit h3 {
+  margin: 0;
+  line-height: 1.1;
+  font-weight: 690;
+  letter-spacing: -0.025em;
+}
+.shopping-flow .sa-search-view {
+  justify-items: center;
+  gap: 14px;
+}
+.shopping-flow .sa-search-view h3 {
+  font-size: clamp(25px, 5.2cqi, 42px);
+}
+.shopping-flow .sa-rain,
+.shopping-flow .sa-empty-bag {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  color: var(--sa-accent);
+  background: var(--sa-accent-soft);
+}
+.shopping-flow .sa-rain {
+  --icon-size: 29px;
+}
+.shopping-flow .sa-search-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: min(100%, 408px);
+  box-sizing: border-box;
+  min-height: 46px;
+  padding: 5px 5px 5px 12px;
+  border: 1px solid var(--sa-line);
+  border-radius: 9px;
+  background: var(--sa-card);
+}
+.shopping-flow .sa-search-value {
+  flex: 1;
+  min-width: 0;
+  font-size: clamp(11px, 2.4cqi, 14px);
+}
+.shopping-flow .sa-search-value.is-empty {
+  color: var(--sa-soft-ink);
+}
+.shopping-flow .sa-caret {
+  display: inline-block;
+  width: 1px;
+  height: 0.9em;
+  margin-inline-start: 1px;
+  vertical-align: -0.08em;
+  background: currentColor;
+  opacity: 0;
+}
+.shopping-flow .sa-action {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 10px;
+  border-radius: 7px;
+  color: var(--sa-on-accent);
+  background: var(--sa-accent);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.25;
+}
+.shopping-flow .sa-search-action {
+  flex: none;
+}
+.shopping-flow .sa-query-line {
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 6px 10px;
+  border: 1px solid var(--sa-line);
+  border-radius: 8px;
+  background: var(--sa-card);
+  font-size: clamp(11px, 2.5cqi, 13px);
+  overflow-wrap: anywhere;
+}
+@container (max-width: 330px) {
+  .shopping-flow .sa-view {
+    padding-inline: 10px;
+  }
+}

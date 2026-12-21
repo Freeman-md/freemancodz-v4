@@ -1,0 +1,104 @@
+.services-closing {
+  --closing-accent: light-dark(#08705b, var(--accent));
+  container: services-closing / inline-size;
+  background: linear-gradient(180deg, var(--canvas), var(--stage) 74%);
+  color: var(--ink);
+  font-family: var(--font-lexend);
+  text-align: center;
+}
+
+.services-closing-inner {
+  display: grid;
+  place-items: center;
+  padding: clamp(52px, 8.6cqi, 96px) clamp(17px, 4.5cqi, 42px);
+}
+
+.services-closing-content {
+  display: grid;
+  justify-items: center;
+  width: min(100%, 755px);
+  min-width: 0;
+  gap: clamp(14px, 2.1cqi, 24px);
+}
+
+.services-closing-prompt {
+  margin: 0;
+  padding: 4px 10px;
+  border: 1px solid color-mix(in srgb, var(--closing-accent) 28%, transparent);
+  border-radius: 100vw;
+  background: color-mix(in srgb, var(--closing-accent) 8%, transparent);
+  color: var(--closing-accent);
+  font-size: 13px;
+  font-weight: 470;
+}
+
+.services-closing h2 {
+  max-width: 15.8ch;
+  margin: 0;
+  font: 430 clamp(33px, 6.65cqi, 72px)/1.045 var(--font-lexend);
+  letter-spacing: -0.06em;
+  text-wrap: balance;
+}
+
+.services-closing-copy {
+  width: min(100%, 53ch);
+  color: var(--muted);
+  font-size: clamp(15px, 1.85cqi, 18px);
+  line-height: 1.57;
+  text-wrap: pretty;
+}
+
+.services-closing-copy p + p {
+  margin-block-start: 11px;
+}
+
+.services-closing-action {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+
+.services-closing .services-closing-booking {
+  gap: 11px;
+  margin-block-start: 3px;
+  padding: 8px 22px;
+  font-weight: 560;
+}
+
+.services-closing-booking span {
+  font-size: 19px;
+  line-height: 1;
+}
+
+.services-closing-duration {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 470;
+  letter-spacing: 0.005em;
+}
+
+.services-closing-duration mark {
+  padding: 3px 6px 4px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--closing-accent) 8%, var(--stage));
+  color: var(--closing-accent);
+  font-weight: 550;
+}
+
+@container services-closing (max-width: 510px) {
+  .services-closing-inner {
+    padding-block: 48px 52px;
+  }
+
+  .services-closing h2 {
+    font-size: clamp(33px, 9.4cqi, 44px);
+  }
+
+  .services-closing-copy p + p {
+    margin-block-start: 10px;
+  }
+}

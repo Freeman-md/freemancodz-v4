@@ -41,9 +41,9 @@ const footerLinks = [
   },
 ];
 
-export function SiteFooter({ children }: { children?: ReactNode }) {
+export function SiteFooter({ children, id }: { children?: ReactNode; id?: string }) {
   return (
-    <footer className="site-footer">
+    <footer className="site-footer" id={id} tabIndex={id ? -1 : undefined}>
       <div className="site-content">
         <div className="site-footer-main">
           <div className="site-footer-brand">

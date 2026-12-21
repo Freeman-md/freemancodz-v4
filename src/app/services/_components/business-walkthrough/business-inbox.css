@@ -1,0 +1,65 @@
+.business-walkthrough .bw-receive {
+  max-width: 610px;
+}
+.business-walkthrough .bw-inbox-row {
+  display: grid;
+  grid-template-columns: auto max-content minmax(0, 1fr);
+  align-items: center;
+  gap: 9px;
+  padding: 10px 12px;
+  background: color-mix(in srgb, var(--bw-gmail-soft) 61%, var(--bw-paper));
+  border-block-end: 1px solid var(--bw-line);
+  font-size: 12px;
+}
+.business-walkthrough .bw-unread {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--bw-gmail);
+}
+.business-walkthrough .bw-inbox-row > span:last-child {
+  color: var(--bw-secondary);
+}
+.business-walkthrough .bw-open-mail {
+  padding: clamp(14px, 3.3cqi, 31px);
+}
+.business-walkthrough .bw-mail-person {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.business-walkthrough .bw-mail-person small {
+  display: block;
+  color: var(--bw-secondary);
+  font-size: 11px;
+}
+.business-walkthrough .bw-avatar {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 50%;
+  color: var(--bw-gmail);
+  background: var(--bw-gmail-soft);
+  font-size: 11px;
+  font-weight: 700;
+}
+.business-walkthrough .bw-received-copy {
+  margin: 18px 0 4px;
+  font-size: clamp(16px, 2.8cqi, 25px);
+  line-height: 1.32;
+  letter-spacing: -0.024em;
+  font-weight: 510;
+}
+.business-walkthrough .bw-open-mail .bw-file-chip {
+  margin-block-start: 9px;
+}
+@container workflow-film (max-width: 375px) {
+  .business-walkthrough .bw-inbox-row {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .business-walkthrough .bw-inbox-row > span:last-child {
+    grid-column: 2;
+  }
+}

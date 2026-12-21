@@ -1,0 +1,151 @@
+.operations-flow {
+  --bo-background: light-dark(#f3f5f5, #171c20);
+  --bo-paper: light-dark(#fff, #222a30);
+  --bo-text: light-dark(#17252d, #eff4f7);
+  --bo-secondary: light-dark(#4c5d65, #b8c6cd);
+  --bo-border: light-dark(#d5dfe2, #43515b);
+  --bo-accent: light-dark(#225a67, #a0d4df);
+  --bo-accent-base: light-dark(#e9f4f5, #263d45);
+  --bo-wait: light-dark(#725015, #f2ce8b);
+  --bo-wait-base: light-dark(#faf1de, #443920);
+  --bo-success: light-dark(#235d48, #ace0c7);
+  --bo-success-base: light-dark(#e6f4eb, #293e35);
+  --bo-cost: light-dark(#963b33, #ffb6a8);
+  --bo-cost-base: light-dark(#faebe6, #4d2f2b);
+  --bo-wood: light-dark(#bd8854, #d3a674);
+  --bo-wood-light: light-dark(#e4c299, #ac825c);
+  container-type: inline-size;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  padding-inline: 18px;
+  align-self: stretch;
+  color: var(--bo-text);
+  font:
+    400 14px/1.44 system-ui,
+    sans-serif;
+  position: relative;
+  min-block-size: 336px;
+  padding-block: 24px 66px;
+}
+
+.operations-flow .bo-scene-deck {
+  display: grid;
+  width: 100%;
+  min-block-size: 244px;
+  place-items: center;
+}
+
+.operations-flow .bo-category {
+  position: absolute;
+  inset: auto 10px 15px;
+  justify-self: center;
+  padding: 6px 11px;
+  border-radius: 6px;
+  border: 1px solid var(--bo-border);
+  background: var(--bo-paper);
+  color: var(--bo-text);
+  font-size: 13px;
+  font-weight: 650;
+  opacity: 0;
+  text-align: center;
+}
+
+.operations-flow:not([data-operations-animate]) .bo-category {
+  opacity: 1;
+}
+
+.operations-flow .bo-frame {
+  display: grid;
+  grid-area: 1 / 1;
+  justify-items: center;
+  width: min(100%, 612px);
+}
+
+.operations-flow .bo-frame:not([data-active]) {
+  visibility: hidden;
+}
+
+.operations-flow .bo-window {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  width: min(100%, 410px);
+  box-sizing: border-box;
+  padding: 14px;
+  border: 1px solid var(--bo-border);
+  border-radius: 11px;
+  background: var(--bo-paper);
+}
+
+.operations-flow .bo-wide {
+  width: min(100%, 487px);
+}
+
+.operations-flow :is(h3, p) {
+  margin: 0;
+}
+
+.operations-flow .bo-window h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.operations-flow .bo-pair,
+.operations-flow .bo-transfer,
+.operations-flow .bo-stack {
+  display: grid;
+  width: 100%;
+  gap: 12px;
+  align-items: center;
+}
+
+.operations-flow .bo-pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.operations-flow .bo-transfer {
+  grid-template-columns: minmax(0, 1fr) 22px minmax(0, 1fr);
+}
+
+.operations-flow .bo-pair > .bo-window,
+.operations-flow .bo-transfer > .bo-window {
+  width: 100%;
+}
+
+.operations-flow .bo-drawings {
+  align-items: stretch;
+}
+
+.operations-flow .bo-arrow {
+  display: grid;
+  place-items: center;
+  color: var(--bo-accent);
+}
+
+.operations-flow svg {
+  width: var(--icon-size, 16px);
+  height: var(--icon-size, 16px);
+  flex: none;
+}
+
+@media (max-width: 690px) {
+  .operations-flow {
+    padding-block: 18px 54px;
+  }
+}
+
+.operations-flow[data-operations-animate] {
+  animation: operations-pass var(--operations-duration) linear both;
+  animation-play-state: var(--handoff-clock);
+}
+
+@keyframes operations-pass {
+  to {
+    --operations-complete: 1;
+  }
+}

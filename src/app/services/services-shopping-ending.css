@@ -1,0 +1,37 @@
+.shopping-flow .sa-exit {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  text-align: center;
+  pointer-events: none;
+}
+.shopping-flow .sa-empty-bag {
+  --icon-size: 38px;
+  width: 88px;
+  height: 88px;
+  margin-block-end: 6px;
+  background: var(--sa-warning-soft);
+  color: var(--sa-warning);
+}
+.shopping-flow .sa-empty-bag > span {
+  position: absolute;
+  inset-inline-end: 12px;
+  inset-block-end: 11px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--sa-card);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 20px;
+}
+.shopping-flow .sa-exit h3 {
+  font-size: 25px;
+}
+.shopping-flow .sa-exit p {
+  margin: 0;
+  color: var(--sa-soft-ink);
+}

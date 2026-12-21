@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { WORKFLOW_ASSESSMENT_SECTION } from "@/contracts/workflow-assessment.contract";
+import { WORKFLOW_REVIEW_BOOKING_PATH } from "@/contracts/workflow-review.contract";
 import { SectionHeading } from "./SectionHeading";
 import { SectionReveal } from "./SectionReveal";
 import "./services.css";
@@ -30,8 +30,8 @@ export function Services({ services }: { services: readonly ServiceCard[] }) {
               ))}
             </ul>
             {service.key === "automation-ai" && (
-              <Link className="home-service-assessment-link" href={WORKFLOW_ASSESSMENT_SECTION}>
-                Explore the workflow assessment
+              <Link className="home-service-assessment-link" href={WORKFLOW_REVIEW_BOOKING_PATH}>
+                Book a free review
               </Link>
             )}
           </article>

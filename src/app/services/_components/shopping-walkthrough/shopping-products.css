@@ -1,0 +1,66 @@
+.shopping-walkthrough .sw-products {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.shopping-walkthrough .sw-product {
+  display: grid;
+  min-width: 0;
+  border-radius: 9px;
+  border: 1px solid var(--sw-line);
+  background: var(--sw-surface);
+  overflow: hidden;
+}
+.shopping-walkthrough .sw-product > div:last-child {
+  display: grid;
+  gap: 3px;
+  padding: 8px;
+  font-size: 12px;
+}
+.shopping-walkthrough .sw-product > div:last-child span {
+  color: var(--sw-quiet);
+}
+.shopping-walkthrough .sw-photo {
+  background-color: var(--sw-photo-base);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  min-width: 0;
+}
+.shopping-walkthrough .sw-photo.sw-city {
+  background-image: var(--sw-city-photo);
+}
+.shopping-walkthrough .sw-photo.sw-trail {
+  background-image: var(--sw-trail-photo);
+}
+.shopping-walkthrough .sw-product .sw-photo {
+  aspect-ratio: 1.64;
+}
+.shopping-walkthrough .sw-recommendation {
+  width: min(100%, 275px);
+  border: 1px solid var(--sw-line);
+  border-radius: 9px;
+  overflow: hidden;
+}
+.shopping-walkthrough .sw-recommendation .sw-photo {
+  height: clamp(75px, 13cqi, 138px);
+}
+.shopping-walkthrough .sw-recommendation > div:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 9px;
+}
+@container workflow-film (max-width: 530px) {
+  .shopping-walkthrough .sw-product .sw-photo {
+    height: clamp(53px, 20cqi, 78px);
+  }
+  .shopping-walkthrough .sw-recommendation {
+    width: 100%;
+  }
+  .shopping-walkthrough .sw-recommendation .sw-photo {
+    height: 85px;
+  }
+}

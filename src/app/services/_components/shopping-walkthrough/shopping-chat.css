@@ -1,0 +1,82 @@
+.shopping-walkthrough .sw-message {
+  width: fit-content;
+  max-width: 100%;
+  padding: 7px 10px;
+  border-radius: 10px 10px 3px 10px;
+  background: var(--sw-green-soft);
+  color: var(--sw-ink);
+  font-size: 13px;
+  font-weight: 470;
+}
+.shopping-walkthrough .sw-shopper {
+  justify-self: end;
+}
+.shopping-walkthrough .sw-chat-line {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 13px;
+}
+.shopping-walkthrough .sw-chat-line p {
+  margin: 0;
+}
+.shopping-walkthrough .sw-chat-line svg {
+  flex: none;
+  color: var(--sw-green);
+  margin-top: 1px;
+}
+.shopping-walkthrough .sw-composer {
+  min-height: 41px;
+  padding: 5px 6px 5px 10px;
+  gap: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 1px solid var(--sw-line);
+  border-radius: 9px;
+  font-size: 12px;
+  color: var(--sw-quiet);
+}
+.shopping-walkthrough .sw-composer [data-typing] {
+  color: var(--sw-ink);
+}
+.shopping-walkthrough .sw-composer [data-typing]::after {
+  display: inline-block;
+  height: 1em;
+  margin-inline-start: 2px;
+  border-inline-start: 1px solid var(--sw-green);
+  vertical-align: -0.13em;
+  content: "";
+}
+.shopping-walkthrough :is(.sw-send, .sw-action) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  background: var(--sw-green-fill);
+  color: var(--sw-green-on);
+  font-size: 12px;
+  font-weight: 610;
+}
+.shopping-walkthrough .sw-send {
+  flex: none;
+  width: 27px;
+  height: 27px;
+}
+.shopping-walkthrough .sw-action {
+  padding: 8px 12px;
+}
+.shopping-walkthrough .sw-app :is(svg, [data-lucide]) {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.shopping-walkthrough .sw-connector {
+  display: grid;
+  justify-items: center;
+  color: var(--sw-green);
+}
+.shopping-walkthrough .sw-connector svg {
+  width: 22px;
+  height: 22px;
+}

@@ -1,0 +1,123 @@
+.shopping-walkthrough {
+  display: grid;
+  line-height: 1.35;
+  --sw-ink: light-dark(#162921, #eef5f0);
+  --sw-quiet: light-dark(#465e51, #b3c8bb);
+  --sw-line: light-dark(#cbd9d0, #3c5749);
+  --sw-surface: light-dark(#fcfdfa, #132a22);
+  --sw-soft: light-dark(#f1f6f0, #1b352b);
+  --sw-green: light-dark(#155942, #acedd1);
+  --sw-green-fill: light-dark(#1c624a, #afead0);
+  --sw-green-on: light-dark(#fff, #102a20);
+  --sw-green-soft: light-dark(#e3f1e8, #234a3b);
+  --sw-admin: light-dark(#355b18, #d0eba9);
+  --sw-admin-soft: light-dark(#eef4e2, #2c3c22);
+  --sw-basket-ink: light-dark(#684c25, #ebd5ab);
+  --sw-basket-soft: light-dark(#f5eddf, #402f21);
+  --sw-photo-base: light-dark(#e7ede4, #294032);
+  --sw-panel-shadow: 0 14px 32px color-mix(in srgb, var(--sw-ink) 11%, transparent);
+  --sw-city-photo: url("/images/services-shopping/city-trainer.webp");
+  --sw-trail-photo: url("/images/services-shopping/trail-trainer.webp");
+  --sw-shopify-logo: url("/images/services-tools/shopify.svg");
+}
+.shopping-walkthrough .sw-shot {
+  grid-area: 1 / 1;
+  min-width: 0;
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  padding: clamp(8px, 2.7cqi, 28px);
+}
+.shopping-walkthrough .sw-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) 34px minmax(0, 1.1fr);
+  align-items: center;
+  width: min(100%, 810px);
+  gap: clamp(5px, 1.5cqi, 15px);
+}
+.shopping-walkthrough .sw-opening {
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(10px, 2cqi, 22px);
+}
+.shopping-walkthrough .sw-app {
+  --sw-app-ink: var(--sw-green);
+  --sw-app-soft: var(--sw-green-soft);
+  min-width: 0;
+  color: var(--sw-ink);
+  border: 1px solid var(--sw-line);
+  border-radius: 14px;
+  background: var(--sw-surface);
+  box-shadow: var(--sw-panel-shadow);
+  overflow: clip;
+}
+.shopping-walkthrough .sw-shopify {
+  --sw-app-ink: var(--sw-admin);
+  --sw-app-soft: var(--sw-admin-soft);
+}
+.shopping-walkthrough :is(.sw-basket, .sw-checkout) {
+  --sw-app-ink: var(--sw-basket-ink);
+  --sw-app-soft: var(--sw-basket-soft);
+}
+.shopping-walkthrough .sw-app-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 41px;
+  padding: 7px 11px;
+  color: var(--sw-app-ink);
+  background: var(--sw-app-soft);
+  border-bottom: 1px solid color-mix(in srgb, var(--sw-app-ink) 22%, var(--sw-line));
+  font-size: 13px;
+}
+.shopping-walkthrough .sw-bar-extra {
+  margin-inline-start: auto;
+  color: var(--sw-quiet);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+}
+.shopping-walkthrough .sw-shopify-mark {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  background: var(--sw-shopify-logo) center / contain no-repeat;
+}
+.shopping-walkthrough .sw-body {
+  display: grid;
+  min-width: 0;
+  gap: 10px;
+  padding: 12px;
+}
+.shopping-walkthrough h3 {
+  margin: 0;
+  color: var(--sw-ink);
+  font-size: clamp(16px, 2.15cqi, 22px);
+  line-height: 1.17;
+  font-weight: 610;
+  letter-spacing: -0.035em;
+}
+@container workflow-film (max-width: 530px) {
+  .shopping-walkthrough .sw-shot {
+    padding: 8px;
+  }
+  .shopping-walkthrough :is(.sw-pair, .sw-opening) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+  }
+  .shopping-walkthrough .sw-connector {
+    rotate: 90deg;
+  }
+  .shopping-walkthrough .sw-connector svg {
+    width: 16px;
+    height: 16px;
+  }
+  .shopping-walkthrough .sw-body {
+    gap: 7px;
+    padding: 9px;
+  }
+  .shopping-walkthrough .sw-app-bar {
+    min-height: 35px;
+    padding-block: 5px;
+  }
+}
