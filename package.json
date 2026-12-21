@@ -22,6 +22,7 @@
     "test:portfolio:database": "NODE_ENV=development node --conditions=react-server --import tsx --test tests/integration/portfolio/*.test.ts",
     "test": "npm run test:unit && npm run test:integration",
     "portfolio:seed:local": "node --conditions=react-server --import tsx src/entrypoints/maintenance/seed-portfolio.ts",
+    "portfolio:seed:preview": "node --conditions=react-server --import tsx src/entrypoints/maintenance/seed-portfolio.ts --preview",
     "portfolio:seed:production": "node --conditions=react-server --import tsx src/entrypoints/maintenance/seed-portfolio.ts --production",
     "prisma:migrate": "prisma migrate deploy",
     "check:architecture": "node scripts/engineering/check.mjs source",
