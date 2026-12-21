@@ -21,53 +21,6 @@ async function belowHeader(page: BookingPage, id: string) {
   );
 }
 
-async function checkDelayedFragment(page: BookingPage, scrollAway: boolean) {
-  const scripts = "**/_next/static/**/*.js";
-
-  let releaseScripts = () => {};
-
-  const delayed = new Promise<void>((resolve) => {
-    releaseScripts = resolve;
-  });
-
-  await page.route(scripts, async (route: { continue: () => Promise<void> }) => {
-    await delayed;
-    await route.continue();
-  });
-
-  try {
-    const scenario = scrollAway ? "interrupted" : "followed";
-
-    await page.goto(homepageUrl + `/services-old?fixture=${scenario}#outreach-toolkit`, {
-      waitUntil: "commit",
-    });
-    await belowHeader(page, "outreach-toolkit");
-    assert.equal(await page.locator(".outreach-metrics-scroll").count(), 0);
-    if (scrollAway) {
-      await page.keyboard.press("Home");
-      await page.waitForFunction(() => scrollY === 0);
-    }
-  } finally {
-    releaseScripts();
-    await page.unrouteAll({ behavior: "wait" });
-  }
-
-  await page.locator(".outreach-metrics-scroll").waitFor();
-  if (scrollAway) {
-    await page.evaluate(
-      () =>
-        new Promise<void>((resolve) => {
-          requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
-        }),
-    );
-    assert.equal(await page.evaluate(() => scrollY), 0);
-  } else {
-    await belowHeader(page, "outreach-toolkit");
-  }
-
-  assert.equal(new URL(page.url()).hash, "#outreach-toolkit");
-}
-
 async function checkFooter(page: BookingPage) {
   const control = page.locator(".site-back-to-top");
 
@@ -165,10 +118,10 @@ for (const engine of ["chromium", "webkit"] as const) {
       engine,
       { phone: engine === "webkit", desktopHeight: 900, reducedMotion: "no-preference" },
       async (page) => {
-        await checkDelayedFragment(page, false);
+        await page.goto(homepageUrl + "/#services");
+        await belowHeader(page, "services");
         await page.reload();
-        await belowHeader(page, "outreach-toolkit");
-        await checkDelayedFragment(page, true);
+        await belowHeader(page, "services");
         await page.emulateMedia({ reducedMotion: "reduce" });
         await page.goto(homepageUrl);
         const skip = page.getByRole("link", { name: "Skip to content" });

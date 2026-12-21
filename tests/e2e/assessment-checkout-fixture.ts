@@ -6,7 +6,7 @@ export const STRIPE_FIXTURE_CHECKOUT = "https://checkout.stripe.com/c/pay/dispos
 
 export const bookingPath = "/services/assessment/book";
 
-export const assessmentPath = "/services-old#workflow-assessment";
+export const assessmentPath = "/services#services-closing-cta";
 
 export const legacyPath = "/services/shopping-assistant";
 

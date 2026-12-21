@@ -3,7 +3,6 @@
 import { ArrowDown, Pause, Play } from "lucide-react";
 import Image from "next/image";
 import { type CSSProperties, useState } from "react";
-import { LegacyServicesBookmarks } from "./LegacyServicesBookmarks";
 import { servicesTools } from "./services-tools";
 
 function toolPlacement(index: number): CSSProperties {
@@ -24,7 +23,6 @@ export function ServicesOpening() {
       aria-labelledby="services-opening-title"
       data-paused={paused}
     >
-      <LegacyServicesBookmarks />
       <div className="services-opening-heading">
         <h1 id="services-opening-title">
           <span>Your business</span> <span>runs on a handful of tools.</span>

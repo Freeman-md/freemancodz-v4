@@ -22,7 +22,7 @@ export const topics = [
   },
   {
     label: "AI assistants",
-    href: "/services-old#outreach-toolkit",
+    href: "/services#enquiry-processing-walkthrough",
     image: "/images/landing/topics/ai-assistants.svg",
   },
   {
@@ -67,7 +67,7 @@ export const topics = [
   },
   {
     label: "Portfolio Assistant",
-    href: "/services-old#outreach-toolkit",
+    href: "/services#enquiry-processing-walkthrough",
     image: "/images/landing/topics/portfolio-assistant.svg",
   },
   {

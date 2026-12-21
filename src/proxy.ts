@@ -37,6 +37,14 @@ export async function proxy(req: NextRequest) {
     return new NextResponse("Not found", { status: 404 });
   }
 
+  if (normalizedPath === "/services-old") {
+    const destination = new URL("/services", req.url);
+
+    destination.search = req.nextUrl.search;
+
+    return NextResponse.redirect(destination, 308);
+  }
+
   if (normalizedPath === LEGACY_SHOPPING_BOOKING_PATH) {
     const { searchParams } = req.nextUrl;
 
@@ -72,7 +80,6 @@ export async function proxy(req: NextRequest) {
   const isAllowedRoute =
     normalizedPath === "/" ||
     normalizedPath === "/services" ||
-    normalizedPath === "/services-old" ||
     normalizedPath === "/work" ||
     normalizedPath === WORKFLOW_ASSESSMENT_BOOKING_PATH ||
     /^\/work\/[^/]+$/.test(normalizedPath) ||

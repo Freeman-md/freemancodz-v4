@@ -29,6 +29,8 @@ Use the [README documentation index](README.md#documentation) to find setup or d
 - For a proposed feature or architectural decision, test the underlying assumption before building infrastructure. For an approved implementation, proceed unless you find a material correctness, security, or product issue.
 - Preserve existing caller behavior and data unless the request changes them. Consider retries, partial failures, concurrency, and older records where relevant.
 
+Hosted feature-branch testing follows the [Hosted Preview guidance](docs/integrations.md#hosted-preview).
+
 ## Next.js and project conventions
 
 - Before planning, editing, or reviewing Next.js code, read [the Next.js architecture skill](.agents/skills/nextjs-architecture/SKILL.md) and its linked accepted architecture/standards. Check the design before writing code and again during review. Get explicit approval through the shared ADR contract for exceptions.

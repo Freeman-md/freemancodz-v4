@@ -28,3 +28,7 @@ Impact **NEW/REVISED ADR REQUIRED** under ARC-002/004/005/007/008/009/010/012/01
 Freeman approved v1 in the 2026-12-15 signup decision with “Approve ADR-0009 v1 for the private Postgres signup”. The scope covers local implementation of the form action, registration storage and migration, durable inline confirmation and disposable verification. Hosted migrations, release email delivery, deployment and merge have separate authorisation.
 
 The independent design review confirmed the approval requirement and identified duplicate handling, private-role denial and truthful browser confirmation as verification requirements. The executor reassessed the approved scope and resumed the form, migration and local verification work against this revision.
+
+## Public entry retirement (M6)
+
+The owner directed withdrawal of the Services archive, including its public toolkit signup and count, in the M6 contract. Private registration records and their custody remain in place; no data deletion or schema migration is authorised by this retirement. ADR-0016 records the historical count display.
