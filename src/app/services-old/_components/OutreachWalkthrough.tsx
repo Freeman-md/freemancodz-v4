@@ -1,6 +1,6 @@
-import { animate, motion, useInView, useMotionValue } from "framer-motion";
-import { Pause, Play, RotateCcw } from "lucide-react";
+import { animate, useInView, useMotionValue } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
+import { WalkthroughControls } from "@/app/_components/walkthrough/WalkthroughControls";
 import { OutreachWalkthroughScene } from "./OutreachWalkthroughScenes";
 import type { FragmentKind } from "./outreach-example";
 
@@ -107,64 +107,21 @@ function WalkthroughPlayer({ autoplay }: { autoplay: boolean }) {
         <OutreachWalkthroughScene key={run} kind={step.kind} />
       </div>
 
-      <div className="outreach-demo-controls">
-        <ol className="outreach-demo-steps" aria-label="Walkthrough steps" role="list">
-          {steps.map(({ kind, label }, stepIndex) => {
-            const active = index === stepIndex;
-
-            return (
-              <li key={kind}>
-                <button
-                  className="outreach-demo-step"
-                  type="button"
-                  aria-controls={panelId}
-                  aria-current={active ? "step" : undefined}
-                  data-complete={stepIndex < index || undefined}
-                  onClick={() => playFrom(stepIndex)}
-                >
-                  <span className="outreach-demo-step-number">
-                    <svg viewBox="0 0 36 36" aria-hidden="true">
-                      <circle className="outreach-demo-ring-track" cx="18" cy="18" r="16" />
-                      {active && autoplay && (
-                        <motion.circle
-                          className="outreach-demo-ring-progress"
-                          cx="18"
-                          cy="18"
-                          r="16"
-                          style={{ pathLength: progress }}
-                        />
-                      )}
-                    </svg>
-                    {String(stepIndex + 1).padStart(2, "0")}
-                  </span>
-                  <span className="outreach-demo-step-name">
-                    <span>{label}</span>
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-
-        <div className="outreach-demo-playback">
-          {autoplay && !finished && (
-            <button
-              type="button"
-              onClick={() => setPlayback((current) => ({ ...current, paused: !current.paused }))}
-            >
-              {paused ? (
-                <Play size={15} aria-hidden="true" />
-              ) : (
-                <Pause size={15} aria-hidden="true" />
-              )}
-              {paused ? "Resume" : "Pause"}
-            </button>
-          )}
-          <button type="button" onClick={() => playFrom(0)}>
-            <RotateCcw size={15} aria-hidden="true" /> {autoplay ? "Replay" : "Start over"}
-          </button>
-        </div>
-      </div>
+      <WalkthroughControls
+        steps={steps}
+        active={index}
+        panelId={panelId}
+        progress={autoplay ? progress : undefined}
+        onSelect={playFrom}
+        onPause={
+          autoplay && !finished
+            ? () => setPlayback((current) => ({ ...current, paused: !current.paused }))
+            : undefined
+        }
+        paused={paused}
+        onReplay={() => playFrom(0)}
+        replayLabel={autoplay ? "Replay" : "Start over"}
+      />
     </div>
   );
 }

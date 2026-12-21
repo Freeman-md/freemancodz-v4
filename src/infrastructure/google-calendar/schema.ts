@@ -78,10 +78,7 @@ export function parseEvent(body: unknown) {
     bookingKey: event.extendedProperties?.private?.bookingKey,
     guests: event.attendees.filter(({ organizer }) => !organizer).map(({ email }) => email),
     ...(invitation && { invitation }),
-    meetReady: Boolean(
-      event.hangoutLink ||
-      event.conferenceData?.entryPoints?.some(({ entryPointType }) => entryPointType === "video"),
-    ),
+    meetReady: Boolean(meetUrl),
   };
 }
 

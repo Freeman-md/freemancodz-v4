@@ -80,6 +80,10 @@ export function getStripeConfig() {
 }
 
 export function getLocalAssessmentOrigin() {
+  return getStripeConfig()?.live === false ? getLocalWorkflowReviewOrigin() : null;
+}
+
+export function getLocalWorkflowReviewOrigin() {
   if (process.env.NODE_ENV !== "development" || isVercelRuntime() || process.env.VERCEL_ENV) {
     return null;
   }
@@ -93,8 +97,7 @@ export function getLocalAssessmentOrigin() {
     origin.origin !== value ||
     origin.protocol !== "https:" ||
     origin.hostname !== "127.0.0.1" ||
-    Number(origin.port) < 1 ||
-    getStripeConfig()?.live !== false
+    Number(origin.port) < 1
   ) {
     return null;
   }
@@ -102,15 +105,13 @@ export function getLocalAssessmentOrigin() {
   return origin;
 }
 
-export function isAssessmentBookingReady() {
-  if (isVercelRuntime() ? !getStripeConfig() : !getLocalAssessmentOrigin()) {
-    return false;
-  }
-
+export function isWorkflowReviewReady() {
   try {
     getGoogleCalendarConfig();
+    getRateLimitHmacSecret();
+    getDatabaseUrl();
 
-    return true;
+    return isVercelRuntime() || Boolean(getLocalWorkflowReviewOrigin());
   } catch {
     return false;
   }

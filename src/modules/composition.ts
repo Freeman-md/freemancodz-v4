@@ -33,6 +33,7 @@ import { RateLimitService } from "./rate-limit/service";
 import { ShoppingWalkthroughEmailDelivery } from "./shopping-assistant/email-delivery";
 import { BOOKING_SCHEDULE, WalkthroughBookingService } from "./walkthrough-booking";
 import { CalendarCheckoutBookingService } from "./walkthrough-booking/checkout-service";
+import { WorkflowReviewService } from "./walkthrough-booking/review-service";
 import { OUTREACH_BASE_ID, StudyAbroadRepository, StudyAbroadService } from "./study-abroad";
 
 const resend = new ResendClient(getResendConfig);
@@ -65,6 +66,13 @@ const walkthroughBooking = new WalkthroughBookingService(
 export const stripeCheckout = new StripeCheckoutClient(getStripeConfig);
 
 const rateLimits = new RateLimitService(new RateLimitRepository(prisma), getRateLimitHmacSecret);
+
+export const workflowReview = new WorkflowReviewService(
+  walkthroughBooking,
+  googleCalendar,
+  rateLimits,
+  getRateLimitHmacSecret,
+);
 
 export const outreachToolkit = new OutreachToolkitService(
   new OutreachToolkitRepository(prisma),
@@ -107,7 +115,10 @@ const assessmentCalendar = new WalkthroughBookingService(
   { ...BOOKING_SCHEDULE, durationMinutes: 60 },
 );
 
-export const assessmentBooking = new CalendarCheckoutBookingService(
+export const assessmentBooking: Pick<
+  CalendarCheckoutBookingService,
+  "completeCheckout" | "getReceipt"
+> = new CalendarCheckoutBookingService(
   assessmentCalendar,
   rateLimits,
   getRateLimitHmacSecret,

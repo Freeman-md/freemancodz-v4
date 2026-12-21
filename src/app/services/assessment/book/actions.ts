@@ -2,83 +2,61 @@
 
 import { headers } from "next/headers";
 import {
-  WORKFLOW_ASSESSMENT_BOOKING_PATH,
-  WORKFLOW_ASSESSMENT_PRICE_PENCE,
   assessmentCheckoutIdSchema,
-  workflowAssessmentBookingSchema,
-  type WorkflowAssessmentAvailability,
-  type WorkflowAssessmentBookingResult,
   type WorkflowAssessmentReceipt,
 } from "@/contracts/workflow-assessment.contract";
 import {
+  workflowReviewBookingSchema,
+  type WorkflowReviewAvailability,
+  type WorkflowReviewResult,
+} from "@/contracts/workflow-review.contract";
+import {
   getLocalAssessmentOrigin,
-  isAssessmentBookingReady,
+  getLocalWorkflowReviewOrigin,
   isVercelRuntime,
+  isWorkflowReviewReady,
 } from "@/infrastructure/config/env";
 import { logger } from "@/infrastructure/logging/logger";
-import { assessmentBooking, legacyShoppingBooking } from "@/modules/composition";
+import { assessmentBooking, legacyShoppingBooking, workflowReview } from "@/modules/composition";
 import { publicBookingIdentity } from "../../_lib/public-booking-identity";
 
-async function assessmentIdentity(legacy = false) {
-  return publicBookingIdentity(
-    await headers(),
-    isVercelRuntime(),
-    legacy ? null : getLocalAssessmentOrigin(),
-  );
+async function reviewIdentity() {
+  return publicBookingIdentity(await headers(), isVercelRuntime(), getLocalWorkflowReviewOrigin());
 }
 
-export async function loadAssessmentSlots(): Promise<WorkflowAssessmentAvailability> {
-  const identity = await assessmentIdentity();
+export async function loadReviewSlots(): Promise<WorkflowReviewAvailability> {
+  const identity = await reviewIdentity();
 
-  if (!identity || !isAssessmentBookingReady()) {
+  if (!identity || !isWorkflowReviewReady()) {
     return { status: "unavailable" };
   }
 
   try {
-    return await assessmentBooking.getSlots(identity.ip, true);
+    return await workflowReview.getSlots(identity.ip);
   } catch {
-    logger.error("workflow_assessment.slots_unavailable");
+    logger.error("workflow_review.slots_unavailable");
 
     return { status: "unavailable" };
   }
 }
 
-export async function startAssessmentCheckout(
-  input: unknown,
-  attemptStartedAt: unknown,
-): Promise<WorkflowAssessmentBookingResult> {
-  const booking = workflowAssessmentBookingSchema.safeParse(input);
+export async function bookWorkflowReview(input: unknown): Promise<WorkflowReviewResult> {
+  const request = workflowReviewBookingSchema.safeParse(input);
 
-  if (
-    !booking.success ||
-    typeof attemptStartedAt !== "number" ||
-    !Number.isSafeInteger(attemptStartedAt)
-  ) {
+  if (!request.success) {
     return { status: "invalid_details" };
   }
 
-  const identity = await assessmentIdentity();
+  const identity = await reviewIdentity();
 
-  if (!identity || !isAssessmentBookingReady()) {
+  if (!identity || !isWorkflowReviewReady()) {
     return { status: "unavailable" };
   }
 
   try {
-    const result = await assessmentBooking.book(
-      booking.data,
-      identity.ip,
-      WORKFLOW_ASSESSMENT_PRICE_PENCE,
-      identity.origin + WORKFLOW_ASSESSMENT_BOOKING_PATH,
-      attemptStartedAt,
-    );
-
-    if ("startsAt" in result) {
-      return { status: "unavailable" };
-    }
-
-    return result;
+    return await workflowReview.book(request.data, identity.ip);
   } catch {
-    logger.error("workflow_assessment.checkout_unavailable");
+    logger.error("workflow_review.booking_unavailable");
 
     return { status: "unavailable" };
   }
@@ -90,7 +68,11 @@ export async function getAssessmentReceipt(
 ): Promise<WorkflowAssessmentReceipt> {
   const checkout = assessmentCheckoutIdSchema.safeParse(id);
 
-  const identity = await assessmentIdentity(legacy === true);
+  const identity = publicBookingIdentity(
+    await headers(),
+    isVercelRuntime(),
+    legacy === true ? null : getLocalAssessmentOrigin(),
+  );
 
   if (!checkout.success || !identity) {
     return { status: "unavailable" };

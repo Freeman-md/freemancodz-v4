@@ -1,31 +1,10 @@
-import type { WorkflowAssessmentDetails } from "@/contracts/workflow-assessment.contract";
+import type { WorkflowReviewDetails } from "@/contracts/workflow-review.contract";
 
-export type FieldName = keyof WorkflowAssessmentDetails;
+export type FieldName = keyof WorkflowReviewDetails;
 
-export const fields: {
-  name: FieldName;
-  label: string;
-  optional?: boolean;
-  multiline?: boolean;
-  autoComplete?: string;
-  type?: "email";
-  inputMode?: "url";
-}[] = [
-  { name: "name", label: "Full name", autoComplete: "name" },
+export const fields = [
+  { name: "name", label: "Full name", type: "text", autoComplete: "name" },
   { name: "email", label: "Email address", type: "email", autoComplete: "email" },
-  { name: "businessName", label: "Business name", autoComplete: "organization" },
-  { name: "website", label: "Website", autoComplete: "url", inputMode: "url", optional: true },
-  { name: "industry", label: "Industry" },
-  { name: "businessDescription", label: "What does your business do?", multiline: true },
-  { name: "challenge", label: "What would you like to improve?", optional: true, multiline: true },
-];
+] as const;
 
-export const initialDetails: WorkflowAssessmentDetails = {
-  name: "",
-  email: "",
-  businessName: "",
-  website: "",
-  industry: "",
-  businessDescription: "",
-  challenge: "",
-};
+export const initialDetails: WorkflowReviewDetails = { name: "", email: "" };

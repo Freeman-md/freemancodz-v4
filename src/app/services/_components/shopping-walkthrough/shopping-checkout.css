@@ -1,0 +1,106 @@
+.shopping-walkthrough .sw-selection {
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr);
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.shopping-walkthrough .sw-selection .sw-photo {
+  height: 61px;
+  border-radius: 7px;
+}
+.shopping-walkthrough .sw-basket-body {
+  min-height: 164px;
+  align-content: center;
+}
+.shopping-walkthrough .sw-basket-fill {
+  display: grid;
+  gap: 8px;
+}
+.shopping-walkthrough .sw-basket-checkout {
+  justify-self: start;
+}
+.shopping-walkthrough .sw-empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  color: var(--sw-quiet);
+  font-size: 13px;
+}
+.shopping-walkthrough .sw-empty svg {
+  width: 25px;
+  height: 25px;
+  color: var(--sw-basket-ink);
+}
+.shopping-walkthrough .sw-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--sw-line);
+  color: var(--sw-quiet);
+}
+.shopping-walkthrough .sw-total strong {
+  color: var(--sw-ink);
+  font-size: 16px;
+}
+.shopping-walkthrough .sw-action-slot {
+  display: grid;
+  min-height: 33px;
+  align-items: center;
+  justify-items: start;
+}
+.shopping-walkthrough .sw-checkout {
+  width: min(100%, 480px);
+}
+.shopping-walkthrough .sw-order-body {
+  gap: 11px;
+  padding: clamp(13px, 2.8cqi, 23px);
+}
+.shopping-walkthrough .sw-order-item {
+  grid-template-columns: clamp(85px, 17cqi, 155px) minmax(0, 1fr);
+  padding: 6px;
+  border: 1px solid var(--sw-line);
+  border-radius: 9px;
+}
+.shopping-walkthrough .sw-order-item .sw-photo {
+  height: clamp(60px, 10cqi, 86px);
+}
+.shopping-walkthrough .sw-order-state {
+  display: grid;
+  align-content: center;
+  min-height: 46px;
+}
+.shopping-walkthrough .sw-confirmed {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.shopping-walkthrough .sw-confirmed h3 {
+  color: var(--sw-green);
+  font-size: clamp(20px, 3.2cqi, 31px);
+}
+.shopping-walkthrough .sw-confirmed-icon {
+  display: grid;
+  flex: none;
+  width: 37px;
+  height: 37px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--sw-green-fill);
+  color: var(--sw-green-on);
+}
+.shopping-walkthrough .sw-confirmed-icon svg {
+  width: 20px;
+  height: 20px;
+}
+@container workflow-film (max-width: 530px) {
+  .shopping-walkthrough .sw-basket-body {
+    min-height: 158px;
+  }
+  .shopping-walkthrough .sw-order-body {
+    padding: 14px;
+    gap: 10px;
+  }
+}

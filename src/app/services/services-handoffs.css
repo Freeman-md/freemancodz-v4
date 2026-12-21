@@ -1,0 +1,123 @@
+:is(.workflow-handoffs, .offer-introduction) {
+  --services-section-wash: radial-gradient(
+    ellipse at 17% 0%,
+    color-mix(in srgb, var(--stage) 70%, transparent),
+    transparent 62%
+  );
+}
+
+.workflow-handoffs {
+  --carousel-gutter: max(var(--page-gutter), calc((100% - var(--page-max-width)) / 2));
+  --carousel-card-width: clamp(490px, 68vw, 900px);
+  min-inline-size: 0;
+  padding-block: clamp(62px, 8.2vw, 122px) clamp(68px, 9vw, 125px);
+  background: var(--services-section-wash), var(--canvas);
+}
+
+.workflow-section-heading {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(33px, 4.7vw, 72px);
+  font-weight: 490;
+  letter-spacing: -0.065em;
+  line-height: 1.06;
+  text-align: left;
+  text-wrap: balance;
+}
+
+.workflow-section-heading > span {
+  display: block;
+}
+
+.workflow-section-heading > span + span {
+  color: color-mix(in srgb, var(--accent) 72%, var(--ink));
+}
+
+.workflow-handoffs .card-carousel-controls {
+  align-items: center;
+}
+
+.handoff-frame {
+  --handoff-tint: #7e95ff;
+  --handoff-clock: paused;
+  isolation: isolate;
+  position: relative;
+  display: grid;
+  min-block-size: clamp(330px, 36vw, 454px);
+  overflow: hidden;
+  align-items: center;
+  border: 1px solid color-mix(in srgb, var(--handoff-tint) 26%, var(--line));
+  border-radius: var(--panel-radius);
+  background:
+    radial-gradient(
+      ellipse at 75% 8%,
+      color-mix(in srgb, var(--handoff-tint) 32%, transparent),
+      transparent 72%
+    ),
+    color-mix(in srgb, var(--handoff-tint) 14%, var(--stage));
+}
+
+.handoff-frame::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--ink) 21%, transparent) 0.65px,
+    transparent 0.8px
+  );
+  background-size: 17px 17px;
+  content: "";
+  mask-image: linear-gradient(135deg, #000, transparent 84%);
+}
+
+.handoff-frame[data-scene="operations"] {
+  --handoff-tint: #56c8bc;
+}
+
+.handoff-frame[data-scene="shopping"] {
+  --handoff-tint: #e6a473;
+}
+
+.handoff-frame[data-playing] {
+  --handoff-clock: running;
+}
+
+.handoff-card {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr auto;
+}
+
+.handoff-caption {
+  padding: 14px 2px 6px;
+}
+
+.handoff-caption h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(17px, 2vw, 25px);
+  font-weight: 470;
+  letter-spacing: -0.032em;
+}
+
+@media (max-width: 900px) {
+  .workflow-handoffs .card-carousel-header {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 690px) {
+  .workflow-handoffs {
+    --carousel-card-width: 85vw;
+  }
+
+  .workflow-handoffs .card-carousel-controls {
+    gap: 5px;
+    margin-inline-start: 0;
+  }
+
+  .handoff-frame {
+    min-block-size: 365px;
+    border-radius: 19px;
+  }
+}

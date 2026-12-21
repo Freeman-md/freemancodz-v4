@@ -2,6 +2,8 @@
 
 **ACCEPTED** · v2 · recorded and approved 2026-12-15
 
+[ADR-0017 v1](0017-free-workflow-review-booking.md) replaces the public entry for new £100 assessments once M5 goes live. This record continues to govern issued paid sessions, their recovery and the Calendar scopes accepted in v4.
+
 This decision was approved in the local rollout as ADR-0011. Its registry number changed when the two release histories were joined. The approval and scope carry forward.
 
 ## Problem

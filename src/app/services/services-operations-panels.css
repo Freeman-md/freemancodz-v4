@@ -1,0 +1,108 @@
+.operations-flow .bo-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px 10px;
+  padding-block-start: 7px;
+  border-block-start: 1px solid var(--bo-border);
+  font-size: 13px;
+}
+
+.operations-flow :is(.bo-note, .bo-collision) {
+  display: grid;
+  justify-items: start;
+  gap: 7px;
+  padding: 11px;
+  border-radius: 7px;
+  background: var(--bo-accent-base);
+}
+
+.operations-flow .bo-note p,
+.operations-flow .bo-small {
+  color: var(--bo-secondary);
+  font-size: 13px;
+}
+
+.operations-flow .bo-status,
+.operations-flow .bo-file {
+  display: inline-flex;
+  justify-self: start;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 7px;
+  border-radius: 6px;
+  background: var(--bo-accent-base);
+  color: var(--bo-accent);
+  font-size: 12px;
+  font-weight: 550;
+}
+
+.operations-flow .bo-status svg {
+  --icon-size: 13px;
+}
+
+.operations-flow .bo-waiting {
+  background: var(--bo-wait-base);
+  color: var(--bo-wait);
+}
+
+.operations-flow .bo-done {
+  background: var(--bo-success-base);
+  color: var(--bo-success);
+}
+
+.operations-flow :is(.bo-risk, .bo-collision, .bo-ending) {
+  background: var(--bo-cost-base);
+}
+
+.operations-flow :is(.bo-risk, .bo-ending) {
+  color: var(--bo-cost);
+}
+
+.operations-flow .bo-collision > .bo-row {
+  width: 100%;
+}
+
+.operations-flow :is(.bo-marker, .bo-ending) {
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 9px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.operations-flow .bo-marker {
+  color: var(--bo-secondary);
+}
+
+@container (max-width: 470px) {
+  .operations-flow .bo-pair:not(.bo-drawings),
+  .operations-flow .bo-transfer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .operations-flow :is(.bo-stack, .bo-transfer) {
+    gap: 8px;
+  }
+
+  .operations-flow .bo-window {
+    gap: 8px;
+    padding: 9px 11px;
+  }
+
+  .operations-flow .bo-arrow {
+    transform: rotate(90deg);
+  }
+
+  .operations-flow .bo-drawings .bo-window {
+    padding: 9px;
+  }
+
+  .operations-flow .bo-drawings .bo-window h3 {
+    font-size: 13px;
+  }
+}

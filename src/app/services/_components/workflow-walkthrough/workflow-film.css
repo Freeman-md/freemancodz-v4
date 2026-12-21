@@ -1,0 +1,109 @@
+.workflow-film-stage {
+  position: relative;
+  isolation: isolate;
+  min-block-size: clamp(385px, 50svh, 510px);
+  font-size: 14px;
+  line-height: 1.42;
+}
+.workflow-film-stage::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    color-mix(in srgb, var(--film-accent) 11%, transparent),
+    transparent 67%
+  );
+  content: "";
+  pointer-events: none;
+}
+.workflow-film-stage[data-story="enquiry"] {
+  --film-accent: var(--ea-gmail);
+}
+.workflow-film-stage[data-story="enquiry"]:is([data-active="2"], [data-active="6"]) {
+  --film-accent: var(--ea-teal);
+}
+.workflow-film-stage[data-story="enquiry"][data-active="3"] {
+  --film-accent: var(--ea-purple);
+}
+.workflow-film-stage[data-story="enquiry"]:is([data-active="4"], [data-active="5"]) {
+  --film-accent: var(--ea-blue);
+}
+.workflow-film-stage[data-story="business"] {
+  --film-accent: var(--bw-gmail);
+}
+.workflow-film-stage[data-story="business"]:is(
+    [data-active="2"],
+    [data-active="4"],
+    [data-active="6"]
+  ) {
+  --film-accent: var(--bw-purple);
+}
+.workflow-film-stage[data-story="business"]:is([data-active="3"], [data-active="5"]) {
+  --film-accent: var(--bw-teal);
+}
+.workflow-film-stage[data-story="shopping"] {
+  --film-accent: var(--sw-green);
+}
+.workflow-film-stage[data-story="shopping"]:is([data-active="2"], [data-active="4"]) {
+  --film-accent: var(--sw-admin);
+}
+.workflow-film-stage[data-story="shopping"]:is([data-active="5"], [data-active="6"]) {
+  --film-accent: var(--sw-basket-ink);
+}
+.workflow-film-shot {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: clamp(10px, 3.1cqi, 30px);
+}
+.workflow-film-stage svg {
+  flex: none;
+  width: var(--icon-size, 16px);
+  height: var(--icon-size, 16px);
+}
+.workflow-film-context {
+  min-block-size: 18px;
+  color: var(--muted);
+  text-align: center;
+  font-size: 12px;
+  font-weight: 575;
+  line-height: 18px;
+}
+@container workflow-film (max-width: 608px) {
+  .workflow-film-stage {
+    min-block-size: 456px;
+  }
+}
+.workflow-film-flight,
+.workflow-film-pointer {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: 3;
+  pointer-events: none;
+  transform-origin: 0 0;
+}
+.workflow-film-flight {
+  --icon-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 7px;
+  border: 1px solid var(--ea-teal);
+  border-radius: 6px;
+  background: var(--ea-paper);
+  color: var(--ea-teal);
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--ea-ink) 20%, transparent);
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.workflow-film-pointer {
+  --icon-size: 23px;
+  color: var(--ea-paper);
+}
+.workflow-film-pointer svg {
+  fill: var(--ea-ink);
+  stroke-width: 1.6px;
+}

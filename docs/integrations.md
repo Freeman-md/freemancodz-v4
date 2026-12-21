@@ -24,46 +24,29 @@ The Contact module currently has no public submission endpoint. The Contact sect
 
 The [retirement notes](assistant-retirement.md) describe assistant/provider removal and the separate hosted rollout decision. Local tests do not establish live provider delivery or deployed behavior.
 
-## Personalised Workflow Assessment
+## Free Workflow Review
 
-[ADR-0012](architecture/adr/0012-paid-workflow-assessment.md) uses the configured Google Calendar for 60-minute weekday slots at 12:00 and 13:00 Europe/London, subject to availability. Hosted booking requires Vercel ingress, a matching HTTPS origin and the Vercel client IP header. Booking uses Prisma for rate limits with `RATE_LIMIT_HMAC_SECRET`. Keep that secret stable for accepted-attempt recovery. A private event without a guest is an organiser-visible hold. Verify the contact details and provider state before resolving it manually.
+[ADR-0017](architecture/adr/0017-free-workflow-review-booking.md) uses the configured Calendar for free 30-minute reviews on weekdays between 12:00 and 14:00 Europe/London, in the current seven-day window with more than 45 minutes’ notice. The Services CTA leads to [the review form](/services/assessment/book). The visitor enters only a name, email and chosen time. The Calendar invitation contains fixed preparation copy. The written assessment follows from Freeman.
 
-### Price, Stripe and Calendar
+Hosted booking requires Vercel ingress, a matching HTTPS origin and Vercel’s client IP header. Calendar and the existing rate-limit store are required. Keep `RATE_LIMIT_HMAC_SECRET` stable so an accepted attempt can be recovered. A pending booking can be retried from the same form and slot. Confirm an organiser-visible hold against Calendar before replacing it.
 
-- The assessment charges a fixed £100 through hosted Stripe Checkout. Business details are available to the organiser in the Stripe Checkout record. The guest receives a generic calendar invitation with Google Meet, free of intake answers. Keep the webhook and invite configuration in place for previously issued Shopping Assistant Checkouts during cutover.
-- Set `STRIPE_SECRET_KEY` to a server-only restricted key that can create and read Checkout Sessions, read and update Payment Intents, and read charges and create refunds. Preview accepts test keys only. Production accepts live keys only.
-- Register `POST /api/stripe/walkthrough` on the deployment’s public HTTPS origin as a Stripe webhook for `checkout.session.completed`, `checkout.session.async_payment_succeeded` and `refund.failed`. Set its own signing secret as `STRIPE_WEBHOOK_SECRET`. Confirm dashboard delivery. Stripe cannot reach a Preview behind Vercel Authentication unless the webhook is separately reachable.
-- All booking flows use `GOOGLE_CALENDAR_ID`. Set it to the test Calendar in Vercel Preview and in the local `.env`. Production uses the main Calendar. The `primary` alias is reserved for Production. Verify the scoped test Calendar before submitting a test booking. Use a test-mode Stripe key and the Preview endpoint’s signing secret.
-- Run an authorised test payment, check that the guest gets the Google invite with Meet, then refund before the session. The app receives no card details. Enable Stripe receipts in the Dashboard if desired.
+### Preview and local verification
 
-### Local Stripe sandbox test
-
-[ADR-0014](architecture/adr/0014-local-assessment-sandbox-ingress.md) permits opt-in HTTPS on `127.0.0.1` for development. Verify that the effective `DATABASE_URL` points to local Supabase, `GOOGLE_CALENDAR_ID` points to Shopping Assistant Preview, and `STRIPE_SECRET_KEY` belongs to the intended Stripe sandbox. Authorise Stripe CLI for that same sandbox. Run one dev server for this checkout.
-
-Start the signed event listener in a private terminal. This forwards only the events the route handles and filters the signing secret from the displayed output.
+1. Verify the exact PR-head Vercel Preview, approved access, the separate Preview database and that the effective `GOOGLE_CALENDAR_ID` points to **Shopping Assistant Preview**. Production uses the main Calendar. Keep test visits and events in Preview.
+2. Open Services, use **Book a free review**, and choose an available time using a controlled test inbox. Confirm the browser shows the time only after the test Calendar event has a ready Meet link and matching guest.
+3. Verify actual receipt of one Google Calendar invitation for the event, then repeat the same attempt and check for one matching event and one email. Record redacted evidence. Cancel the test event after recording its disposition.
+4. For a local rehearsal, verify the local Supabase and test Calendar targets. The opt-in loopback HTTPS path uses the normal application configuration loader:
 
 ```sh
-stripe listen --events-from @self \
-  --events checkout.session.completed,checkout.session.async_payment_succeeded,refund.failed \
-  --forward-to https://127.0.0.1:3443/api/stripe/walkthrough 2>&1 |
-  sed -E 's/whsec_[A-Za-z0-9_]+/[redacted]/g'
+LOCAL_ASSESSMENT_ORIGIN=https://127.0.0.1:3443 \
+  npm run dev -- --hostname 127.0.0.1 --port 3443 --experimental-https
 ```
 
-From the project root in a second terminal, pass the listener secret to the Next process. Next loads the remaining settings normally. Use the generated development certificate or the Next HTTPS key and certificate flags for a local certificate that covers `127.0.0.1`.
+Check the listener is on `127.0.0.1`. Use the browser at [the local review URL](https://127.0.0.1:3443/services/assessment/book) with synthetic details and the controlled inbox. [ADR-0014](architecture/adr/0014-local-assessment-sandbox-ingress.md) governs the existing local ingress. The free review has its own readiness check and needs no Stripe configuration.
 
-```sh
-assessment_signing_secret=$(stripe listen --print-secret)
-if [[ "$assessment_signing_secret" == whsec_* ]]; then
-  STRIPE_WEBHOOK_SECRET="$assessment_signing_secret" \
-    LOCAL_ASSESSMENT_ORIGIN=https://127.0.0.1:3443 \
-    npm run dev -- --hostname 127.0.0.1 --port 3443 --experimental-https
-fi
-unset assessment_signing_secret
-```
+### Previously issued paid assessments and Shopping Assistant Checkouts
 
-Confirm with `lsof -nP -iTCP:3443 -sTCP:LISTEN` that the server listens only on `127.0.0.1`. Open [the assessment form](https://127.0.0.1:3443/services/assessment/book), enter synthetic business details and a test inbox, choose a time, and complete Checkout with a [Stripe test card](https://docs.stripe.com/testing). Match the £100 GBP sandbox payment to a signed event accepted with HTTP 204, one event with a Meet link and the test attendee on Shopping Assistant Preview, and an **Assessment booked** confirmation in the browser. Check a controlled inbox if you also need to verify invitation email delivery.
-
-Refund the matched sandbox payment and cancel the matching test appointment after recording the outcome. Stop the listener and development server. This test covers browser HTTPS origin checks and webhook processing via Stripe CLI. A hosted smoke test covers Vercel ingress and webhook endpoint reachability.
+[ADR-0012](architecture/adr/0012-paid-workflow-assessment.md) remains authoritative for issued £100 assessments and their existing 60-minute booking schedule. Keep Stripe mode checks, `STRIPE_SECRET_KEY` and the endpoint’s own `STRIPE_WEBHOOK_SECRET`. Preview uses test mode and Production uses live mode. Preserve signed delivery to `POST /api/stripe/walkthrough` for `checkout.session.completed`, `checkout.session.async_payment_succeeded` and `refund.failed`. Use preissued synthetic fixtures for payment and refund regressions. Review the scoped Calendar and provider records before retrying an actual issued payment.
 
 ### Recovery and cancellation
 
@@ -77,4 +60,4 @@ Keep `RESEND_API_KEY` and `RESEND_FROM_EMAIL` in place for Shopping Assistant Ch
 
 ### Conversion records
 
-Count unique persisted toolkit registrations. For assessments, count distinct live paid Checkouts for `workflow_assessment` with `booking_purpose=workflow_assessment` and `walkthrough_fulfilled=true` on the Payment Intent. Review refunds separately. Page views and the anonymous `workflow_demo_opened` Vercel Analytics event describe engagement. Checkout-status URLs and customer details are excluded from analytics.
+Count unique persisted toolkit registrations. The anonymous `workflow_review_booked` event is emitted after a confirmed reservation with a verified guest. Reconcile counts with the configured Calendar when needed. Track previously issued paid assessments separately and review their refunds. Page views and `workflow_demo_opened` describe engagement. Checkout-status URLs and guest details are excluded from analytics.

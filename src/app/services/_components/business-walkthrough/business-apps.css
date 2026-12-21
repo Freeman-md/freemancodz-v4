@@ -1,0 +1,156 @@
+.business-walkthrough {
+  --bw-paper: light-dark(#fff, #102237);
+  --bw-paper-quiet: light-dark(#f6f9f8, #13283d);
+  --bw-ink: light-dark(#142333, #eef4fb);
+  --bw-secondary: light-dark(#46596a, #b6c6d5);
+  --bw-line: light-dark(#cddbdc, #37536a);
+  --bw-teal: light-dark(#08705b, #73e3c6);
+  --bw-teal-soft: light-dark(#e2f3ea, #173d39);
+  --bw-gmail: light-dark(#9e3939, #ffada8);
+  --bw-gmail-soft: light-dark(#fff0ee, #452b36);
+  --bw-purple: light-dark(#623b78, #dec4fa);
+  --bw-purple-soft: light-dark(#f3ebf7, #382c4c);
+  --bw-amber: light-dark(#755119, #f9d899);
+  --bw-amber-soft: light-dark(#f8f0dd, #423924);
+  --bw-mark-paper: light-dark(#fff, #e9f1f7);
+  --bw-gmail-mark: url("/images/services-tools/gmail.svg");
+  --bw-drive-mark: url("/images/services-tools/google-drive.svg");
+  --bw-clickup-mark: url("/images/services-tools/clickup.svg");
+}
+.business-walkthrough :is(.bw-app, .bw-pair, .bw-app-bar, .bw-body) {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.business-walkthrough .bw-app {
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--bw-line);
+  border-radius: 13px;
+  background: var(--bw-paper);
+  box-shadow: 0 12px 26px color-mix(in srgb, var(--bw-ink) 9%, transparent);
+}
+.business-walkthrough .bw-gmail {
+  --app-colour: var(--bw-gmail);
+  --app-wash: var(--bw-gmail-soft);
+}
+.business-walkthrough .bw-drive {
+  --app-colour: var(--bw-teal);
+  --app-wash: var(--bw-teal-soft);
+}
+.business-walkthrough .bw-clickup {
+  --app-colour: var(--bw-purple);
+  --app-wash: var(--bw-purple-soft);
+}
+.business-walkthrough .bw-app-bar {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-block-end: 1px solid color-mix(in srgb, var(--app-colour) 24%, var(--bw-line));
+  background: var(--app-wash);
+  color: var(--app-colour);
+  line-height: 1.2;
+}
+.business-walkthrough .bw-app-bar > strong {
+  font-weight: 670;
+}
+.business-walkthrough .bw-app-context {
+  margin-inline-start: auto;
+  color: var(--bw-secondary);
+  font-size: 11.5px;
+  text-align: end;
+}
+.business-walkthrough .bw-brand {
+  display: inline-block;
+  flex: none;
+  width: 23px;
+  height: 23px;
+  border-radius: 5px;
+  background:
+    var(--logo) center / 15px 15px no-repeat,
+    var(--bw-mark-paper);
+}
+.business-walkthrough .bw-gmail-mark {
+  --logo: var(--bw-gmail-mark);
+}
+.business-walkthrough .bw-drive-mark {
+  --logo: var(--bw-drive-mark);
+}
+.business-walkthrough .bw-clickup-mark {
+  --logo: var(--bw-clickup-mark);
+}
+.business-walkthrough .bw-body {
+  padding: 14px;
+}
+.business-walkthrough .bw-body p {
+  margin: 6px 0 0;
+}
+.business-walkthrough .bw-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 0.76fr) 42px minmax(0, 1.17fr);
+  align-items: center;
+  width: min(100%, 845px);
+}
+.business-walkthrough .bw-connector {
+  --icon-size: 25px;
+  display: grid;
+  place-items: center;
+  color: var(--bw-teal);
+}
+.business-walkthrough .bw-compact .bw-body {
+  font-size: 13px;
+}
+.business-walkthrough .bw-status {
+  --icon-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  align-self: start;
+  gap: 4px;
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 3px 6px;
+  border-radius: 5px;
+  font-size: 11.5px;
+  font-weight: 590;
+  line-height: 1.2;
+}
+.business-walkthrough .bw-pending {
+  color: var(--bw-amber);
+  background: var(--bw-amber-soft);
+}
+.business-walkthrough .bw-positive {
+  color: var(--bw-teal);
+  background: var(--bw-teal-soft);
+}
+.business-walkthrough .bw-app-bar > .bw-status {
+  margin-inline-start: auto;
+}
+@container workflow-film (max-width: 608px) {
+  .business-walkthrough .bw-pair {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    max-width: 440px;
+  }
+  .business-walkthrough .bw-connector {
+    height: 24px;
+    transform: rotate(90deg);
+    --icon-size: 18px;
+  }
+  .business-walkthrough .bw-app-bar {
+    min-height: 37px;
+    gap: 6px;
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+  .business-walkthrough .bw-app-context {
+    font-size: 10.5px;
+  }
+  .business-walkthrough .bw-body {
+    padding: 10px;
+  }
+  .business-walkthrough .bw-flow-body {
+    gap: 7px;
+  }
+}

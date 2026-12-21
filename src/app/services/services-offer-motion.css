@@ -1,0 +1,61 @@
+.offer-introduction .offer-outcome {
+  --icon-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  margin: 8px 0 0;
+  color: var(--offer-teal);
+  font-size: 11.5px;
+  font-weight: 520;
+}
+
+.offer-introduction .offer-scheduling .offer-outcome {
+  margin-inline-start: auto;
+}
+
+.offer-introduction [data-motion-node] {
+  border-color: color-mix(in srgb, var(--offer-teal) var(--offer-active, 0%), var(--offer-divider));
+  box-shadow: inset 0 0 9px
+    color-mix(in srgb, var(--offer-teal), transparent calc(100% - var(--offer-active, 0%) * 0.14));
+}
+
+.offer-introduction .offer-flight {
+  --icon-size: 12px;
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  min-width: 19px;
+  min-height: 19px;
+  padding: 2px;
+  box-sizing: border-box;
+  border: 1px solid var(--offer-teal);
+  border-radius: 6px;
+  background: var(--offer-flow-tint);
+  color: var(--offer-teal);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--offer-base) 70%, transparent);
+  pointer-events: none;
+}
+.offer-introduction .offer-flight > span {
+  display: grid;
+  place-items: center;
+}
+.offer-introduction .offer-flight-product img {
+  display: block;
+  width: 24px;
+  height: 15px;
+  object-fit: cover;
+  border-radius: 3px;
+}
+
+.offer-introduction svg {
+  width: var(--icon-size, 16px);
+  height: var(--icon-size, 16px);
+  flex: none;
+}
+
+.offer-introduction :is(.offer-flight[hidden], [data-packet][hidden]) {
+  display: none;
+}

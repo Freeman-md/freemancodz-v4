@@ -1,10 +1,9 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUp, Check, FileText, MessageCircle, Video } from "lucide-react";
 import {
-  WORKFLOW_ASSESSMENT_BOOKING_PATH,
-  WORKFLOW_ASSESSMENT_PRICE,
-  WORKFLOW_ASSESSMENT_TITLE,
-} from "@/contracts/workflow-assessment.contract";
+  WORKFLOW_REVIEW_BOOKING_PATH,
+  WORKFLOW_REVIEW_TITLE,
+} from "@/contracts/workflow-review.contract";
 
 export function WorkflowAssessment() {
   return (
@@ -32,7 +31,7 @@ export function WorkflowAssessment() {
                   <Video size={16} /> Working session
                 </span>
                 <strong>
-                  60<span>min</span>
+                  30<span>min</span>
                 </strong>
                 <span className="assessment-session-person">With Freeman</span>
               </div>
@@ -42,7 +41,7 @@ export function WorkflowAssessment() {
             </div>
             <div className="assessment-deliverable-copy">
               <h3>A working session with me</h3>
-              <p>We’ll spend up to 60 minutes on how you work and where things get held up.</p>
+              <p>We’ll spend 30 minutes on how you work and where things get held up.</p>
             </div>
           </li>
 
@@ -65,7 +64,7 @@ export function WorkflowAssessment() {
               </div>
             </div>
             <div className="assessment-deliverable-copy">
-              <h3>Three prioritised opportunities</h3>
+              <h3>What’s worth changing</h3>
               <p>I’ll put the changes in order so you know which one to tackle first and why.</p>
             </div>
           </li>
@@ -74,53 +73,45 @@ export function WorkflowAssessment() {
             <div className="assessment-art assessment-art--toolkits" aria-hidden="true">
               <div className="assessment-toolkit">
                 <span className="assessment-toolkit-title">
-                  <FileText size={16} /> Implementation plan
+                  <FileText size={16} /> Written assessment
                 </span>
                 <ul>
                   <li>
                     <Check size={14} /> Workflow map
                   </li>
                   <li>
-                    <Check size={14} /> Setup steps and tools
+                    <Check size={14} /> Tools you use
                   </li>
                   <li>
-                    <Check size={14} /> Test checklist
+                    <Check size={14} /> Where to start
                   </li>
                 </ul>
               </div>
             </div>
             <div className="assessment-deliverable-copy">
-              <h3>A toolkit for each workflow</h3>
-              <p>
-                You’ll have the setup steps, tools and checks to put each workflow in place
-                yourself.
-              </p>
+              <h3>A short written assessment</h3>
+              <p>I’ll write up what’s worth changing and where to start.</p>
             </div>
           </li>
         </ol>
 
         <div className="assessment-close">
           <div className="assessment-close-copy">
-            <h3>{WORKFLOW_ASSESSMENT_TITLE}</h3>
-            <p>
-              I’ll send your three priorities and toolkits within 24–48 hours after our session.
-            </p>
+            <h3>{WORKFLOW_REVIEW_TITLE}</h3>
+            <p>Bring one process you’d like to make easier and we’ll talk through how it works.</p>
           </div>
           <div className="assessment-close-action">
-            <strong className="assessment-price">{WORKFLOW_ASSESSMENT_PRICE}</strong>
-            <Link
-              className="home-action assessment-book-link"
-              href={WORKFLOW_ASSESSMENT_BOOKING_PATH}
-            >
-              Book your assessment <ArrowRight size={17} aria-hidden="true" />
+            <strong className="assessment-price">Free</strong>
+            <Link className="home-action assessment-book-link" href={WORKFLOW_REVIEW_BOOKING_PATH}>
+              Book a free review <ArrowRight size={17} aria-hidden="true" />
             </Link>
           </div>
         </div>
 
         <footer className="assessment-footer">
           <p>
-            If you’d like me to build a workflow afterwards, I’ll scope that with you and credit the
-            full {WORKFLOW_ASSESSMENT_PRICE} towards implementation.
+            If there’s a fit and you’d like my help, I’ll send a separate proposal for paid
+            implementation.
           </p>
           <a href="#outreach-title">
             Back to top <ArrowUp size={15} aria-hidden="true" />

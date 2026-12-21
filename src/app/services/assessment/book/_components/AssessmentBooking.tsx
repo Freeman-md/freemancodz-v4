@@ -3,21 +3,21 @@
 import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 import type { BookingAvailability } from "@/app/_components/booking/types";
 import {
-  type WorkflowAssessmentAvailability,
-  workflowAssessmentDetailsSchema,
-} from "@/contracts/workflow-assessment.contract";
+  type WorkflowReviewAvailability,
+  workflowReviewDetailsSchema,
+} from "@/contracts/workflow-review.contract";
 import { fields, initialDetails, type FieldName } from "./assessment-booking-fields";
 import { AssessmentBookingForm } from "./AssessmentBookingForm";
-import { useAssessmentCheckout, type StartAssessmentCheckout } from "./use-assessment-checkout";
+import { useWorkflowReview, type BookReview } from "./use-workflow-review";
 
 type Step = "details" | "time";
 
 export function AssessmentBooking({
   loadSlots,
-  startCheckout,
+  bookReview,
 }: {
-  loadSlots: () => Promise<WorkflowAssessmentAvailability>;
-  startCheckout: StartAssessmentCheckout;
+  loadSlots: () => Promise<WorkflowReviewAvailability>;
+  bookReview: BookReview;
 }) {
   const formId = useId();
 
@@ -46,8 +46,8 @@ export function AssessmentBooking({
     }
   }, [step]);
 
-  const { submitting, pay, resetCheckoutAttempt, isOpeningCheckout } = useAssessmentCheckout({
-    startCheckout,
+  const { submitting, pending, confirmed, confirm, resetAttempt } = useWorkflowReview({
+    bookReview,
     details,
     selected,
     setMessage,
@@ -58,13 +58,19 @@ export function AssessmentBooking({
     },
   });
 
+  useEffect(() => {
+    if (confirmed) {
+      heading.current?.focus();
+    }
+  }, [confirmed]);
+
   function showStep(next: Step) {
     focusHeading.current = true;
     setStep(next);
   }
 
   function updateField(name: FieldName, value: string) {
-    resetCheckoutAttempt();
+    resetAttempt();
     setDetails((current) => ({ ...current, [name]: value }));
 
     if (errors[name]) {
@@ -77,7 +83,7 @@ export function AssessmentBooking({
 
     setAvailability(null);
 
-    let result: WorkflowAssessmentAvailability;
+    let result: WorkflowReviewAvailability;
 
     try {
       result = await loadSlots();
@@ -104,7 +110,7 @@ export function AssessmentBooking({
       !result.days.some((day) => day.starts.includes(selected))
     ) {
       setSelected(null);
-      resetCheckoutAttempt();
+      resetAttempt();
     }
 
     setAvailability(result.status === "available" ? result : { status: "unavailable" });
@@ -112,7 +118,7 @@ export function AssessmentBooking({
 
   function chooseTime(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const parsed = workflowAssessmentDetailsSchema.safeParse(details);
+    const parsed = workflowReviewDetailsSchema.safeParse(details);
 
     if (!parsed.success) {
       const fieldErrors: Partial<Record<FieldName, string>> = {};
@@ -141,13 +147,13 @@ export function AssessmentBooking({
   }
 
   function selectSlot(startsAt: string) {
-    if (isOpeningCheckout() || selected === startsAt) {
+    if (submitting || pending || selected === startsAt) {
       return;
     }
 
     setSelected(startsAt);
     setMessage(null);
-    resetCheckoutAttempt();
+    resetAttempt();
   }
 
   function returnToDetails() {
@@ -171,7 +177,9 @@ export function AssessmentBooking({
       returnToDetails={returnToDetails}
       selectSlot={selectSlot}
       refreshSlots={refreshSlots}
-      pay={pay}
+      confirm={confirm}
+      pending={pending}
+      confirmed={confirmed}
     />
   );
 }

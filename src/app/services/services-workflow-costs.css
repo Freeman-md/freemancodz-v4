@@ -1,0 +1,160 @@
+.workflow-costs {
+  --workflow-cost-positive: light-dark(#245c47, #b9e3c9);
+  --workflow-cost-positive-base: light-dark(#e6f3eb, #293e35);
+  --workflow-cost-negative: light-dark(#963b33, #ffb6a8);
+  --workflow-cost-negative-base: light-dark(#faebe6, #4d2f2b);
+  padding-block: clamp(62px, 8.2vw, 122px) clamp(68px, 9vw, 125px);
+}
+
+.workflow-costs-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-block-end: clamp(24px, 4vw, 48px);
+}
+
+.workflow-cost-selector {
+  display: inline-flex;
+  max-width: 100%;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+}
+
+.workflow-cost-selector button {
+  min-height: 36px;
+  padding: 4px clamp(9px, 2vw, 15px);
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: 500 13px/1.25 var(--font-lexend);
+  cursor: pointer;
+}
+
+.workflow-cost-selector button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--accent) 14%, var(--panel));
+  color: var(--ink);
+}
+
+.workflow-cost-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(8px, 1.5vw, 18px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.workflow-cost-card {
+  display: grid;
+  min-block-size: 164px;
+  grid-template-rows: 56px 1fr;
+  justify-items: center;
+  align-items: center;
+  gap: 11px;
+  padding: 21px 13px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+  text-align: center;
+}
+
+.workflow-cost-copy h3,
+.workflow-cost-copy p {
+  margin: 0;
+}
+
+.workflow-cost-copy h3 {
+  color: var(--ink);
+  font-size: clamp(14px, 1.6vw, 21px);
+  font-weight: 500;
+  line-height: 1.22;
+  letter-spacing: -0.025em;
+}
+
+.workflow-cost-copy p {
+  margin-block-start: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.workflow-cost-icon {
+  --workflow-cost-glyph: 28px;
+  --workflow-cost-disc: color-mix(
+    in oklab,
+    var(--workflow-cost-positive-base),
+    var(--workflow-cost-negative-base) calc(var(--workflow-cost-impact) * 100%)
+  );
+  display: grid;
+  width: 56px;
+  height: 56px;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  background: var(--workflow-cost-disc);
+  color: color-mix(
+    in oklab,
+    var(--workflow-cost-positive),
+    var(--workflow-cost-negative) calc(var(--workflow-cost-impact) * 100%)
+  );
+}
+
+.workflow-cost-icon svg {
+  display: block;
+  width: var(--workflow-cost-glyph);
+  height: var(--workflow-cost-glyph);
+  stroke-width: 1.65;
+}
+
+.workflow-cost-icon > span {
+  grid-area: 1 / 1;
+  display: grid;
+  place-items: center;
+}
+
+.workflow-cost-bag {
+  position: relative;
+}
+
+.workflow-cost-bag-mark {
+  --workflow-cost-glyph: 15px;
+  position: absolute;
+  inset: auto -2px -2px auto;
+  border-radius: 50%;
+  background: var(--workflow-cost-disc);
+}
+
+@media (max-width: 620px) {
+  .workflow-costs-header {
+    gap: 20px;
+  }
+
+  .workflow-cost-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .workflow-cost-card {
+    min-block-size: 74px;
+    grid-template: auto / 42px minmax(0, 1fr);
+    justify-items: start;
+    padding: 10px 12px;
+    text-align: start;
+  }
+
+  .workflow-cost-icon {
+    --workflow-cost-glyph: 23px;
+    width: 42px;
+    height: 42px;
+  }
+
+  .workflow-cost-bag-mark {
+    --workflow-cost-glyph: 12px;
+  }
+}

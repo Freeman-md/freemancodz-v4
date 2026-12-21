@@ -1,0 +1,92 @@
+.business-walkthrough .bw-requested {
+  display: grid;
+  gap: 2px;
+  padding: 6px 8px;
+  border-inline-start: 2px solid var(--bw-purple);
+  background: var(--bw-purple-soft);
+  color: var(--bw-purple);
+  border-radius: 0 6px 6px 0;
+}
+.business-walkthrough .bw-requested span {
+  font-size: 11px;
+}
+.business-walkthrough :is(.bw-check-line, .bw-confirm-row) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px 8px;
+}
+.business-walkthrough .bw-paper-area {
+  display: grid;
+  justify-items: center;
+  padding: 15px 11px;
+  background: var(--bw-paper-quiet);
+}
+.business-walkthrough .bw-pdf {
+  position: relative;
+  overflow: hidden;
+  width: min(100%, 196px);
+  box-sizing: border-box;
+  min-height: 116px;
+  padding: 15px 12px 12px;
+  border: 1px solid var(--bw-line);
+  border-radius: 6px;
+  background: var(--bw-paper);
+  color: var(--bw-ink);
+  box-shadow: 0 4px 10px color-mix(in srgb, var(--bw-ink) 8%, transparent);
+}
+.business-walkthrough .bw-pdf-fold {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  width: 14px;
+  height: 14px;
+  background: linear-gradient(45deg, var(--bw-line) 49%, var(--bw-paper-quiet) 50%);
+}
+.business-walkthrough .bw-pdf strong {
+  position: relative;
+  display: block;
+  padding-block-end: 5px;
+  border-block-end: 1px solid var(--bw-line);
+  font-size: 13px;
+  font-weight: 670;
+}
+.business-walkthrough .bw-pdf-lines {
+  height: 38px;
+  margin-block-start: 9px;
+  border: 1px solid var(--bw-line);
+  border-radius: 2px;
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 8px, var(--bw-line) 8px 9px),
+    linear-gradient(to right, transparent 64%, var(--bw-line) 64% 65%, transparent 65%);
+}
+.business-walkthrough .bw-confirm {
+  padding: 7px 9px;
+  border-radius: 7px;
+  background: var(--bw-purple);
+  color: light-dark(#fff, #231831);
+  font-size: 12px;
+  font-weight: 650;
+}
+.business-walkthrough[data-press="open"] [data-open-document] {
+  background: var(--bw-purple-soft);
+  border-color: var(--bw-purple);
+}
+.business-walkthrough[data-press="confirm"] [data-confirm] {
+  transform: scale(0.93);
+}
+.business-walkthrough .bw-final {
+  width: min(100%, 580px);
+}
+.business-walkthrough .bw-final .bw-body {
+  padding: clamp(12px, 3cqi, 24px);
+}
+@container workflow-film (max-width: 608px) {
+  .business-walkthrough .bw-paper-area {
+    padding: 10px 8px;
+  }
+  .business-walkthrough .bw-pdf {
+    min-height: 101px;
+  }
+}

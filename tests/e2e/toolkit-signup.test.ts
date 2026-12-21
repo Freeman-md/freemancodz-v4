@@ -14,7 +14,7 @@ test(
 
     const database = new Client({ connectionString });
 
-    const path = homepageUrl + "/services";
+    const path = homepageUrl + "/services-old";
 
     const email = "visitor-m4@example.test";
 

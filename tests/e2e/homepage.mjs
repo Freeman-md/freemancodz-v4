@@ -117,11 +117,9 @@ for (const engine of ["chromium", "webkit"]) {
         await page.waitForFunction(() => document.querySelector("#experience").open);
         await page.getByRole("button", { name: /2022.*2023.*Pay4Me/ }).waitFor();
 
-        await page.getByRole("link", { name: "Explore the assessment" }).click();
-        await page.waitForURL("**/services#workflow-assessment");
-        await page
-          .getByRole("heading", { name: "What could this look like for your business?" })
-          .waitFor();
+        await page.getByRole("link", { name: "Book a free review" }).click();
+        await page.waitForURL("**/services/assessment/book");
+        await page.getByRole("heading", { name: "Workflow Review", level: 1 }).waitFor();
         await verifyFooter(page, name === "mobile");
       } finally {
         await context.close();

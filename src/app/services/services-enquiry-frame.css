@@ -1,0 +1,141 @@
+.enquiry-flow {
+  --flow-base: light-dark(#f4f6f3, #171d1c);
+  --flow-paper: light-dark(#fff, #222a28);
+  --flow-ink: light-dark(#182621, #f2f6f2);
+  --flow-muted: light-dark(#50615a, #b7c6bf);
+  --flow-line: light-dark(#d7e0da, #45534d);
+  --flow-tint: light-dark(#eaf2ed, #2b3b34);
+  --flow-accent: light-dark(#245347, #b5dfcd);
+  --flow-on-accent: light-dark(#fff, #172722);
+  --flow-green: light-dark(#236148, #a6e1b8);
+  --flow-green-bg: light-dark(#e3f1e7, #233e30);
+  --flow-red: light-dark(#a03930, #ffb4a6);
+  --flow-red-bg: light-dark(#f7e5df, #4e2b26);
+  position: relative;
+  overflow: hidden;
+  container-type: inline-size;
+  min-block-size: 336px;
+  align-self: stretch;
+  color: var(--flow-ink);
+  font:
+    400 14px/1.45 system-ui,
+    sans-serif;
+}
+
+.enquiry-flow :is(h3, p, dl, dd, ul) {
+  margin: 0;
+}
+
+.enquiry-flow h3 {
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.enquiry-flow .flow-layer {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  pointer-events: none;
+}
+
+.enquiry-flow .flow-window {
+  box-sizing: border-box;
+  width: min(100%, 382px);
+  padding: 16px;
+  border: 1px solid var(--flow-line);
+  border-radius: 12px;
+  background: var(--flow-paper);
+}
+
+.enquiry-flow .flow-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.enquiry-flow .flow-fields dt {
+  margin-block-end: 4px;
+  font-size: 12px;
+  font-weight: 550;
+}
+
+.enquiry-flow .flow-fields dd {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-block-size: 35px;
+  padding: 7px 9px;
+  border: 1px solid var(--flow-line);
+  border-radius: 6px;
+  background: var(--flow-base);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.enquiry-flow .flow-fields .flow-message-field {
+  grid-column: 1 / -1;
+}
+
+.enquiry-flow .flow-message-field dd {
+  min-block-size: 62px;
+}
+
+.enquiry-flow .flow-caret::after {
+  content: "";
+  display: inline-block;
+  width: 1px;
+  height: 0.95em;
+  margin-inline-start: 2px;
+  background: var(--flow-accent);
+  vertical-align: -0.08em;
+}
+
+.enquiry-flow .flow-send {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-block-start: 12px;
+  padding: 6px 11px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: var(--flow-accent);
+  color: var(--flow-on-accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.enquiry-flow .flow-send[data-pressed] {
+  background: var(--flow-tint);
+  color: var(--flow-accent);
+  border-color: var(--flow-accent);
+}
+
+.enquiry-flow[data-enquiry-animate]
+  :is(.flow-inbox-layer, .flow-entry, .flow-cursor, .flow-date, .flow-actions li) {
+  opacity: 0;
+}
+
+.enquiry-flow svg {
+  width: var(--icon-size, 16px);
+  height: var(--icon-size, 16px);
+  flex: none;
+}
+
+.enquiry-flow[data-enquiry-animate] {
+  animation: enquiry-pass var(--enquiry-duration) linear both;
+  animation-play-state: var(--handoff-clock);
+}
+
+@keyframes enquiry-pass {
+  to {
+    --enquiry-complete: 1;
+  }
+}
+@container (max-width: 355px) {
+  .enquiry-flow .flow-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

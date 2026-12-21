@@ -1,0 +1,186 @@
+.enquiry-walkthrough
+  :is(
+    .ea-app,
+    .ea-pair,
+    .ea-calendar-view,
+    .ea-app-bar,
+    .ea-body,
+    .ea-open-slot,
+    .ea-sheet-row > div
+  ) {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.enquiry-walkthrough .ea-app {
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--ea-line);
+  border-radius: 13px;
+  background: var(--ea-paper);
+  box-shadow: 0 12px 26px color-mix(in srgb, var(--ea-ink) 9%, transparent);
+}
+.enquiry-walkthrough .ea-gmail {
+  --app-colour: var(--ea-gmail);
+  --app-wash: var(--ea-gmail-soft);
+}
+.enquiry-walkthrough .ea-sheets {
+  --app-colour: var(--ea-teal);
+  --app-wash: var(--ea-teal-soft);
+}
+.enquiry-walkthrough .ea-slack {
+  --app-colour: var(--ea-purple);
+  --app-wash: var(--ea-purple-soft);
+}
+.enquiry-walkthrough .ea-calendar {
+  --app-colour: var(--ea-blue);
+  --app-wash: var(--ea-blue-soft);
+}
+.enquiry-walkthrough .ea-app-bar {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-block-end: 1px solid color-mix(in srgb, var(--app-colour) 24%, var(--ea-line));
+  background: var(--app-wash);
+  color: var(--app-colour);
+  line-height: 1.2;
+}
+.enquiry-walkthrough .ea-app-bar > strong {
+  font-weight: 670;
+}
+.enquiry-walkthrough .ea-app-context {
+  margin-inline-start: auto;
+  color: var(--ea-secondary);
+  font-size: 11.5px;
+  text-align: end;
+}
+.enquiry-walkthrough .ea-brand {
+  display: inline-block;
+  flex: none;
+  width: 23px;
+  height: 23px;
+  border-radius: 5px;
+  background:
+    var(--logo) center / 15px 15px no-repeat,
+    var(--ea-mark-paper);
+}
+.enquiry-walkthrough .ea-gmail-mark {
+  --logo: var(--ea-gmail-mark);
+}
+.enquiry-walkthrough .ea-sheets-mark {
+  --logo: var(--ea-sheets-mark);
+}
+.enquiry-walkthrough .ea-slack-mark {
+  --logo: var(--ea-slack-mark);
+}
+.enquiry-walkthrough .ea-calendar-mark {
+  --logo: var(--ea-calendar-mark);
+}
+.enquiry-walkthrough .ea-body {
+  padding: 14px;
+}
+.enquiry-walkthrough .ea-body p {
+  margin: 6px 0 0;
+}
+.enquiry-walkthrough .ea-body strong {
+  font-weight: 620;
+}
+
+.enquiry-walkthrough .ea-receive {
+  max-width: 610px;
+}
+.enquiry-walkthrough .ea-inbox-row {
+  display: grid;
+  grid-template-columns: auto max-content minmax(0, 1fr);
+  align-items: center;
+  gap: 9px;
+  padding: 10px 12px;
+  background: color-mix(in srgb, var(--ea-gmail-soft) 61%, var(--ea-paper));
+  border-block-end: 1px solid var(--ea-line);
+  font-size: 12px;
+}
+.enquiry-walkthrough .ea-unread {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ea-gmail);
+}
+.enquiry-walkthrough .ea-inbox-row > span:last-child {
+  color: var(--ea-secondary);
+}
+.enquiry-walkthrough .ea-open-mail {
+  padding: clamp(14px, 3.3cqi, 31px);
+}
+.enquiry-walkthrough
+  :is(
+    .ea-mail-person,
+    .ea-recipient,
+    .ea-row-summary,
+    .ea-row-link,
+    .ea-adviser,
+    .ea-source-chip,
+    .ea-open-slot
+  ) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.enquiry-walkthrough .ea-mail-person small,
+.enquiry-walkthrough .ea-open-slot small {
+  display: block;
+  color: var(--ea-secondary);
+  font-size: 11px;
+}
+.enquiry-walkthrough .ea-avatar {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 50%;
+  color: var(--ea-gmail);
+  background: var(--ea-gmail-soft);
+  font-size: 11px;
+  font-weight: 700;
+}
+.enquiry-walkthrough .ea-received-copy {
+  margin: 18px 0 4px;
+  font-size: clamp(16px, 2.8cqi, 25px);
+  line-height: 1.32;
+  letter-spacing: -0.024em;
+  font-weight: 510;
+}
+
+.enquiry-walkthrough .ea-compact .ea-body {
+  font-size: 13px;
+}
+.enquiry-walkthrough .ea-row-summary {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+@container workflow-film (max-width: 608px) {
+  .enquiry-walkthrough .ea-app-bar {
+    min-height: 37px;
+    gap: 6px;
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+  .enquiry-walkthrough .ea-app-context {
+    font-size: 10.5px;
+  }
+  .enquiry-walkthrough .ea-body {
+    padding: 10px;
+  }
+  .enquiry-walkthrough .ea-compact .ea-body p {
+    margin-top: 3px;
+  }
+}
+@container workflow-film (max-width: 375px) {
+  .enquiry-walkthrough .ea-inbox-row {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .enquiry-walkthrough .ea-inbox-row > span:last-child {
+    grid-column: 2;
+  }
+}

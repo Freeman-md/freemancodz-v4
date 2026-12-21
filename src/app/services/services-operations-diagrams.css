@@ -1,0 +1,115 @@
+.operations-flow .bo-diagram {
+  --opening-left: 27%;
+  --opening-right: 44%;
+  position: relative;
+  min-block-size: 95px;
+  overflow: hidden;
+  border: 1px solid var(--bo-border);
+  border-radius: 7px;
+  background-color: var(--bo-background);
+  background-image: radial-gradient(var(--bo-border) 1px, transparent 1px);
+  background-size: 12px 12px;
+}
+
+.operations-flow .bo-wide .bo-diagram {
+  min-block-size: 124px;
+}
+
+.operations-flow .bo-stock,
+.operations-flow .bo-space {
+  position: absolute;
+  inset: 33% 10% 16%;
+  border-radius: 4px;
+}
+
+.operations-flow .bo-stock {
+  border: 1px solid var(--bo-wood);
+  background: repeating-linear-gradient(
+    0deg,
+    var(--bo-wood-light) 0 5px,
+    color-mix(in oklab, var(--bo-wood-light), var(--bo-wood) 26%) 5px 6px
+  );
+}
+
+.operations-flow .bo-notch {
+  clip-path: polygon(
+    0 0,
+    var(--opening-left) 0,
+    var(--opening-left) 49%,
+    var(--opening-right) 49%,
+    var(--opening-right) 0,
+    100% 0,
+    100% 100%,
+    0 100%
+  );
+}
+
+.operations-flow .bo-version-two {
+  --opening-left: 64%;
+  --opening-right: 83%;
+}
+
+.operations-flow .bo-blueprint .bo-stock {
+  border-color: var(--bo-accent);
+  background: color-mix(in oklab, var(--bo-accent-base), var(--bo-accent) 26%);
+}
+
+.operations-flow .bo-space {
+  border: 1px dashed var(--bo-accent);
+  background: var(--bo-accent-base);
+}
+
+.operations-flow .bo-pipe {
+  position: absolute;
+  inset: 8% auto 45% 64%;
+  width: 10%;
+  border: 2px solid var(--bo-accent);
+  border-radius: 8px 8px 5px 5px;
+  background: var(--bo-accent-base);
+}
+
+.operations-flow .bo-fit .bo-pipe {
+  border-color: var(--bo-cost);
+  background: var(--bo-cost-base);
+}
+
+.operations-flow .bo-cut-point {
+  position: absolute;
+  inset: 31% auto auto 38%;
+  color: var(--bo-text);
+}
+
+.operations-flow .bo-used {
+  opacity: 0.65;
+}
+
+.operations-flow .bo-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 15px;
+  font-size: 12px;
+  color: var(--bo-secondary);
+}
+
+.operations-flow .bo-key > span::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-inline-end: 5px;
+  border: 1px solid var(--bo-accent);
+  border-radius: 2px;
+}
+
+.operations-flow .bo-key-space::before {
+  border-style: dashed;
+}
+
+.operations-flow .bo-key-pipe::before {
+  background: var(--bo-accent-base);
+}
+
+.operations-flow .bo-fit + .bo-key .bo-key-pipe::before {
+  border-color: var(--bo-cost);
+  background: var(--bo-cost-base);
+}

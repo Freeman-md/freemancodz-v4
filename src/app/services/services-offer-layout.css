@@ -1,0 +1,173 @@
+.services-workflow-transition {
+  --services-transition-surface: color-mix(in srgb, var(--canvas) 82%, var(--stage));
+  display: grid;
+  row-gap: inherit;
+  background: var(--services-transition-surface);
+}
+
+.offer-introduction {
+  --offer-base: var(--canvas);
+  --offer-paper: var(--card);
+  --offer-ink: var(--ink);
+  --offer-muted: light-dark(#546172, #a8b7ca);
+  --offer-divider: light-dark(#cbd8dc, #284258);
+  --offer-teal: light-dark(#08705b, #64ffda);
+  --offer-lilac: light-dark(#6244a7, #cdbdff);
+  --offer-amber: light-dark(#85551a, #ffcf83);
+  --offer-flow-tint: color-mix(in srgb, var(--offer-teal) 12%, var(--offer-paper));
+  --offer-route: color-mix(in srgb, var(--offer-teal) 58%, var(--offer-muted));
+  --offer-mark-field: light-dark(#f7fafc, #ebf2f9);
+  padding-block: clamp(48px, 7vw, 94px);
+  background:
+    linear-gradient(
+      to bottom,
+      var(--services-transition-surface),
+      transparent clamp(48px, 7vw, 94px)
+    ),
+    var(--services-section-wash), var(--offer-base);
+}
+
+.offer-introduction .offer-canvas {
+  container: offer-intro / inline-size;
+  width: 100%;
+  min-width: 0;
+  color: var(--offer-ink);
+  font-family: var(--font-lexend);
+}
+
+.offer-introduction .offer-composition {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: minmax(155px, 1fr) auto minmax(155px, 1fr);
+  grid-template-areas: "study shopping" "headline headline" "enquiry scheduling";
+  gap: 25px clamp(22px, 5cqi, 54px);
+  align-items: center;
+  min-block-size: 624px;
+}
+
+.offer-introduction .offer-headline {
+  grid-area: headline;
+  justify-self: center;
+  max-width: 780px;
+  padding: 9px 0;
+  margin: 0;
+  color: var(--offer-ink);
+  text-align: center;
+  text-wrap: balance;
+  font-family: var(--font-lexend);
+  font-size: clamp(34px, 4.7cqi, 52px);
+  font-weight: 460;
+  letter-spacing: -0.052em;
+  line-height: 1.18;
+}
+
+.offer-introduction .offer-headline > span {
+  display: block;
+}
+
+.offer-introduction [data-offer-word] {
+  display: inline-block;
+  clip-path: var(--offer-word-clip, none);
+}
+
+.offer-introduction .offer-emphasis {
+  display: inline-block;
+  max-inline-size: 100%;
+  box-sizing: border-box;
+  padding-inline: 0.12em 0.16em;
+  padding-block: 0.035em;
+  border-radius: 0.14em;
+  color: var(--emphasis);
+  background: color-mix(in srgb, var(--emphasis) var(--offer-highlight, 15%), transparent);
+  font-weight: 510;
+  line-height: 1.06;
+}
+
+.offer-introduction .offer-emphasis-tools {
+  --emphasis: var(--offer-teal);
+}
+.offer-introduction .offer-emphasis-handoffs {
+  --emphasis: var(--offer-lilac);
+}
+.offer-introduction .offer-emphasis-value {
+  --emphasis: var(--offer-amber);
+}
+
+.offer-introduction .offer-flow {
+  position: relative;
+  box-sizing: border-box;
+  width: min(100%, 340px);
+  min-width: 0;
+  color: var(--offer-ink);
+  line-height: 1.25;
+}
+
+.offer-introduction .offer-study {
+  grid-area: study;
+  justify-self: start;
+}
+.offer-introduction .offer-shopping {
+  grid-area: shopping;
+  justify-self: end;
+}
+.offer-introduction .offer-enquiry {
+  grid-area: enquiry;
+  justify-self: start;
+}
+.offer-introduction .offer-scheduling {
+  grid-area: scheduling;
+  justify-self: end;
+}
+
+.offer-introduction .offer-flow h3 {
+  margin: 0 0 8px;
+  color: var(--offer-muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 530;
+  letter-spacing: 0.005em;
+}
+
+.offer-introduction .offer-flow strong {
+  display: block;
+  color: var(--offer-ink);
+  font-size: 11.5px;
+  font-weight: 580;
+}
+
+.offer-introduction .offer-flow small {
+  display: block;
+  margin-block-start: 2px;
+  color: var(--offer-muted);
+  font-size: 11px;
+  font-weight: 430;
+}
+
+@media (width < 768px) {
+  .offer-introduction .offer-composition {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas: "enquiry" "headline" "study";
+    justify-items: center;
+    gap: 22px;
+    min-block-size: 0;
+  }
+
+  .offer-introduction .offer-headline {
+    max-inline-size: 490px;
+    padding: 0;
+    font-size: clamp(22px, 6.7cqi, 39px);
+    line-height: 1.24;
+    letter-spacing: -0.045em;
+  }
+
+  .offer-introduction :is(.offer-shopping, .offer-scheduling) {
+    display: none;
+  }
+
+  .offer-introduction .offer-flow {
+    justify-self: center;
+    width: min(100%, 340px);
+  }
+}

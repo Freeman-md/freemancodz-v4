@@ -3,6 +3,24 @@ import { homepageUrl as base } from "./browser.config.ts";
 
 const documentReady = { waitUntil: "domcontentloaded" };
 
+async function checkArchivedBookmarks(page) {
+  for (const id of [
+    "outreach-title",
+    "streamline-outreach",
+    "outreach-toolkit",
+    "other-workflows",
+    "workflow-assessment",
+  ]) {
+    const suffix = `?ref=bookmark#${id}`;
+
+    await page.goto(base + "/services" + suffix, documentReady);
+    await page.waitForURL(base + "/services-old" + suffix, documentReady);
+    await page.locator(`#${id}`).waitFor();
+  }
+
+  assert.match(await page.locator('meta[name="robots"]').getAttribute("content"), /noindex/);
+}
+
 export async function exerciseWorkNavigation(page, phone, click) {
   await page.goto(`${base}/work/jpscents`, documentReady);
   const nav = page.getByRole("navigation", { name: "Primary" });
@@ -23,7 +41,9 @@ export async function exerciseWorkNavigation(page, phone, click) {
     ]);
     await click(nav.getByRole("link", { name: "Services" }));
     await page.waitForURL(base + "/services", documentReady);
-    await page.getByRole("heading", { name: "One system for your prospects." }).waitFor();
+    await page
+      .getByRole("heading", { name: "Your business runs on a handful of tools." })
+      .waitFor();
     await click(home);
     await page.waitForURL(base + "/", documentReady);
   }
@@ -53,7 +73,7 @@ export async function exerciseWorkNavigation(page, phone, click) {
   );
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await click(offers.getByRole("link", { name: "Sign up for the toolkit" }));
-  await page.waitForURL("**/services#outreach-toolkit", documentReady);
+  await page.waitForURL("**/services-old#outreach-toolkit", documentReady);
   await page.waitForFunction(() => {
     const offer = document.querySelector("#outreach-toolkit")?.getBoundingClientRect();
 
@@ -61,4 +81,5 @@ export async function exerciseWorkNavigation(page, phone, click) {
 
     return Boolean(offer && nav && offer.top >= nav.bottom - 1 && offer.top < innerHeight / 2);
   });
+  await checkArchivedBookmarks(page);
 }

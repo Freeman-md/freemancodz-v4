@@ -1,0 +1,133 @@
+.walkthrough-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-block-start: clamp(16px, 3svh, 30px);
+  padding-block-start: 10px;
+  border-block-start: 1px solid
+    var(--outreach-hairline, color-mix(in srgb, var(--ink) 13%, transparent));
+}
+
+.walkthrough-steps,
+.walkthrough-playback {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: clamp(4px, 1.1vw, 16px);
+}
+
+.walkthrough-step,
+.walkthrough-playback button {
+  display: inline-flex;
+  min-block-size: 44px;
+  align-items: center;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.walkthrough-step {
+  color: var(--muted);
+  text-align: start;
+}
+
+.walkthrough-step:is(:hover, [aria-current], [data-complete]) {
+  color: var(--ink);
+}
+
+.walkthrough-step-number {
+  position: relative;
+  display: grid;
+  inline-size: 38px;
+  block-size: 38px;
+  flex: none;
+  place-items: center;
+}
+
+.walkthrough-step-number svg {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  transform: rotate(-90deg);
+}
+
+.walkthrough-step-number circle {
+  fill: none;
+  stroke-width: 1.3;
+}
+
+.walkthrough-ring-track {
+  stroke: color-mix(in srgb, var(--muted) 45%, transparent);
+}
+
+.walkthrough-step:is(:hover, [aria-current], [data-complete]) .walkthrough-ring-track {
+  stroke: var(--muted);
+}
+
+.walkthrough-ring-progress {
+  stroke: var(--accent);
+  stroke-linecap: round;
+}
+
+.walkthrough-step-name {
+  display: grid;
+  grid-template-columns: 0fr;
+  opacity: 0;
+}
+
+.walkthrough-step-name > span {
+  min-inline-size: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.walkthrough-step[aria-current] .walkthrough-step-name {
+  grid-template-columns: 1fr;
+  opacity: 1;
+}
+
+.walkthrough-step[aria-current] .walkthrough-step-name > span {
+  margin-inline-start: 6px;
+}
+
+.walkthrough-playback button {
+  gap: 6px;
+  padding-inline: 8px;
+  color: var(--muted);
+}
+
+.walkthrough-playback button:hover {
+  color: var(--ink);
+}
+
+.walkthrough-step:focus-visible,
+.walkthrough-playback button:focus-visible {
+  outline: 2px solid var(--page-focus);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .walkthrough-controls[data-animated] .walkthrough-step-name {
+    transition:
+      grid-template-columns 220ms ease,
+      opacity 180ms ease;
+  }
+}
+
+@media (max-width: 750px) {
+  .walkthrough-controls {
+    justify-content: center;
+  }
+
+  .walkthrough-steps {
+    gap: 4px;
+  }
+
+  .walkthrough-step-name > span {
+    max-inline-size: 74px;
+    font-size: 11px;
+    white-space: normal;
+  }
+}

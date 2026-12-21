@@ -4,7 +4,7 @@ import {
   calculateOutreachImpact,
   outreachImpactDefaults,
   readImpactInput,
-} from "@/app/services/_components/outreach-impact";
+} from "@/app/services-old/_components/outreach-impact";
 
 test("the default projection uses unrounded weekly hours to calculate annual time value", () => {
   const impact = calculateOutreachImpact(outreachImpactDefaults);

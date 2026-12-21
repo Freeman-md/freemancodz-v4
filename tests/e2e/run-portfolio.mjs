@@ -7,6 +7,12 @@ import { runPortfolioBrowserSession } from "./portfolio-browser-session.mjs";
 const browserTests = [
   "tests/e2e/portfolio.test.ts",
   "tests/e2e/public-navigation.test.ts",
+  "tests/e2e/workflow-handoffs.test.ts",
+  "tests/e2e/shopping-handoff.test.ts",
+  "tests/e2e/workflow-costs.test.ts",
+  "tests/e2e/services-offer.test.ts",
+  "tests/e2e/enquiry-walkthrough.test.ts",
+  "tests/e2e/shopping-walkthrough.test.ts",
   "tests/e2e/toolkit-signup.test.ts",
   "tests/e2e/assessment-checkout.test.ts",
   "tests/e2e/study-abroad.test.ts",
@@ -15,7 +21,7 @@ const browserTests = [
 const browserFixtures = [
   ...browserTests,
   "tests/e2e/assessment-checkout-fixture.ts",
-  "tests/e2e/assessment-checkout-start.ts",
+  "tests/e2e/workflow-review-journey.ts",
   "tests/e2e/assessment-legacy-checkout.ts",
   "tests/e2e/booking-browser.ts",
   "tests/e2e/booking-calendar-provider.mjs",

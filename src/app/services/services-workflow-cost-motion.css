@@ -1,0 +1,118 @@
+@property --workflow-cost-entry {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
+@property --workflow-cost-tween {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+.workflow-costs {
+  --workflow-cost-entry-time: 320ms;
+  --workflow-cost-impact-time: 660ms;
+  --workflow-cost-card-time: calc(
+    var(--workflow-cost-entry-time) + var(--workflow-cost-impact-time)
+  );
+  --workflow-cost-play-state: paused;
+}
+
+.workflow-cost-icon {
+  --workflow-cost-impact: var(--workflow-cost-tween);
+}
+
+.workflow-costs[data-playing] {
+  --workflow-cost-play-state: running;
+}
+
+.workflow-costs[data-motion] .workflow-cost-card {
+  --workflow-cost-entry-delay: calc(var(--workflow-cost-slot) * var(--workflow-cost-card-time));
+  animation: workflow-cost-enter var(--workflow-cost-entry-time) cubic-bezier(0.22, 1, 0.36, 1)
+    var(--workflow-cost-entry-delay) both;
+  animation-play-state: var(--workflow-cost-play-state);
+  opacity: var(--workflow-cost-entry);
+  scale: calc(0.98 + 0.02 * var(--workflow-cost-entry));
+}
+
+.workflow-costs[data-motion] .workflow-cost-icon {
+  animation: workflow-cost-impact var(--workflow-cost-impact-time) ease-in-out
+    calc(var(--workflow-cost-entry-delay) + var(--workflow-cost-entry-time)) both;
+  animation-play-state: var(--workflow-cost-play-state);
+}
+
+.workflow-costs[data-motion] .workflow-cost-grid[data-holding] {
+  animation: workflow-cost-hold 2500ms linear both paused;
+}
+
+.workflow-costs[data-motion] .workflow-cost-grid[data-advancing] {
+  animation-play-state: running;
+}
+
+.workflow-cost-before {
+  opacity: calc(1 - var(--workflow-cost-impact));
+}
+
+.workflow-cost-after {
+  opacity: var(--workflow-cost-impact);
+}
+
+.workflow-cost-icon[data-illustration="conversion"] .workflow-cost-after {
+  opacity: 1;
+  clip-path: inset(0 calc((1 - var(--workflow-cost-impact)) * 100%) 0 0);
+}
+
+.workflow-cost-clock {
+  position: relative;
+  width: var(--workflow-cost-glyph);
+  height: var(--workflow-cost-glyph);
+  border: 1.6px solid currentColor;
+  border-radius: 50%;
+}
+
+.workflow-cost-clock > span {
+  position: absolute;
+  inset: calc(50% - 0.8px) auto auto 50%;
+  width: 33%;
+  height: 1.6px;
+  border-radius: 2px;
+  background: currentColor;
+  transform: rotate(calc(-90deg + 360deg * var(--workflow-cost-impact)));
+  transform-origin: left center;
+}
+
+.workflow-cost-clock > span:last-child {
+  width: 23%;
+  transform: rotate(calc(20deg + 100deg * var(--workflow-cost-impact)));
+}
+
+.workflow-cost-icon[data-illustration="clock"] .workflow-cost-after {
+  opacity: 1;
+}
+
+@keyframes workflow-cost-hold {
+  to {
+    --workflow-cost-held: 1;
+  }
+}
+
+@keyframes workflow-cost-enter {
+  from {
+    --workflow-cost-entry: 0;
+  }
+
+  to {
+    --workflow-cost-entry: 1;
+  }
+}
+
+@keyframes workflow-cost-impact {
+  from {
+    --workflow-cost-tween: 0;
+  }
+
+  to {
+    --workflow-cost-tween: 1;
+  }
+}
