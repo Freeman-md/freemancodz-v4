@@ -65,6 +65,41 @@ test("a seed verifies the configured environment and effective endpoint before o
   );
 });
 
+test("a Preview seed requires its own environment, database and username", () => {
+  const connection = "postgresql://preview_fixture@127.0.0.1:6543/preview_fixture";
+
+  const configuration = {
+    DATABASE_URL: connection,
+    PORTFOLIO_SEED_ENVIRONMENT: "preview",
+    PORTFOLIO_SEED_DATABASE: "127.0.0.1:6543/preview_fixture",
+    PORTFOLIO_SEED_USER: "preview_fixture",
+  };
+
+  assert.deepEqual(verifyPortfolioTarget("preview", configuration, {}), {
+    connection,
+    label: "preview",
+  });
+  for (const conflict of [
+    { PORTFOLIO_SEED_ENVIRONMENT: "development" },
+    { PORTFOLIO_SEED_ENVIRONMENT: "production" },
+    { PORTFOLIO_SEED_DATABASE: "127.0.0.1:5432/local_fixture" },
+    { PORTFOLIO_SEED_USER: "local_fixture" },
+  ]) {
+    assert.throws(
+      () => verifyPortfolioTarget("preview", { ...configuration, ...conflict }, {}),
+      new RegExp(`expected preview.*Check ${Object.keys(conflict)[0]}\\.`),
+    );
+  }
+
+  assert.throws(
+    () =>
+      verifyPortfolioTarget("preview", configuration, {
+        DATABASE_URL: "postgresql://local_fixture@127.0.0.1:5432/local_fixture",
+      }),
+    /Inherited DATABASE_URL points to a different portfolio target/,
+  );
+});
+
 test("the seed target refuses URLs that PostgreSQL drivers could interpret differently", () => {
   const configuration = {
     PORTFOLIO_SEED_ENVIRONMENT: "development",

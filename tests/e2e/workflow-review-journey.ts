@@ -46,7 +46,7 @@ export async function checkFreeWorkflowReview(page: BookingPage, engine: Booking
   await page.waitForURL(homepageUrl + assessmentPath);
   assert.equal(
     await page
-      .locator("#workflow-assessment")
+      .locator("#services-closing-cta")
       .getByRole("link", { name: "Book a free review" })
       .getAttribute("href"),
     bookingPath,

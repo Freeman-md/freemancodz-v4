@@ -24,6 +24,10 @@ The Contact module currently has no public submission endpoint. The Contact sect
 
 The [retirement notes](assistant-retirement.md) describe assistant/provider removal and the separate hosted rollout decision. Local tests do not establish live provider delivery or deployed behavior.
 
+## Hosted Preview
+
+Feature-branch deployments inherit the project-wide Vercel Preview variables unless an intentional branch override exists. Preview uses the separate Supabase Preview project and the **Shopping Assistant Preview** calendar; Stripe uses test mode where applicable. Before testing, verify the exact deployment's commit and effective bindings without exposing configuration values. Reuse the existing settings and access; treat an unexpected target or inaccessible binding as a blocker. [ADR-0012 v4](architecture/adr/0012-paid-workflow-assessment.md#v4--shared-google-account-with-scoped-calendar-ids) records the Calendar separation, and the [portfolio seed guide](portfolio-content-system.md) documents the guarded Preview operator target.
+
 ## Free Workflow Review
 
 [ADR-0017](architecture/adr/0017-free-workflow-review-booking.md) uses the configured Calendar for free 30-minute reviews on weekdays between 12:00 and 14:00 Europe/London, in the current seven-day window with more than 45 minutes’ notice. The Services CTA leads to [the review form](/services/assessment/book). The visitor enters only a name, email and chosen time. The Calendar invitation contains fixed preparation copy. The written assessment follows from Freeman.
@@ -60,4 +64,4 @@ Keep `RESEND_API_KEY` and `RESEND_FROM_EMAIL` in place for Shopping Assistant Ch
 
 ### Conversion records
 
-Count unique persisted toolkit registrations. The anonymous `workflow_review_booked` event is emitted after a confirmed reservation with a verified guest. Reconcile counts with the configured Calendar when needed. Track previously issued paid assessments separately and review their refunds. Page views and `workflow_demo_opened` describe engagement. Checkout-status URLs and guest details are excluded from analytics.
+The retired toolkit registrations remain private; the public signup and count were withdrawn in M6. The anonymous `workflow_review_booked` event is emitted after a confirmed reservation with a verified guest. Reconcile counts with the configured Calendar when needed. Track previously issued paid assessments separately and review their refunds. Page views and `workflow_demo_opened` describe engagement. Checkout-status URLs and guest details are excluded from analytics.

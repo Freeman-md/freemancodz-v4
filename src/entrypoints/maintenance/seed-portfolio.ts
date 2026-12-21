@@ -9,13 +9,20 @@ import { PortfolioSeedError } from "@/modules/portfolio";
 async function run(args: string[]) {
   if (
     new Set(args).size !== args.length ||
-    args.some((arg) => arg !== "--production" && arg !== "--apply")
+    args.some((arg) => !["--preview", "--production", "--apply"].includes(arg)) ||
+    (args.includes("--preview") && args.includes("--production"))
   ) {
-    throw new PortfolioSeedError("Use only --production and --apply.");
+    throw new PortfolioSeedError(
+      "Use at most one of --preview or --production, with optional --apply.",
+    );
   }
 
   const target = await loadPortfolioTarget(
-    args.includes("--production") ? "production" : "development",
+    args.includes("--preview")
+      ? "preview"
+      : args.includes("--production")
+        ? "production"
+        : "development",
   );
 
   const apply = args.includes("--apply");
@@ -62,11 +69,33 @@ async function run(args: string[]) {
   }
 }
 
+function seedFailureMessage(error: unknown) {
+  if (error instanceof PortfolioTargetError || error instanceof PortfolioSeedError) {
+    return error.message;
+  }
+
+  const code = error instanceof Error && "code" in error ? error.code : undefined;
+
+  switch (code) {
+    case "P1000":
+      return "The portfolio database rejected the credentials. Check the PostgreSQL username and password in DATABASE_URL.";
+    case "P1001":
+    case "P1008":
+    case "P1017":
+      return "The portfolio database connection failed. Check the reachability of the selected database endpoint.";
+    case "P1010":
+      return "The portfolio database role was denied access. Check the permissions of the configured PostgreSQL user.";
+    case "P1011":
+      return "The portfolio database TLS connection failed. Check the certificate trust and TLS settings.";
+    case "P2021":
+    case "P2022":
+      return "The portfolio database schema is incomplete. Check which Prisma migrations are applied.";
+    default:
+      return "The portfolio seed failed. Check database access, migrations and concurrent writes.";
+  }
+}
+
 run(process.argv.slice(2)).catch((error: unknown) => {
-  console.error(
-    error instanceof PortfolioTargetError || error instanceof PortfolioSeedError
-      ? error.message
-      : "The portfolio seed failed. Check database access, migrations and concurrent writes.",
-  );
+  console.error(seedFailureMessage(error));
   process.exitCode = 1;
 });

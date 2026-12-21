@@ -1,7 +1,13 @@
 import "server-only";
 import { Client } from "pg";
 
-export type PortfolioEnvironment = "development" | "production";
+const portfolioEnvironmentFiles = {
+  development: ".env",
+  preview: ".env.preview.local",
+  production: ".env.production.local",
+} as const;
+
+export type PortfolioEnvironment = keyof typeof portfolioEnvironmentFiles;
 
 export class PortfolioTargetError extends Error {}
 
@@ -71,15 +77,18 @@ export function verifyPortfolioTarget(
 ) {
   const target = databaseIdentity(configuration.DATABASE_URL);
 
-  if (
-    configuration.PORTFOLIO_SEED_ENVIRONMENT !== environment ||
-    target.address !== configuration.PORTFOLIO_SEED_DATABASE ||
-    target.user !== configuration.PORTFOLIO_SEED_USER ||
-    inherited.PGOPTIONS ||
-    configuration.PGOPTIONS
-  ) {
+  const failedChecks = Object.entries({
+    PORTFOLIO_SEED_ENVIRONMENT: configuration.PORTFOLIO_SEED_ENVIRONMENT === environment,
+    PORTFOLIO_SEED_DATABASE: configuration.PORTFOLIO_SEED_DATABASE === target.address,
+    PORTFOLIO_SEED_USER: configuration.PORTFOLIO_SEED_USER === target.user,
+    PGOPTIONS: !inherited.PGOPTIONS && !configuration.PGOPTIONS,
+  })
+    .filter(([, matches]) => !matches)
+    .map(([name]) => name);
+
+  if (failedChecks.length) {
     throw new PortfolioTargetError(
-      `The configured database does not match the expected ${environment} portfolio target.`,
+      `The configured database does not match the expected ${environment} portfolio target. Check ${failedChecks.join(", ")}.`,
     );
   }
 
@@ -103,7 +112,7 @@ export function getProductionPortfolioTargetFromEnvironment() {
 export async function loadPortfolioTarget(environment: PortfolioEnvironment) {
   const { config } = await import("dotenv");
 
-  const path = environment === "production" ? ".env.production.local" : ".env";
+  const path = portfolioEnvironmentFiles[environment];
 
   const configuration: Record<string, string> = {};
 
@@ -111,7 +120,7 @@ export async function loadPortfolioTarget(environment: PortfolioEnvironment) {
 
   if (result.error) {
     throw new PortfolioTargetError(
-      `The ${environment} portfolio database configuration could not be loaded.`,
+      `Could not load the ${environment} portfolio database configuration from ${path}.`,
     );
   }
 

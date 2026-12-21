@@ -5,7 +5,7 @@ export const WORKFLOW_ASSESSMENT_TITLE = "Personalised Workflow Assessment";
 export const WORKFLOW_ASSESSMENT_PRICE_PENCE = 10_000;
 export const WORKFLOW_ASSESSMENT_PRICE = `£${WORKFLOW_ASSESSMENT_PRICE_PENCE / 100}`;
 export const WORKFLOW_ASSESSMENT_BOOKING_PATH = "/services/assessment/book";
-export const WORKFLOW_ASSESSMENT_SECTION = "/services-old#workflow-assessment";
+export const WORKFLOW_ASSESSMENT_SECTION = "/services#services-closing-cta";
 export const LEGACY_SHOPPING_BOOKING_PATH = "/services/shopping-assistant";
 
 const briefLimit = 450;
