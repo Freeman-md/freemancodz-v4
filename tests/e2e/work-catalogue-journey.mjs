@@ -95,7 +95,9 @@ export async function exerciseWorkCatalogue(page, phone, click) {
     "https://jpscents.shop",
   );
   const contribution = page.getByRole("heading", { name: "What I built" }).locator("..");
+
   const outcome = page.getByRole("heading", { name: "The outcome" }).locator("..");
+
   await contribution.getByText(/guest checkout.*through Paystack/).waitFor();
   await outcome.getByText(/live purchase confirmed.*paid order/).waitFor();
   await page.getByText("Paystack payment verification", { exact: true }).waitFor();
