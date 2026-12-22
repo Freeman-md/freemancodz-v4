@@ -1,0 +1,13 @@
+# Freemancodz
+
+> Freeman Madudili is a software engineer building products and workflows for businesses.
+
+Freemancodz offers a free 30-minute Workflow Review. Bring one process you want to improve. Freeman will review how it runs and follow up with a short written assessment.
+
+## Public pages
+
+- [Services and the free Workflow Review](https://freemanmadudili.com/services)
+- [Work and published case studies](https://freemanmadudili.com/work)
+- [JPScents e-commerce checkout](https://freemanmadudili.com/work/jpscents)
+- [Pay4Me and WithRadius payments](https://freemanmadudili.com/work/pay4me-withradius)
+- [Study Abroad enquiry and booking illustration](https://freemanmadudili.com/work/study-abroad-workflow)
