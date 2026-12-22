@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "../_config/site-metadata";
 import { WorkflowWalkthrough } from "./_components/workflow-walkthrough/WorkflowWalkthrough";
 import { HANDOFF_FRAGMENT_INIT } from "./_components/handoff-fragment";
 import { ServicesClosingCta } from "./_components/ServicesClosingCta";
@@ -41,11 +41,11 @@ import "./_components/shopping-walkthrough/shopping-checkout.css";
 import "./_components/shopping-walkthrough/shopping-motion.css";
 import "./services-closing.css";
 
-export const metadata: Metadata = {
-  title: "Intelligent workflows",
-  description: "Intelligent workflows that connect the tools your business already uses.",
-  alternates: { canonical: "/services" },
-};
+export const metadata = publicPageMetadata(
+  "/services",
+  "Intelligent workflows",
+  "Intelligent workflows that connect the tools your business already uses.",
+);
 
 export default function ServicesPage() {
   return (

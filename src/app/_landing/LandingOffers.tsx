@@ -11,7 +11,8 @@ export function LandingOffers() {
             Make your tools work together.
           </h2>
           <p className="text-body-l">
-            Spend less time moving information and more time helping customers.
+            Freemancodz helps you spend less time moving information and more time helping
+            customers.
           </p>
           <p className="landing-offer-detail text-body-m">
             <strong>Free · 30 minutes</strong> — plus a short written assessment.

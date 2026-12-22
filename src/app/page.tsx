@@ -1,8 +1,7 @@
-import type { Metadata } from "next";
 import { publicPortfolioService } from "@/modules/composition";
 import { SiteFooter } from "./_components/layout/SiteFooter";
 import { SiteLayout } from "./_components/layout/SiteLayout";
-import { siteConfig } from "./_config/site-metadata";
+import { publicPageMetadata, siteConfig } from "./_config/site-metadata";
 import { ExperienceDisclosure } from "./_landing/ExperienceDisclosure";
 import { LandingOffers } from "./_landing/LandingOffers";
 import { LandingHero } from "./_landing/LandingHero";
@@ -18,21 +17,32 @@ import "./_portfolio/components/experience.css";
 
 export const dynamic = "error";
 
-export const metadata: Metadata = { alternates: { canonical: "/" } };
+export const metadata = publicPageMetadata("/", siteConfig.title, siteConfig.description);
 
 export default async function HomePage() {
   const { profile, experience, featured } = await publicPortfolioService.getHomepage();
 
-  const person = {
+  const identity = {
     "@context": "https://schema.org",
-    "@type": "Person",
-    "@id": `${siteConfig.url.origin}/#person`,
-    name: profile.name,
-    jobTitle: profile.headline,
-    url: siteConfig.url.toString(),
-    description: profile.intro,
-    sameAs: Object.values(profiles),
-    image: new URL("/images/homepage/hero-slope-v3.png", siteConfig.url).href,
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": `${siteConfig.url.origin}/#website`,
+        name: siteConfig.name,
+        alternateName: siteConfig.shortName,
+        url: siteConfig.url.href,
+      },
+      {
+        "@type": "Person",
+        "@id": `${siteConfig.url.origin}/#person`,
+        name: profile.name,
+        jobTitle: profile.headline,
+        url: siteConfig.url.href,
+        description: profile.intro,
+        sameAs: Object.values(profiles),
+        image: new URL("/images/homepage/hero-slope-v3.png", siteConfig.url).href,
+      },
+    ],
   };
 
   return (
@@ -40,7 +50,7 @@ export default async function HomePage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(person).replace(/</g, "\\u003c"),
+          __html: JSON.stringify(identity).replace(/</g, "\\u003c"),
         }}
       />
       <SiteLayout

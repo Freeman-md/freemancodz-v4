@@ -5,8 +5,10 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { publicPortfolioService } from "@/modules/composition";
 import { technologyLabels } from "@/modules/portfolio";
+import { publicPageMetadata } from "../../_config/site-metadata";
 import { Contact } from "../../_portfolio/components/Contact";
 import { HomeAction } from "../../_portfolio/components/HomeAction";
+import { caseStudyShareImage } from "./_components/case-study-share-image";
 import { ProjectMedia } from "./_components/ProjectMedia";
 import "./case-study.css";
 
@@ -34,19 +36,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
-  const url = `/work/${project.slug}`;
-
-  return {
-    title: project.title,
-    description: project.summary,
-    alternates: { canonical: url },
-    openGraph: {
-      title: project.title,
-      description: project.summary,
-      url,
-      images: [{ url: project.cover.source, alt: project.cover.altText }],
-    },
-  };
+  return publicPageMetadata(
+    `/work/${project.slug}`,
+    project.title,
+    project.summary,
+    caseStudyShareImage(project.cover),
+  );
 }
 
 const footerCopy: Record<string, { title: string; description: string } | undefined> = {

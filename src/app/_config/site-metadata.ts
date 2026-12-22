@@ -1,4 +1,8 @@
+import type { Metadata } from "next";
+
 export const SITE_OWNER_NAME = "Freeman Madudili";
+
+const siteName = "Freemancodz";
 
 const fallbackSiteUrl = "https://freemanmadudili.com";
 
@@ -13,9 +17,9 @@ function getSiteUrl() {
 }
 
 export const siteConfig = {
-  name: `${SITE_OWNER_NAME} | Software Engineer`,
+  name: siteName,
   shortName: SITE_OWNER_NAME,
-  title: `${SITE_OWNER_NAME} | Software Engineer`,
+  title: `${siteName} | ${SITE_OWNER_NAME}, Software Engineer`,
   description:
     "Freeman Madudili is a London-based software engineer building intuitive interfaces and reliable workflows that simplify business operations, using AI where it helps.",
   url: getSiteUrl(),
@@ -33,3 +37,46 @@ export const siteConfig = {
     "production systems",
   ],
 };
+
+type ShareImage = {
+  url: string;
+  alt: string;
+  width?: number;
+  height?: number;
+};
+
+const defaultShareImage: ShareImage = {
+  url: siteConfig.ogImage,
+  alt: "Freeman Madudili — From first click. To a job well done.",
+  width: 1200,
+  height: 630,
+};
+
+export function publicPageMetadata(
+  path: string,
+  title: string,
+  description: string,
+  image = defaultShareImage,
+): Metadata {
+  const pageTitle = path === "/" ? title : `${title} | ${SITE_OWNER_NAME}`;
+
+  const url = new URL(path, siteConfig.url);
+
+  const images = [{ ...image, url: new URL(image.url, siteConfig.url) }];
+
+  return {
+    title: { absolute: pageTitle },
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      type: "website",
+      locale: "en_GB",
+      siteName: siteConfig.name,
+      title: pageTitle,
+      description,
+      url,
+      images,
+    },
+    twitter: { card: "summary_large_image", title: pageTitle, description, images },
+  };
+}
