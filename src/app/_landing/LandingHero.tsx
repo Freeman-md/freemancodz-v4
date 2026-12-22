@@ -118,27 +118,16 @@ export function LandingHero() {
         <motion.div data-landing-reveal variants={fadeUp} className="mt-4 md:mt-5">
           <RotatingTopic />
         </motion.div>
-        <motion.h1
-          data-landing-reveal
+        <h1
           id="hero-heading"
-          variants={fadeUp}
           className="mt-2 md:mt-3 w-full text-[clamp(24px,4.2vw,46px)] leading-[1.05] tracking-tight text-ink"
         >
-          <span className="sr-only">From first click. To a job well done.</span>
-          <span aria-hidden="true" className="block">
-            From first click.
-          </span>
-          <span aria-hidden="true" className="block whitespace-nowrap">
-            To a job well done.
-          </span>
-        </motion.h1>
-        <motion.p
-          data-landing-reveal
-          variants={fadeUp}
-          className="mt-4 md:mt-5 max-w-xl text-body-l md:text-heading-m text-ink-subtle"
-        >
+          <span className="block">From first click.</span>{" "}
+          <span className="block whitespace-nowrap">To a job well done.</span>
+        </h1>
+        <p className="mt-4 md:mt-5 max-w-xl text-body-l md:text-heading-m text-ink-subtle">
           Clear interfaces. Reliable workflows.
-        </motion.p>
+        </p>
         <motion.div data-landing-reveal variants={fadeUp} className="mt-6 md:mt-8">
           <LandingActions />
         </motion.div>
@@ -149,7 +138,6 @@ export function LandingHero() {
           data-landing-reveal
           variants={fadeUp}
           className="mt-4 inline-flex items-center gap-2 text-body-s text-ink-subtle"
-          aria-label="Freeman Madudili, software engineer"
         >
           <svg
             aria-hidden="true"
@@ -159,13 +147,11 @@ export function LandingHero() {
           >
             <path d="M11.9998 1.5c0.3417 0.00004 0.6602 0.17459 0.8437 0.46289l3.2607 5.12402 5.5596 0.92676c0.3601 0.06003 0.6588 0.31164 0.7793 0.65625 0.1205 0.34464 0.044 0.72761 -0.2002 0.99903l-4.1836 4.64745 0.9287 6.0313c0.056 0.3635 -0.0922 0.7285 -0.3857 0.9502 -0.2935 0.2214 -0.6853 0.2645 -1.0195 0.1113l-5.583 -2.5596 -5.58305 2.5596c-0.3343 0.1531 -0.7261 0.1103 -1.01953 -0.1113 -0.29334 -0.2217 -0.44164 -0.5868 -0.38575 -0.9502l0.92774 -6.0313 -4.18262 -4.64745c-0.24414 -0.27136 -0.32159 -0.65445 -0.20117 -0.99903 0.12051 -0.3446 0.4202 -0.59614 0.78027 -0.65625l5.5586 -0.92676L11.156 1.96289l0.0752 -0.10254c0.1885 -0.2265 0.4696 -0.36027 0.7686 -0.36035" />
           </svg>
-          <span aria-hidden="true" className="text-label-m text-ink">
-            Freeman Madudili
-          </span>
+          <span className="text-label-m text-ink">Freeman Madudili</span>
           <span aria-hidden="true" className="text-cream-400">
             ·
           </span>
-          <span aria-hidden="true">Software engineer</span>
+          <span>Software engineer</span>
         </motion.div>
       </motion.div>
     </section>

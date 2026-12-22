@@ -6,7 +6,17 @@ import {
   WORKFLOW_ASSESSMENT_SECTION,
 } from "@/contracts/workflow-assessment.contract";
 
-const allowedGeneratedRoutes = new Set(["/opengraph-image", "/robots.txt", "/sitemap.xml"]);
+const allowedPublicFiles = new Set([
+  "/opengraph-image",
+  "/robots.txt",
+  "/sitemap.xml",
+  "/llms.txt",
+]);
+
+const unpublishedDiscoveryRoutes = new Set([
+  "/.well-known/ard.json",
+  "/.well-known/ai-catalog.json",
+]);
 
 const privateCheckoutHeaders = {
   "Cache-Control": "private, no-store",
@@ -33,7 +43,7 @@ export async function proxy(req: NextRequest) {
 
   const isApiRoute = path === "/api" || path.startsWith("/api/");
 
-  if (/^\/(?:admin|auth)(?:\/|$)/.test(normalizedPath)) {
+  if (unpublishedDiscoveryRoutes.has(path) || /^\/(?:admin|auth)(?:\/|$)/.test(normalizedPath)) {
     return new NextResponse("Not found", { status: 404 });
   }
 
@@ -83,7 +93,7 @@ export async function proxy(req: NextRequest) {
     normalizedPath === "/work" ||
     normalizedPath === WORKFLOW_ASSESSMENT_BOOKING_PATH ||
     /^\/work\/[^/]+$/.test(normalizedPath) ||
-    allowedGeneratedRoutes.has(path);
+    allowedPublicFiles.has(path);
 
   if (isAsset || isApiRoute || isAllowedRoute) {
     return NextResponse.next();

@@ -19,10 +19,21 @@ test("proxy allows the homepage and working system routes", async () => {
     "/opengraph-image",
     "/robots.txt",
     "/sitemap.xml",
+    "/llms.txt",
   ]) {
     const response = await proxy(new NextRequest(`https://freeman.dev${path}`));
 
     assert.equal(response.headers.get("x-middleware-next"), "1", path);
+  }
+});
+
+test("unpublished ARD discovery endpoints return direct 404 responses", async () => {
+  for (const path of ["/.well-known/ard.json", "/.well-known/ai-catalog.json?view=full"]) {
+    const response = await proxy(new NextRequest(`https://freeman.dev${path}`));
+
+    assert.equal(response.status, 404, path);
+    assert.equal(response.headers.has("location"), false, path);
+    assert.equal(response.headers.has("x-middleware-next"), false, path);
   }
 });
 
@@ -94,6 +105,10 @@ test("proxy redirects every other public page to the homepage", async () => {
     "/old-page.html",
     "/images-old",
     "/api-old",
+    "/llms.txt.bak",
+    "/llms.txt/extra",
+    "/.well-known/ard.json.bak",
+    "/.well-known/ai-catalog.json/extra",
   ]) {
     const response = await proxy(new NextRequest(`https://freeman.dev${path}`));
 

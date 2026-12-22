@@ -2,10 +2,12 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Navbar } from "./_components/layout/Navbar";
 import { SiteAnalytics } from "./_components/SiteAnalytics";
-import { siteConfig } from "./_config/site-metadata";
+import { publicPageMetadata, siteConfig } from "./_config/site-metadata";
 import { THEME_INIT_SCRIPT } from "./_config/theme";
 
 export const viewport: Viewport = { viewportFit: "cover" };
+
+const home = publicPageMetadata("/", siteConfig.title, siteConfig.description);
 
 export const metadata: Metadata = {
   metadataBase: siteConfig.url,
@@ -14,7 +16,7 @@ export const metadata: Metadata = {
     template: `%s | ${siteConfig.shortName}`,
   },
   description: siteConfig.description,
-  applicationName: siteConfig.shortName,
+  applicationName: siteConfig.name,
   authors: [{ name: siteConfig.shortName, url: siteConfig.url }],
   creator: siteConfig.shortName,
   publisher: siteConfig.shortName,
@@ -23,33 +25,8 @@ export const metadata: Metadata = {
     icon: "/icon.svg",
     shortcut: "/icon.svg",
   },
-  openGraph: {
-    type: "website",
-    locale: "en_GB",
-    url: "/",
-    siteName: siteConfig.shortName,
-    title: siteConfig.title,
-    description: siteConfig.description,
-    images: [
-      {
-        url: siteConfig.ogImage,
-        width: 1200,
-        height: 630,
-        alt: `${siteConfig.shortName} portfolio hero section`,
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: siteConfig.title,
-    description: siteConfig.description,
-    images: [
-      {
-        url: siteConfig.ogImage,
-        alt: `${siteConfig.shortName} portfolio hero section`,
-      },
-    ],
-  },
+  openGraph: home.openGraph,
+  twitter: home.twitter,
   robots: {
     index: true,
     follow: true,

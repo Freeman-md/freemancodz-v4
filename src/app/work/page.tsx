@@ -1,5 +1,5 @@
-import type { Metadata } from "next";
 import { publicPortfolioService } from "@/modules/composition";
+import { publicPageMetadata } from "../_config/site-metadata";
 import { ProjectCard } from "../_portfolio/components/ProjectCard";
 import { ProjectFilters } from "./_components/ProjectFilters";
 import "../_portfolio/components/selected-work.css";
@@ -7,11 +7,11 @@ import "./catalogue.css";
 
 export const dynamic = "error";
 
-export const metadata: Metadata = {
-  title: "Work",
-  description: "Selected projects and explorations by Freeman Madudili.",
-  alternates: { canonical: "/work" },
-};
+export const metadata = publicPageMetadata(
+  "/work",
+  "Work",
+  "Selected projects and explorations by Freeman Madudili.",
+);
 
 export default async function WorkPage() {
   const projects = await publicPortfolioService.listProjects();
