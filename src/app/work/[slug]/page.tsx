@@ -78,6 +78,8 @@ export default async function CaseStudyPage({ params }: Props) {
 
   const { study } = project;
 
+  const checkoutEvidence = project.slug === "jpscents" ? study?.evidenceUrls[0] : undefined;
+
   const offer = study?.serviceOffer ??
     footerCopy[service.key] ?? {
       title: `Interested in ${service.title}?`,
@@ -149,6 +151,11 @@ export default async function CaseStudyPage({ params }: Props) {
             <section className="case-outcome">
               <h2>{exploration ? "What I learned" : "The outcome"}</h2>
               <p>{study.outcome}</p>
+              {checkoutEvidence && (
+                <a className="case-study-link" href={checkoutEvidence}>
+                  View the checkout implementation <span aria-hidden="true">↗</span>
+                </a>
+              )}
             </section>
             <div className="case-pair">
               <section>

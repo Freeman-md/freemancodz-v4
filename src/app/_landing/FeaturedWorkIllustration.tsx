@@ -8,7 +8,7 @@ import {
   CheckCircle2,
   Globe2,
   Search,
-  Sparkles,
+  ShoppingCart,
 } from "lucide-react";
 import { useRef } from "react";
 import type { FeaturedWorkSlug } from "./featured-work-slugs";
@@ -17,11 +17,11 @@ function ShoppingIllustration() {
   return (
     <>
       <div className="featured-work-demo-label">
-        <Search size={18} /> Find a fragrance
+        <Search size={18} /> Shop fragrances
       </div>
       <div className="featured-shopping-preferences">
         <span>Fresh scents</span>
-        <span>Under £40</span>
+        <span>In stock</span>
       </div>
       <div className="featured-shopping-options">
         <div className="featured-shopping-option" data-bottle="amber">
@@ -35,8 +35,8 @@ function ShoppingIllustration() {
         </div>
       </div>
       <p className="featured-work-demo-result">
-        <Sparkles size={16} /> Best match <ArrowRight size={15} />
-        <span>View product</span>
+        <ShoppingCart size={16} /> Cart <ArrowRight size={15} />
+        <span>Checkout</span>
       </p>
     </>
   );

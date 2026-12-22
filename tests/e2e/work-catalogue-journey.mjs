@@ -94,6 +94,18 @@ export async function exerciseWorkCatalogue(page, phone, click) {
     await page.getByRole("link", { name: "Visit JPScents", exact: true }).getAttribute("href"),
     "https://jpscents.shop",
   );
+  const contribution = page.getByRole("heading", { name: "What I built" }).locator("..");
+  const outcome = page.getByRole("heading", { name: "The outcome" }).locator("..");
+  await contribution.getByText(/guest checkout.*through Paystack/).waitFor();
+  await outcome.getByText(/live purchase confirmed.*paid order/).waitFor();
+  await page.getByText("Paystack payment verification", { exact: true }).waitFor();
+  assert.equal(await page.getByText(/WhatsApp/).count(), 1);
+  assert.match(
+    await outcome
+      .getByRole("link", { name: "View the checkout implementation" })
+      .getAttribute("href"),
+    /^https:\/\/github\.com\/JPScents\/JPScents\/blob\/[a-f0-9]{40}\/README\.md$/,
+  );
   assert.equal(await page.locator(".case-comparison").count(), 0);
   assert.equal(
     await page.getByRole("button", { name: /Request Product development/ }).isDisabled(),
