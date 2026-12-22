@@ -2,7 +2,7 @@
   {
     "slug": "jpscents",
     "title": "JPScents",
-    "summary": "Help shoppers find products that fit and take the next step.",
+    "summary": "Let shoppers browse fragrances and pay online, with verified orders for staff to manage.",
     "kind": "real-project",
     "category": "Intelligent e-commerce for your business.",
     "company": "Novier Labs",
@@ -21,7 +21,7 @@
     ],
     "featured": {
       "problem": "Choosing a scent meant a WhatsApp chat.",
-      "outcome": "Customers arrive ready to pay."
+      "outcome": "Shoppers pay through checkout and staff can see the verified order."
     },
     "displayOrder": 1,
     "serviceKeys": ["product-development"]

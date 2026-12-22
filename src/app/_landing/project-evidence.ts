@@ -6,8 +6,7 @@ export const outcomes = [
     label: "Testimonial",
   },
   {
-    quote:
-      "A guided shopping experience helped customers choose a fragrance before reaching out to pay.",
+    quote: "Shoppers can pay online and the shop can see which orders have verified payments.",
     name: "JPScents",
     label: "Project outcome",
   },

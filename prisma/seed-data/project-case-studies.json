@@ -3,13 +3,14 @@
     "projectSlug": "jpscents",
     "role": "Software Engineer at Novier Labs",
     "problem": "The owner walked each customer through the catalogue on WhatsApp before taking payment.",
-    "contribution": "I built a storefront for browsing fragrances, checking stock by size and saving selections. I kept payment and delivery arrangements on WhatsApp. A guided shopping assistant for narrowing the catalogue is in development.",
-    "outcome": "Customers arrive in WhatsApp with their selections ready. The owner can move straight to payment and delivery arrangements.",
+    "contribution": "I built the fragrance storefront, cart and guest checkout. Shoppers can browse available sizes, review their order and pay online through Paystack. The checkout verifies the payment before recording the order as paid in the staff dashboard.",
+    "outcome": "Customers can go from browsing to payment on the storefront. A live purchase confirmed that the payment matched a paid order in the dashboard, where the shop team can review the order and manage its status.",
     "capabilities": [
       "Fragrance catalogue",
       "Stock availability by size",
-      "WhatsApp order handoff",
-      "Inventory and order administration"
+      "Cart and guest checkout",
+      "Paystack payment verification",
+      "Staff order and inventory management"
     ],
     "technologyKeys": [
       "nextjs",
@@ -21,9 +22,11 @@
       "prisma",
       "postgresql",
       "supabase",
-      "vercel"
+      "paystack"
     ],
-    "evidenceUrls": ["https://github.com/JPScents/JPScents/blob/32c020e/README.md"],
+    "evidenceUrls": [
+      "https://github.com/JPScents/JPScents/blob/c95a2aab1cb8da1d0920fa9fc57951629e5bd1d0/README.md"
+    ],
     "beforeUrl": null,
     "afterUrl": null,
     "serviceOffer": {
