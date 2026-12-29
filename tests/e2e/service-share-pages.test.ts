@@ -5,6 +5,7 @@ import { type BookingPage, withBookingBrowser } from "./booking-browser";
 import { homepageUrl } from "./browser.config";
 
 const publicOrigin = "https://freemanmadudili.com";
+
 const sharePages = [
   {
     path: "/services/automations",
@@ -23,10 +24,13 @@ async function checkShareMetadata(page: BookingPage, route: (typeof sharePages)[
     headers: { "user-agent": "LinkedInBot/1.0" },
     redirect: "manual",
   });
+
   assert.equal(response.status, 200);
 
   const html = await response.text();
+
   const headEnd = html.indexOf("</head>");
+
   assert.ok(headEnd > 0);
   const source = await page.evaluate(
     (markup: string) => {
@@ -45,6 +49,7 @@ async function checkShareMetadata(page: BookingPage, route: (typeof sharePages)[
     },
     html.slice(0, headEnd),
   );
+
   const values = (key: string) =>
     source.meta
       .filter((tag: { key: string | null }) => tag.key === key)
@@ -61,14 +66,17 @@ async function checkShareMetadata(page: BookingPage, route: (typeof sharePages)[
   assert.deepEqual(values("og:image:height"), ["675"]);
   assert.deepEqual(values("twitter:card"), ["summary_large_image"]);
   const descriptions = values("og:description");
+
   assert.equal(descriptions.length, 1);
   assert.ok(descriptions[0]);
   assert.deepEqual(values("twitter:description"), descriptions);
 
   const image = await fetch(homepageUrl + route.image, { redirect: "manual" });
+
   assert.equal(image.status, 200);
   assert.match(image.headers.get("content-type") ?? "", /^image\/png\b/);
   const png = Buffer.from(await image.arrayBuffer());
+
   assert.equal(png.toString("ascii", 1, 4), "PNG");
   assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 675]);
 
@@ -83,9 +91,11 @@ for (const engine of ["chromium", "webkit"] as const) {
       { phone: engine === "webkit", desktopHeight: 900, reducedMotion: "reduce" },
       async (page) => {
         const descriptions = new Set();
+
         for (const route of sharePages) {
           descriptions.add(await checkShareMetadata(page, route));
           const response = await page.goto(homepageUrl + route.path);
+
           assert.equal(response?.status(), 200);
           assert.equal(new URL(page.url()).pathname, route.path);
           await page
@@ -95,6 +105,7 @@ for (const engine of ["chromium", "webkit"] as const) {
           await page.waitForURL("**/services/assessment/book");
           await page.getByRole("heading", { level: 1, name: "Workflow Review" }).waitFor();
         }
+
         assert.equal(descriptions.size, sharePages.length);
       },
     );
