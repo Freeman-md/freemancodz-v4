@@ -7,6 +7,7 @@ import { runPortfolioBrowserSession } from "./portfolio-browser-session.mjs";
 const browserTests = [
   "tests/e2e/portfolio.test.ts",
   "tests/e2e/public-navigation.test.ts",
+  "tests/e2e/service-share-pages.test.ts",
   "tests/e2e/workflow-handoffs.test.ts",
   "tests/e2e/shopping-handoff.test.ts",
   "tests/e2e/workflow-costs.test.ts",

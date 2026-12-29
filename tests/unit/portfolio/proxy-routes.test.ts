@@ -7,6 +7,8 @@ test("proxy allows the homepage and working system routes", async () => {
   for (const path of [
     "/",
     "/services",
+    "/services/automations",
+    "/services/e-commerce?ref=linkedin",
     "/services/assessment/book",
     "/work",
     "/work/jpscents",
@@ -98,6 +100,8 @@ test("proxy redirects every other public page to the homepage", async () => {
     "/home-old",
     "/work-old",
     "/services/unknown",
+    "/services/automations-old",
+    "/services/e-commerce/extra",
     "/services-old/unknown",
     "/about-old",
     "/demo/study-abroad/old-invite",
