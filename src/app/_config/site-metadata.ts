@@ -57,17 +57,21 @@ export function publicPageMetadata(
   title: string,
   description: string,
   image = defaultShareImage,
+  { titleSuffix = SITE_OWNER_NAME, canonicalPath = path } = {},
 ): Metadata {
-  const pageTitle = path === "/" ? title : `${title} | ${SITE_OWNER_NAME}`;
+  const pageTitle = path === "/" ? title : `${title} | ${titleSuffix}`;
 
   const url = new URL(path, siteConfig.url);
+
+  // Next resolves a canonical URL object against the request pathname.
+  const canonical = new URL(canonicalPath, siteConfig.url).href;
 
   const images = [{ ...image, url: new URL(image.url, siteConfig.url) }];
 
   return {
     title: { absolute: pageTitle },
     description,
-    alternates: { canonical: url },
+    alternates: { canonical },
     openGraph: {
       type: "website",
       locale: "en_GB",
